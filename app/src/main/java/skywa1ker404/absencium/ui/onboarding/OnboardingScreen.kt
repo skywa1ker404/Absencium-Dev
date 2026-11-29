@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.onboarding
 
+import skywa1ker404.absencium.ui.theme.pillBackground
 import skywa1ker404.absencium.ui.theme.pillShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
@@ -218,6 +219,8 @@ fun OnboardingScreen() {
     val glass = LocalGlassEnabled.current
     val backdrop = if (glass) rememberLayerBackdrop() else null
 
+    // Every popup of every page frosts the page behind it under Liquid Glass, as on the app's own screens.
+    CompositionLocalProvider(LocalBackdrop provides backdrop) {
     Box(modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection)) {
         Box(
             modifier = Modifier
@@ -240,7 +243,7 @@ fun OnboardingScreen() {
                                 maxLines = 1,
                                 softWrap = false,
                                 modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                                    .pillBackground(MaterialTheme.colorScheme.primaryContainer)
                                     .padding(horizontal = 14.dp, vertical = 6.dp),
                             )
                         }
@@ -350,6 +353,7 @@ PageHeader("AI Features", "Optional. Connect an AI to explain notes and read pho
         }
         }
         }
+    }
     }
 }
 
@@ -621,7 +625,7 @@ private fun OptionTile(
                 Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
                 if (swatch.isNotEmpty()) {
                     Row(modifier = Modifier.padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
-                        swatch.forEach { c -> Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(c).border(1.dp, colors.surface, CircleShape)) }
+                        swatch.forEach { c -> Box(modifier = Modifier.size(14.dp).clip(pillShape()).background(c).border(1.dp, colors.surface, pillShape())) }
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))

@@ -5,6 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import me.rerere.rikkahub.ui.components.dots.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -70,6 +74,9 @@ class TrashViewModel(container: AppContainer) : ViewModel() {
         _message.value = "Restored \"${item.title}\"."
     }
 
+    suspend fun attachmentsOf(item: TrashItem): List<String> =
+        try { repository.attachmentsOf(item) } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
+
     fun purge(item: TrashItem) = run("delete it") {
         repository.purge(item)
         _message.value = "Deleted \"${item.title}\" for good."
@@ -103,10 +110,12 @@ fun TrashScreen(navigator: DestinationsNavigator) {
     val message by viewModel.message.collectAsStateWithLifecycle()
     var confirmEmpty by remember { mutableStateOf(false) }
     var confirmPurge by remember { mutableStateOf<TrashItem?>(null) }
+    // The item whose contents are open. Kept by key so the preview closes by itself once the item is restored or deleted.
+    var previewKey by remember { mutableStateOf<String?>(null) }
     val list = items
 
     ScreenScaffold(title = "Trash", onBack = { navigator.navigateUp() }, largeTitle = true) {
-        HintText("Items are removed for good after ${TrashRepository.RETENTION_DAYS} days.")
+        HintText("Items are removed for good after ${TrashRepository.RETENTION_DAYS} days. Tap one to see what is in it.")
         message?.let { MessageCard(it) }
         if (list != null && list.isEmpty()) {
             ExpressiveEmptyState(
@@ -127,6 +136,7 @@ fun TrashScreen(navigator: DestinationsNavigator) {
                 AppCard(
                     modifier = Modifier.fillMaxWidth().bounceIn((index * 40).coerceAtMost(240)),
                     container = hue.container.copy(alpha = 0.7f),
+                    onClick = { previewKey = item.key },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(
@@ -168,6 +178,16 @@ fun TrashScreen(navigator: DestinationsNavigator) {
         }
     }
 
+    list?.firstOrNull { it.key == previewKey }?.let { item ->
+        TrashPreview(
+            item = item,
+            attachments = { viewModel.attachmentsOf(item) },
+            onClose = { previewKey = null },
+            onRestore = { previewKey = null; viewModel.restore(item) },
+            onDelete = { previewKey = null; confirmPurge = item },
+        )
+    }
+
     if (confirmEmpty) {
         AlertDialog(
             onDismissRequest = { confirmEmpty = false },
@@ -188,4 +208,64 @@ fun TrashScreen(navigator: DestinationsNavigator) {
             dismissButton = { TextButton(onClick = { confirmPurge = null }) { Text("Cancel") } },
         )
     }
+}
+
+/** What a deleted item holds, so it can be checked before it is restored or deleted for good. Nothing here can be edited. */
+@Composable
+private fun TrashPreview(
+    item: TrashItem,
+    attachments: suspend () -> List<String>,
+    onClose: () -> Unit,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val files by androidx.compose.runtime.produceState<List<String>>(emptyList(), item.key) { value = attachments() }
+    val colors = MaterialTheme.colorScheme
+    val left = TrashRepository.daysLeft(item.deletedAt)
+    AlertDialog(
+        onDismissRequest = onClose,
+        shape = RoundedCornerShape(28.dp),
+        title = { Text(item.title, maxLines = 3) },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "${item.kind.label}  \u00b7  $left ${if (left == 1) "day" else "days"} left in the Trash",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.primary,
+                )
+                item.facts.forEach { (label, value) ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.width(92.dp))
+                        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+                if (item.body.isNotBlank()) {
+                    Text(
+                        if (item.kind == TrashKind.EXAM) "Syllabus notes" else "Text",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    if (item.kind == TrashKind.NOTE) {
+                        // The same formatted view the note page uses, read-only: a trashed note is looked at here, never edited.
+                        skywa1ker404.absencium.ui.vault.MarkdownPreview(text = item.body, onToggleCheck = {}, onOpenLink = {})
+                    } else {
+                        Text(item.body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                } else if (item.kind == TrashKind.NOTE && files.isEmpty()) {
+                    HintText("This entry has no text.")
+                }
+                if (files.isNotEmpty()) {
+                    Text("Attached files", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    files.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+                PillButton(text = "Delete for good", compact = true, tonal = true, onClick = onDelete, modifier = Modifier.padding(top = 8.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = onRestore) { Text("Restore") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Close") } },
+    )
 }

@@ -170,6 +170,8 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.4 | **To-do.** Swipe to delete with Undo (a deleted task comes back as it was); due dates read "Due tomorrow", "3 days late" (`dueLabel`, test `DueLabelTest`) | CI green `46290353523` |
 | 46.5 | **Flashcards.** Deleting a card offers Undo | CI green `46290353523` |
 | 46.6 | **Syllabus.** A unit status change that overwrote its children offers Undo; the add dialog has "Add another" (saves, clears the field, keeps the keyboard) | CI green `46290353523` |
+| 46.7 | **Setup follows every style.** The Welcome shapes are still, round badges in Pixelated and Dot matrix (as on empty pages); the stage pill, subject dots and theme swatches use the style's pill shape; every popup on a setup page frosts the page under Liquid Glass | CI pending |
+| 46.8 | **Trash items open.** Tapping an item shows what it holds (note text in the note's own formatted view, attached files, exam, holiday and lecture details) with Restore and Delete for good; no new page | CI pending |
 
 ## Next tasks
 

@@ -54,6 +54,11 @@ import skywa1ker404.absencium.ui.settings.SettingsViewModel
 import skywa1ker404.absencium.ui.study.BadgeShape
 import skywa1ker404.absencium.ui.study.badgeShape
 import skywa1ker404.absencium.ui.theme.CircleShape
+import skywa1ker404.absencium.ui.theme.LocalAppStyle
+import skywa1ker404.absencium.ui.theme.pillBackground
+import skywa1ker404.absencium.ui.theme.pillShape
+import skywa1ker404.absencium.data.settings.AppStyle
+import me.rerere.rikkahub.ui.components.dots.LocalDotIcons
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -74,21 +79,25 @@ fun WelcomePage() {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val spin by animateFloatAsState(targetValue = if (shown) 1f else 0f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 60f), label = "welcomeShapes")
+    // Pixelated and Dot matrix keep still, stepped round badges instead of the turning Material shapes, as the empty pages do.
+    val stepped = LocalAppStyle.current == AppStyle.PIXELATED || LocalDotIcons.current
+    val turn = if (stepped) 0f else 1f
+    fun shapeOf(shape: BadgeShape): androidx.compose.ui.graphics.Shape = if (stepped) pillShape() else badgeShape(shape)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Box(modifier = Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
             Box(
-                modifier = Modifier.size(210.dp).rotate(-12f * spin).clip(badgeShape(BadgeShape.COOKIE9)).background(colors.primaryContainer),
+                modifier = Modifier.size(210.dp).rotate(-12f * spin * turn).clip(shapeOf(BadgeShape.COOKIE9)).background(colors.primaryContainer),
             )
             Box(
-                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 8.dp).size(78.dp).rotate(20f * spin)
-                    .clip(badgeShape(BadgeShape.CLOVER)).background(colors.tertiaryContainer),
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 8.dp).size(78.dp).rotate(20f * spin * turn)
+                    .clip(shapeOf(BadgeShape.CLOVER)).background(colors.tertiaryContainer),
             )
             Box(
-                modifier = Modifier.align(Alignment.BottomStart).offset(x = 12.dp, y = (-6).dp).size(64.dp).rotate(-8f * spin)
-                    .clip(badgeShape(BadgeShape.SUNNY)).background(colors.secondaryContainer),
+                modifier = Modifier.align(Alignment.BottomStart).offset(x = 12.dp, y = (-6).dp).size(64.dp).rotate(-8f * spin * turn)
+                    .clip(shapeOf(BadgeShape.SUNNY)).background(colors.secondaryContainer),
             )
             Box(
-                modifier = Modifier.size(104.dp).clip(badgeShape(BadgeShape.BURST)).background(colors.primary),
+                modifier = Modifier.size(104.dp).clip(shapeOf(BadgeShape.BURST)).background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(AppIcons.School, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(46.dp))
@@ -164,11 +173,11 @@ fun SubjectsPage() {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(hue.accent))
+                        Box(modifier = Modifier.size(12.dp).pillBackground(hue.accent))
                         Text(subject.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Icon(
                             AppIcons.Close, contentDescription = "Remove ${subject.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp).clip(CircleShape).clickable { scope.launch { container.subjectRepository.delete(subject) } },
+                            modifier = Modifier.size(20.dp).clip(pillShape()).clickable { scope.launch { container.subjectRepository.delete(subject) } },
                         )
                     }
                 }
