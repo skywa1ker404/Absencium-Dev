@@ -33,9 +33,16 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
     }
 }
 
-/** Attendance goal, weekends, Focus and haptics. The setup flow shows the same sections as Settings, General. */
+/** Attendance goal, weekends, Focus and haptics: the whole General page. */
 @Composable
 fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
+    AttendanceSections(settings, viewModel)
+    GeneralMoreSections(settings, viewModel)
+}
+
+/** The attendance goal and the weekend switches; the setup flow shows just these two, as in Settings, General. */
+@Composable
+fun AttendanceSections(settings: AppSettings, viewModel: SettingsViewModel) {
     SectionTitle("Attendance")
     SliderCard(
         title = "Attendance goal",
@@ -59,7 +66,11 @@ fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
         checked = settings.saturdayHoliday,
         onCheckedChange = { viewModel.setSaturdayHoliday(it) },
     )
+}
 
+/** Focus and feedback: the rest of the General page. */
+@Composable
+fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
     SectionTitle("Focus")
     SliderCard(
         title = "Time away allowed",

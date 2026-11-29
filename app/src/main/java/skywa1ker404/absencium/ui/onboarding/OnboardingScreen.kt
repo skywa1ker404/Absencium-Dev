@@ -88,11 +88,9 @@ import skywa1ker404.absencium.ui.containerViewModel
 import skywa1ker404.absencium.ui.description
 import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.label
-import skywa1ker404.absencium.ui.settings.AiPicturesSection
-import skywa1ker404.absencium.ui.settings.AiSetupSection
-import skywa1ker404.absencium.ui.settings.AppearanceSections
+import skywa1ker404.absencium.ui.settings.AppearanceBasics
+import skywa1ker404.absencium.ui.settings.AttendanceSections
 import skywa1ker404.absencium.ui.settings.AskAiToggle
-import skywa1ker404.absencium.ui.settings.GeneralSections
 import skywa1ker404.absencium.ui.profile.ProfileEditor
 import skywa1ker404.absencium.ui.settings.GlassBlurSlider
 import skywa1ker404.absencium.ui.settings.MomentumToggle
@@ -116,9 +114,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Pages: 0 welcome, 1 you (the Profile editor), 2 look (the Appearance sections), 3 notes folder (these four are essential),
- * 4 attendance and basics (the General sections), 5 subjects, 6 timetable (together "your classes"), 7 AI Features (with the AI
- * setup cards) and 8 optional modules. From page 4 on the rest can be skipped.
+ * Pages: 0 welcome, 1 you (the Profile editor), 2 look (a short version of Appearance), 3 notes folder (these four are essential),
+ * 4 attendance rules (just the goal and weekends), 5 subjects, 6 timetable (together "your classes"), 7 AI Features (with a quick provider setup) and 8 optional modules. From page 4 on the rest can be skipped.
  */
 private const val PAGE_COUNT = 9
 private const val ESSENTIAL_PAGES = 4
@@ -131,8 +128,7 @@ private const val CompactTravelPx = 90f
 private const val ExpandTravelPx = 60f
 
 /**
- * The first-run setup. Its pages reuse the real Settings sections (Profile, Appearance, General, Absencium AI), so they always
- * match; the whole screen follows the look being chosen. It asks for the essentials, then offers optional steps that can be skipped. The app shows it until it is
+ * The first-run setup. Its Profile page is the real Profile editor, and the other pages are short versions of their Settings pages; the whole screen follows the look being chosen. It asks for the essentials, then offers optional steps that can be skipped. The app shows it until it is
  * finished; the feature tour comes after it.
  */
 @Composable
@@ -246,8 +242,8 @@ fun OnboardingScreen() {
                                 }
                                 2 -> {
                                     AbsenciumMark(size = 88.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                                    PageHeader("Make it yours", "These are the Appearance settings. Everything can be changed later.")
-                                    AppearanceSections(settings, settingsViewModel)
+                                    PageHeader("Make it yours", "Pick a look. More options, like corner radius and avatars, are in Settings, Appearance.")
+                                    AppearanceBasics(settings, settingsViewModel)
                                 }
                                 3 -> {
                                     PageHeader("Where your notes live", "Choose a folder for your notes, PDFs and recordings. This one is required.")
@@ -255,8 +251,8 @@ fun OnboardingScreen() {
                                     if (!storageChosen) HintText("Choose a folder to continue.")
                                 }
                                 4 -> {
-                                    PageHeader("Attendance and basics", "Your attendance goal, weekends, Focus and haptics. The same as Settings, General.")
-                                    GeneralSections(settings, settingsViewModel)
+                                    PageHeader("Attendance rules", "Set the attendance goal you want to stay above, and which weekend days are holidays.")
+                                    AttendanceSections(settings, settingsViewModel)
                                 }
                                 5 -> {
                                     PageHeader("Your subjects", "Add what you study this semester.")
@@ -267,17 +263,12 @@ fun OnboardingScreen() {
                                     TimetablePage(settings)
                                 }
                                 7 -> {
-                                    PageHeader("AI Features", "Optional. Connect an AI to explain notes and read photos. The same as Settings, Absencium AI.")
+PageHeader("AI Features", "Optional. Connect an AI to explain notes and read photos. You can skip this and do it later.")
                                     AskAiToggle(settings, settingsViewModel, ready = true)
-                                    Reveal(visible = settings.askAiEnabled) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            AiSetupSection()
-                                            AiPicturesSection(settings, settingsViewModel)
-                                        }
-                                    }
+                                    Reveal(visible = settings.askAiEnabled) { AiQuickSetupCard() }
                                     HintText(
-                                        if (settings.askAiEnabled) "Each card opens that page of Absencium AI. Come back here when you are done."
-                                        else "Turn AI Features on to choose a provider, key and model. Nothing is sent until you do.",
+                                        if (settings.askAiEnabled) "Models, assistants and web search are in Settings, Absencium AI."
+                                        else "Turn AI Features on to connect a provider. Nothing is sent until you do.",
                                     )
                                 }
                                 else -> {

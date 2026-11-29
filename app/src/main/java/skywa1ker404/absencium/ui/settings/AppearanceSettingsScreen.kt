@@ -162,11 +162,34 @@ fun AppearanceSections(settings: AppSettings, viewModel: SettingsViewModel) {
 }
 
 /**
+ * The short version for the setup flow: the live preview, the mode, the colours, the style and the visual quality. Corner radius, display
+ * size, bottom bar, avatars and glass blur stay in Settings, Appearance.
+ */
+@Composable
+fun AppearanceBasics(settings: AppSettings, viewModel: SettingsViewModel) {
+    AppearancePreview(settings)
+    ThemeModeChoices(selected = settings.themeMode, onSelect = viewModel::setThemeMode)
+    if (settings.appStyle != AppStyle.DOT_MATRIX) {
+        ColorEngineChoices(
+            settings = settings,
+            onSelect = viewModel::setColorEngine,
+            onPresetSelected = viewModel::setThemePreset,
+            onGlassToggle = viewModel::setLiquidGlass,
+            onFrostedToggle = viewModel::setFrostedOverlays,
+            showGlass = false,
+        )
+    }
+    StyleChoices(selected = settings.appStyle, onSelect = viewModel::setAppStyle)
+    if (settings.appStyle == AppStyle.LIQUID_GLASS && !isMonetAndBlurSupported) HintText(REQUIRES_ANDROID_12)
+    VisualQualityChoices(selected = settings.visualQuality, onSelect = viewModel::setVisualQuality)
+}
+
+/**
  * A live, playable miniature of the app in the current theme, style, corners and avatar: it changes the moment a choice below changes,
  * and its controls work (switches, slider, chips, button, tabs) so a style can be felt before it is kept. Nothing here is saved.
  */
 @Composable
-private fun AppearancePreview(settings: AppSettings) {
+fun AppearancePreview(settings: AppSettings) {
     val colors = MaterialTheme.colorScheme
     val pill = skywa1ker404.absencium.ui.theme.pillShape()
     var focusOn by remember { mutableStateOf(true) }

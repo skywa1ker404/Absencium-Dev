@@ -277,3 +277,93 @@ fun TimetablePage(settings: AppSettings) {
     }
     HintText("Different times on different days? Add each as its own lecture. You can also import with AI or a calendar file later.")
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Page: AI quick setup
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * Connects one AI provider without leaving the setup: choose it, paste its key, and the models load and a chat model is chosen.
+ * It writes to the same settings as Absencium AI's Providers and Models pages, so those show the result. Only this key is sent,
+ * and only to the provider chosen, when Connect is tapped.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AiQuickSetupCard() {
+    val context = LocalContext.current
+    val application = context.applicationContext as android.app.Application
+    val scope = rememberCoroutineScope()
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val providers by androidx.compose.runtime.produceState<List<me.rerere.rikkahub.AiQuickSetup.Provider>?>(null) {
+        value = runCatching { me.rerere.rikkahub.AiQuickSetup.providers(application) }.getOrDefault(emptyList())
+    }
+    val connected by remember { me.rerere.rikkahub.AiQuickSetup.connected(application) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    var chosen by rememberSaveable { mutableStateOf("") }
+    var key by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    var changing by rememberSaveable { mutableStateOf(false) }
+
+    val now = connected
+    if (now != null && !changing) {
+        AppCard(modifier = Modifier.fillMaxWidth(), highlighted = true) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Connected", style = MaterialTheme.typography.titleMedium)
+                Text("${now.provider}  ·  ${now.model}", style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                PillButton(text = "Change", onClick = { changing = true }, tonal = true, compact = true)
+            }
+        }
+        return
+    }
+
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Provider", style = MaterialTheme.typography.labelLarge)
+            val list = providers
+            when {
+                list == null -> Text("Loading providers…", style = MaterialTheme.typography.bodyMedium)
+                list.isEmpty() -> HintText("No providers could be listed. Use Settings, Absencium AI, Providers and keys.")
+                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    list.forEach { p ->
+                        ExpressiveChip(selected = chosen == p.name, onClick = { chosen = p.name; problem = null }, label = { Text(p.name, maxLines = 1) })
+                    }
+                }
+            }
+            val provider = list?.firstOrNull { it.name == chosen }
+            if (provider != null) {
+                HintText(provider.description)
+                provider.keyUrl?.let { url ->
+                    PillButton(text = "Get a key", onClick = { runCatching { uriHandler.openUri(url) } }, tonal = true, compact = true)
+                }
+                AppTextField(
+                    value = key, onValueChange = { key = it.trim(); problem = null }, singleLine = true,
+                    label = { Text("API key") }, modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+                )
+                problem?.let { HintText(it) }
+                PillButton(
+                    text = "Connect",
+                    enabled = key.isNotBlank() && !busy,
+                    loading = busy,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        busy = true
+                        problem = null
+                        scope.launch {
+                            val error = me.rerere.rikkahub.AiQuickSetup.connect(application, provider, key)
+                            busy = false
+                            problem = error
+                            if (error == null) {
+                                key = ""
+                                changing = false
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    }
+    HintText("Your key stays in this phone's encrypted storage.")
+}
