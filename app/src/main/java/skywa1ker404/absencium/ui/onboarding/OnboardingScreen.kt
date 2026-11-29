@@ -88,7 +88,6 @@ import skywa1ker404.absencium.ui.containerViewModel
 import skywa1ker404.absencium.ui.description
 import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.label
-import skywa1ker404.absencium.ui.settings.AppearanceBasics
 import skywa1ker404.absencium.ui.settings.AttendanceSections
 import skywa1ker404.absencium.ui.settings.AskAiToggle
 import skywa1ker404.absencium.ui.profile.ProfileEditor
@@ -111,6 +110,21 @@ import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
+import skywa1ker404.absencium.data.settings.AppStyle
+import skywa1ker404.absencium.ui.settings.AppearancePreview
+import skywa1ker404.absencium.ui.settings.DisplaySizeTiles
+import skywa1ker404.absencium.ui.settings.StyleTiles
+import skywa1ker404.absencium.ui.settings.ThemeModeTiles
+import skywa1ker404.absencium.ui.settings.styleName
+import skywa1ker404.absencium.ui.settings.ColorEngineChoices
 import kotlin.math.roundToInt
 
 /**
@@ -122,6 +136,14 @@ private const val ESSENTIAL_PAGES = 4
 private const val CLASSES_END = 7
 private const val STORAGE_PAGE = 3
 private const val LAST_PAGE = PAGE_COUNT - 1
+
+private const val PANEL_NONE = -1
+private const val PANEL_QUALITY = 0
+private const val PANEL_MODE = 1
+private const val PANEL_THEME = 2
+private const val PANEL_STYLE = 3
+private const val PANEL_SIZE = 4
+private const val PANEL_CORNERS = 5
 
 /** Pixels of one-way scrolling before the Back and Next buttons fold to icons, and before they open again. */
 private const val CompactTravelPx = 90f
@@ -144,6 +166,8 @@ fun OnboardingScreen() {
     val storageChosen = storage.mode != null
     var finishing by remember { mutableStateOf(false) }
     var showSkipDialog by rememberSaveable { mutableStateOf(false) }
+    // Which of the four look options is open on the Look page. Kept here so changing the theme cannot close it.
+    var panel by rememberSaveable { mutableIntStateOf(PANEL_NONE) }
     // Held as State and read only by the buttons, so scrolling does not recompose the pages.
     val compactState = remember { mutableStateOf(false) }
 
@@ -240,11 +264,7 @@ fun OnboardingScreen() {
                                     PageHeader("About you", "The same profile you can edit later. Everything is optional and stays on this phone.")
                                     ProfileEditor(autoSave = true)
                                 }
-                                2 -> {
-                                    AbsenciumMark(size = 88.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                                    PageHeader("Make it yours", "Pick a look. More options, like corner radius and avatars, are in Settings, Appearance.")
-                                    AppearanceBasics(settings, settingsViewModel)
-                                }
+                                2 -> LookPage(settings, settingsViewModel, panel) { panel = it }
                                 3 -> {
                                     PageHeader("Where your notes live", "Choose a folder for your notes, PDFs and recordings. This one is required.")
                                     StorageLocationSection(storageViewModel)
@@ -338,6 +358,278 @@ private fun PageHeader(title: String, subtitle: String) {
     Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = title, style = MaterialTheme.typography.headlineMedium)
         Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Page 2: the logo and the look options
+// ---------------------------------------------------------------------------------------------------------------------
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun LookPage(
+    settings: AppSettings,
+    viewModel: SettingsViewModel,
+    panel: Int,
+    onPanel: (Int) -> Unit,
+) {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    // A phone with little memory gets Performance suggested; the choice stays the student's.
+    val suggested = remember {
+        val manager = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        if (manager?.isLowRamDevice == true) VisualQuality.PERFORMANCE else VisualQuality.QUALITY
+    }
+    val glassOk = isMonetAndBlurSupported
+    val panelBox = remember { BringIntoViewRequester() }
+    // The panel that opens slides into view, so a tap near the top never leaves its choices below the fold.
+    LaunchedEffect(panel) {
+        if (panel != PANEL_NONE) {
+            delay(180)
+            panelBox.bringIntoView()
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // The logo is drawn in the theme being chosen below, so it changes as the options do.
+        AbsenciumMark(size = 112.dp)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Absencium",
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = "Make it yours first. Everything here can be changed later in Settings.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
+
+    fun toggle(target: Int) = onPanel(if (panel == target) PANEL_NONE else target)
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OptionTile(
+            icon = AppIcons.Tune,
+            title = "Visual quality",
+            value = settings.visualQuality.label().removeSuffix(" mode"),
+            open = panel == PANEL_QUALITY,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_QUALITY) },
+        )
+        OptionTile(
+            icon = AppIcons.Contrast,
+            title = "Theme mode",
+            value = settings.themeMode.label(),
+            open = panel == PANEL_MODE,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_MODE) },
+        )
+    }
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OptionTile(
+            icon = AppIcons.Palette,
+            title = "Themes",
+            value = when {
+                settings.appStyle == AppStyle.DOT_MATRIX -> "Black and white"
+                settings.colorEngine == ColorEngine.PRESET -> settings.themePreset.palette().name
+                else -> settings.colorEngine.label()
+            },
+            open = panel == PANEL_THEME,
+            swatch = listOf(colors.primary, colors.secondary, colors.tertiary),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_THEME) },
+        )
+        OptionTile(
+            icon = AppIcons.AutoAwesome,
+            title = "Style",
+            value = styleName(settings.appStyle),
+            open = panel == PANEL_STYLE,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_STYLE) },
+        )
+    }
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OptionTile(
+            icon = AppIcons.FormatSize,
+            title = "Text size",
+            value = settings.displaySize.label,
+            open = panel == PANEL_SIZE,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_SIZE) },
+        )
+        val cornersFixed = settings.appStyle == AppStyle.PIXELATED
+        OptionTile(
+            icon = AppIcons.ViewAgenda,
+            title = "Corners",
+            value = if (cornersFixed) "Set by Pixelated" else "${settings.cornerRadiusDp} dp",
+            open = panel == PANEL_CORNERS,
+            enabled = !cornersFixed,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            onClick = { toggle(PANEL_CORNERS) },
+        )
+    }
+
+    // Only one panel is open at a time; each opens below the grid with the app's springy expansion.
+    Column(modifier = Modifier.fillMaxWidth().bringIntoViewRequester(panelBox)) {
+        Reveal(visible = panel == PANEL_QUALITY) {
+            PanelColumn {
+                VisualQuality.entries.forEach { level ->
+                    OptionCard(
+                        title = level.label(),
+                        subtitle = if (level == suggested) "${level.description()}\nSuggested for this phone" else level.description(),
+                        selected = settings.visualQuality == level,
+                        onClick = { viewModel.setVisualQuality(level) },
+                    )
+                }
+            }
+        }
+        Reveal(visible = panel == PANEL_MODE) {
+            PanelColumn {
+                ThemeModeTiles(selected = settings.themeMode, onSelect = viewModel::setThemeMode)
+                Reveal(visible = settings.themeMode != ThemeMode.LIGHT) {
+                    SwitchCard(
+                        title = "Pure black in dark mode",
+                        subtitle = "Black backgrounds. Saves power on OLED screens.",
+                        checked = settings.pureBlack,
+                        onCheckedChange = { viewModel.setPureBlack(it) },
+                    )
+                }
+            }
+        }
+        Reveal(visible = panel == PANEL_THEME) {
+            PanelColumn {
+                if (settings.appStyle == AppStyle.DOT_MATRIX) {
+                    HintText("Dot matrix is black and white with one red accent, so it has no colour themes. Pick another style to choose colours.")
+                } else {
+                    ColorEngineChoices(
+                        settings = settings,
+                        onSelect = viewModel::setColorEngine,
+                        onPresetSelected = viewModel::setThemePreset,
+                        onGlassToggle = viewModel::setLiquidGlass,
+                        onFrostedToggle = viewModel::setFrostedOverlays,
+                        showGlass = false,
+                    )
+                }
+            }
+        }
+        Reveal(visible = panel == PANEL_STYLE) {
+            PanelColumn {
+                StyleTiles(selected = settings.appStyle, onSelect = viewModel::setAppStyle)
+                HintText(
+                    when (settings.appStyle) {
+                        AppStyle.DEFAULT -> "The standard Absencium look."
+                        AppStyle.LIQUID_GLASS -> if (glassOk) "Translucent frosted glass on your colour theme." else REQUIRES_ANDROID_12
+                        AppStyle.PIXELATED -> "Stepped, square corners on your colour theme."
+                        AppStyle.DOT_MATRIX -> "Black and white with one red accent and a dot-matrix font."
+                    },
+                )
+                Reveal(visible = settings.appStyle == AppStyle.LIQUID_GLASS && glassOk) {
+                    GreyedOut(disabled = settings.visualQuality == VisualQuality.PERFORMANCE) {
+                        PanelColumn(topPadding = 0.dp) {
+                            GlassBlurSlider(settings.glassBlurDp) { viewModel.setGlassBlur(it) }
+                            SwitchCard(
+                                title = "Frosted popups",
+                                subtitle = "Profile, search, Add note and dialogs",
+                                checked = settings.frostedOverlays,
+                                onCheckedChange = { viewModel.setFrostedOverlays(it) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Reveal(visible = panel == PANEL_SIZE) {
+            PanelColumn {
+                DisplaySizeTiles(selected = settings.displaySize, onSelect = viewModel::setDisplaySize)
+                HintText("Scales text, icons and spacing everywhere in Absencium.")
+            }
+        }
+        Reveal(visible = panel == PANEL_CORNERS) {
+            PanelColumn {
+                SliderCard(
+                    title = "Corner radius",
+                    subtitle = "How round cards, sheets and buttons are",
+                    value = settings.cornerRadiusDp,
+                    range = AppSettings.MIN_CORNER_RADIUS..AppSettings.MAX_CORNER_RADIUS,
+                    valueLabel = { "${it}dp" },
+                    onValueChangeFinished = viewModel::setCornerRadius,
+                )
+            }
+        }
+    }
+
+    // What the choices above add up to: a small app that works, so a look can be felt before it is kept.
+    AppearancePreview(settings)
+    PillButton(
+        text = "Reset the look",
+        tonal = true,
+        compact = true,
+        onClick = {
+            val d = AppSettings()
+            viewModel.setThemeMode(d.themeMode)
+            viewModel.setColorEngine(d.colorEngine)
+            viewModel.setAppStyle(d.appStyle)
+            viewModel.setVisualQuality(d.visualQuality)
+            viewModel.setDisplaySize(d.displaySize)
+            viewModel.setCornerRadius(d.cornerRadiusDp)
+            viewModel.setPureBlack(d.pureBlack)
+            viewModel.setGlassBlur(d.glassBlurDp)
+            viewModel.setFrostedOverlays(d.frostedOverlays)
+            onPanel(PANEL_NONE)
+        },
+    )
+}
+
+@Composable
+private fun PanelColumn(topPadding: Dp = 12.dp, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = topPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) { content() }
+}
+
+/**
+ * A button-shaped option of the Look page: icon, what it controls, what is chosen, and a chevron that turns when open. [swatch] adds
+ * a few colour dots (the theme's own colours) beside the icon.
+ */
+@Composable
+private fun OptionTile(
+    icon: ImageVector,
+    title: String,
+    value: String,
+    open: Boolean,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    enabled: Boolean = true,
+    swatch: List<Color> = emptyList(),
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    AppCard(
+        modifier = modifier.graphicsLayer { alpha = if (enabled) 1f else 0.5f },
+        onClick = if (enabled) onClick else null,
+        highlighted = open || active,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                if (swatch.isNotEmpty()) {
+                    Row(modifier = Modifier.padding(start = 10.dp), horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
+                        swatch.forEach { c -> Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(c).border(1.dp, colors.surface, CircleShape)) }
+                    }
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                if (enabled) ExpandChevron(expanded = open)
+            }
+            Text(text = title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            Text(text = value, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+        }
     }
 }
 

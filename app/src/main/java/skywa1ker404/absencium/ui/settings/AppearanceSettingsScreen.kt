@@ -162,29 +162,6 @@ fun AppearanceSections(settings: AppSettings, viewModel: SettingsViewModel) {
 }
 
 /**
- * The short version for the setup flow: the live preview, the mode, the colours, the style and the visual quality. Corner radius, display
- * size, bottom bar, avatars and glass blur stay in Settings, Appearance.
- */
-@Composable
-fun AppearanceBasics(settings: AppSettings, viewModel: SettingsViewModel) {
-    AppearancePreview(settings)
-    ThemeModeChoices(selected = settings.themeMode, onSelect = viewModel::setThemeMode)
-    if (settings.appStyle != AppStyle.DOT_MATRIX) {
-        ColorEngineChoices(
-            settings = settings,
-            onSelect = viewModel::setColorEngine,
-            onPresetSelected = viewModel::setThemePreset,
-            onGlassToggle = viewModel::setLiquidGlass,
-            onFrostedToggle = viewModel::setFrostedOverlays,
-            showGlass = false,
-        )
-    }
-    StyleChoices(selected = settings.appStyle, onSelect = viewModel::setAppStyle)
-    if (settings.appStyle == AppStyle.LIQUID_GLASS && !isMonetAndBlurSupported) HintText(REQUIRES_ANDROID_12)
-    VisualQualityChoices(selected = settings.visualQuality, onSelect = viewModel::setVisualQuality)
-}
-
-/**
  * A live, playable miniature of the app in the current theme, style, corners and avatar: it changes the moment a choice below changes,
  * and its controls work (switches, slider, chips, button, tabs) so a style can be felt before it is kept. Nothing here is saved.
  */
@@ -317,16 +294,20 @@ private fun BottomBarChoices(anchored: Boolean, labels: Boolean, onAnchored: (Bo
 @Composable
 private fun DisplaySizeChoices(selected: DisplaySize, onSelect: (DisplaySize) -> Unit) {
     SectionTitle("Display size")
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DisplaySize.entries.forEach { size ->
-                ChoiceTile(selected = selected == size, onClick = { onSelect(size) }, label = size.label, modifier = Modifier.weight(1f)) {
-                    Text("Aa", fontSize = (18 * (0.85f + size.ordinal * 0.15f)).sp, color = MaterialTheme.colorScheme.onSurface)
-                }
+    AppCard(modifier = Modifier.fillMaxWidth()) { DisplaySizeTiles(selected, onSelect) }
+    HintText("Scales text, icons and spacing in Absencium.")
+}
+
+/** The four "Aa" size tiles, shared by Settings and the setup flow. */
+@Composable
+fun DisplaySizeTiles(selected: DisplaySize, onSelect: (DisplaySize) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DisplaySize.entries.forEach { size ->
+            ChoiceTile(selected = selected == size, onClick = { onSelect(size) }, label = size.label, modifier = Modifier.weight(1f)) {
+                Text("Aa", fontSize = (18 * (0.85f + size.ordinal * 0.15f)).sp, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
-    HintText("Scales text, icons and spacing in Absencium.")
 }
 
 /** Avatar shapes as tiles, then the frame switch. */
@@ -388,22 +369,7 @@ fun StyleChoices(selected: AppStyle, onSelect: (AppStyle) -> Unit) {
             maxLines = 1,
             modifier = Modifier.padding(bottom = 12.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AppStyle.entries.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    pair.forEach { style ->
-                        PreviewTile(
-                            title = styleName(style),
-                            selected = selected == style,
-                            onClick = { onSelect(style) },
-                            modifier = Modifier.weight(1f),
-                            aspect = 1.25f,
-                        ) { StyleMini(style) }
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
+        StyleTiles(selected, onSelect)
     }
     HintText(
         when (selected) {
@@ -415,7 +381,28 @@ fun StyleChoices(selected: AppStyle, onSelect: (AppStyle) -> Unit) {
     )
 }
 
-private fun styleName(style: AppStyle) = when (style) {
+/** The four style picture tiles, two by two. */
+@Composable
+fun StyleTiles(selected: AppStyle, onSelect: (AppStyle) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AppStyle.entries.chunked(2).forEach { pair ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { style ->
+                    PreviewTile(
+                        title = styleName(style),
+                        selected = selected == style,
+                        onClick = { onSelect(style) },
+                        modifier = Modifier.weight(1f),
+                        aspect = 1.25f,
+                    ) { StyleMini(style) }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+fun styleName(style: AppStyle) = when (style) {
     AppStyle.DEFAULT -> "Default"
     AppStyle.LIQUID_GLASS -> "Liquid Glass"
     AppStyle.PIXELATED -> "Pixelated"
@@ -439,14 +426,20 @@ fun VisualQualityChoices(
     }
 }
 
-/** Theme mode as four picture tiles (Light, Dark, OLED, Auto) with one helper line for the chosen one. */
+/** Theme mode as picture tiles (Light, Dark, System) with a section title. */
 @Composable
 fun ThemeModeChoices(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    SectionTitle("Appearance")
+    ThemeModeTiles(selected, onSelect)
+}
+
+/** The theme mode tiles on their own, shared by Settings and the setup flow. */
+@Composable
+fun ThemeModeTiles(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val c = MaterialTheme.colorScheme
     val light = PreviewColors(Color(0xFFF4F4EF), Color(0xFFFFFFFF), Color(0xFF1B1C18), c.primary, c.secondary)
     val dark = PreviewColors(Color(0xFF1E201C), Color(0xFF2E302B), Color(0xFFE4E3DB), c.primary, c.secondary)
     val oled = PreviewColors(Color(0xFF0D0D0D), Color(0xFF1C1C1C), Color(0xFFE4E3DB), c.primary, c.secondary)
-    SectionTitle("Appearance")
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ThemeMode.entries.filter { it != ThemeMode.DARK_OLED }.forEach { mode ->
             PreviewTile(
