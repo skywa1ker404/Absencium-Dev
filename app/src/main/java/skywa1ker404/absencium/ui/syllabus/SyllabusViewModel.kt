@@ -143,8 +143,15 @@ class SyllabusViewModel(private val container: AppContainer, private val subject
             val node = all.firstOrNull { it.id == id } ?: return@launch
             val next = SyllabusTree.nextStatus(node.status)
             val now = System.currentTimeMillis()
-            SyllabusTree.withDescendants(all, id).forEach { target ->
-                all.firstOrNull { it.id == target }?.let { dao.update(it.copy(status = next, updatedAt = now)) }
+            val before = SyllabusTree.withDescendants(all, id).mapNotNull { target -> all.firstOrNull { it.id == target } }
+            before.forEach { dao.update(it.copy(status = next, updatedAt = now)) }
+            // A tap on a unit overwrites what was set below it (5 of 10 chapters done); Undo puts every node back as it was.
+            val overwritten = before.count { it.id != id && it.status != next }
+            if (overwritten > 0) {
+                container.undoBus.offer("Changed $overwritten ${if (overwritten == 1) "item" else "items"} below") {
+                    val restored = System.currentTimeMillis()
+                    before.forEach { dao.update(it.copy(updatedAt = restored)) }
+                }
             }
         }
     }

@@ -308,6 +308,11 @@ internal fun SyllabusDialogs(viewModel: SyllabusViewModel, ui: SyllabusUiState) 
                 if (current is Editing.Add) current.parentId?.let { ui.open = ui.open + it }
                 ui.editing = null
             },
+            onSaveAnother = if (current is Editing.Add) ({ text: String ->
+                viewModel.add(current.parentId, text)
+                current.parentId?.let { ui.open = ui.open + it }
+                skywa1ker404.absencium.ui.components.ToastBus.show("Added \"${text.trim()}\". Type the next one.")
+            }) else null,
         )
     }
 
@@ -504,6 +509,8 @@ private fun TextDialog(
     allowBlank: Boolean,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
+    /** When set, a second button saves the text and clears the field so a chapter's topics can be typed one after another. */
+    onSaveAnother: ((String) -> Unit)? = null,
 ) {
     var text by remember { mutableStateOf(initial) }
     skywa1ker404.absencium.ui.components.TextInputDialog(
@@ -517,6 +524,11 @@ private fun TextDialog(
         confirmEnabled = allowBlank || text.isNotBlank(),
         singleLine = !multiline,
         minLines = if (multiline) 3 else 1,
+        extraLabel = if (onSaveAnother != null) "Add another" else null,
+        onExtra = {
+            onSaveAnother?.invoke(text)
+            text = ""
+        },
     )
 }
 

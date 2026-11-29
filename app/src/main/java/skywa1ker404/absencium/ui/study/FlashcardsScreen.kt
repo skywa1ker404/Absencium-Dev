@@ -189,7 +189,13 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                                     )
                             }
-                            PillButton(text = "Delete", tonal = true, compact = true, onClick = { scope.launch { container.database.flashcardDao().delete(card.id) } })
+                            PillButton(text = "Delete", tonal = true, compact = true, onClick = {
+                                scope.launch {
+                                    val dao = container.database.flashcardDao()
+                                    dao.delete(card.id)
+                                    container.undoBus.offer("Flashcard deleted") { dao.insert(card) }
+                                }
+                            })
                         }
                     }
                 }

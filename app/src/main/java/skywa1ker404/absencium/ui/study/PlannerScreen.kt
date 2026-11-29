@@ -63,6 +63,8 @@ import skywa1ker404.absencium.domain.EventCategories
 import skywa1ker404.absencium.domain.agendaFor
 import skywa1ker404.absencium.domain.hm
 import skywa1ker404.absencium.domain.parseTimeInput
+import skywa1ker404.absencium.domain.dueLabel
+import skywa1ker404.absencium.ui.components.SwipeToDelete
 import skywa1ker404.absencium.domain.pretty
 import skywa1ker404.absencium.ui.components.PopupShell
 import skywa1ker404.absencium.ui.components.AnimatedPopup
@@ -334,13 +336,24 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     val hue = hueFor(goal.subjectId ?: goal.id)
                     val subjectName = data?.subjects?.firstOrNull { it.id == goal.subjectId }?.name
                     val late = goal.targetDate?.isBefore(today) == true && !goal.done
-                    TodoCard(
-                        goal = goal, hue = hue, delayMs = (index * 40).coerceAtMost(300),
-                        detail = listOfNotNull(subjectName, goal.targetDate?.pretty()).joinToString(" · "),
-                        tag = when { late -> "Overdue"; goal.priority == Priority.HIGH && !goal.done -> "High"; else -> null },
-                        onToggle = { scope.launch { container.database.studyGoalDao().update(goal.copy(done = !goal.done)) } },
-                        onDelete = { scope.launch { container.database.studyGoalDao().delete(goal.id) } },
-                    )
+                    // Deleting a to-do (the cross or a swipe) offers Undo, which puts it back with the same id and date.
+                    val deleteGoal = {
+                        scope.launch {
+                            val dao = container.database.studyGoalDao()
+                            dao.delete(goal.id)
+                            container.undoBus.offer("To-do deleted") { dao.insert(goal) }
+                        }
+                        Unit
+                    }
+                    SwipeToDelete(onDelete = deleteGoal) {
+                        TodoCard(
+                            goal = goal, hue = hue, delayMs = (index * 40).coerceAtMost(300),
+                            detail = listOfNotNull(subjectName, goal.targetDate?.let { dueLabel(it, today, goal.done) }).joinToString(" · "),
+                            tag = when { late -> "Overdue"; goal.priority == Priority.HIGH && !goal.done -> "High"; else -> null },
+                            onToggle = { scope.launch { container.database.studyGoalDao().update(goal.copy(done = !goal.done)) } },
+                            onDelete = deleteGoal,
+                        )
+                    }
                 }
             }
         }
@@ -455,7 +468,7 @@ private fun TodoCard(goal: StudyGoalEntity, hue: Hue, delayMs: Int, detail: Stri
                     modifier = Modifier.pillBackground(if (tag == "Overdue") colors.error else hue.accent).padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
-            Box(modifier = Modifier.size(32.dp).clip(pillShape()).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(48.dp).clip(pillShape()).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
                 Icon(AppIcons.Close, contentDescription = "Delete", tint = hue.onContainer.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
             }
         }

@@ -79,6 +79,22 @@ fun LocalTime.hm(): String = format(TimeFormat)
 
 fun LocalDate.pretty(): String = format(DayFormat)
 
+/**
+ * How a to-do's date reads: "Due today", "Due tomorrow", "Due 12 Dec (in 5 days)", "1 day late" or "3 days late". A finished to-do
+ * keeps the plain date, since it is no longer due or late.
+ */
+fun dueLabel(date: LocalDate, today: LocalDate, done: Boolean): String {
+    if (done) return date.pretty()
+    val days = java.time.temporal.ChronoUnit.DAYS.between(today, date)
+    return when {
+        days == 0L -> "Due today"
+        days == 1L -> "Due tomorrow"
+        days > 1L -> "Due ${date.pretty()} (in $days days)"
+        days == -1L -> "1 day late"
+        else -> "${-days} days late"
+    }
+}
+
 /** Parses "9:30" or "09:30". Returns null if the text is not a valid time. */
 fun parseTimeInput(text: String): LocalTime? =
     try {

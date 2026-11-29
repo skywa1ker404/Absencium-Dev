@@ -164,6 +164,9 @@ fun TextInputDialog(
     confirmEnabled: Boolean = value.isNotBlank(),
     singleLine: Boolean = true,
     minLines: Int = 1,
+    /** An optional second action beside Cancel that keeps the dialog open, such as "Add another" when typing a list of items. */
+    extraLabel: String? = null,
+    onExtra: () -> Unit = {},
 ) {
     // The field is focused as the dialog opens and the keyboard's Done confirms, so a name takes one tap fewer to enter.
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -190,7 +193,14 @@ fun TextInputDialog(
         confirmButton = {
             androidx.compose.material3.TextButton(enabled = confirmEnabled, onClick = onConfirm) { androidx.compose.material3.Text(confirmLabel) }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Cancel") } },
+        dismissButton = {
+            Row {
+                if (extraLabel != null) {
+                    androidx.compose.material3.TextButton(enabled = confirmEnabled, onClick = onExtra) { androidx.compose.material3.Text(extraLabel) }
+                }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Cancel") }
+            }
+        },
         modifier = modifier,
     )
 }
