@@ -9,6 +9,8 @@ import skywa1ker404.absencium.data.db.ExamEntity
 import skywa1ker404.absencium.data.db.HolidayEntity
 import skywa1ker404.absencium.data.db.Priority
 import skywa1ker404.absencium.data.db.TimetableEntity
+import skywa1ker404.absencium.domain.attendanceChangeMessage
+import skywa1ker404.absencium.domain.attendanceWord
 import skywa1ker404.absencium.logging.DebugLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,11 +39,28 @@ class CalendarViewModel(container: AppContainer) : ViewModel() {
         _message.value = null
     }
 
+    /** A mark that replaces or clears an earlier one offers Undo; a first mark does not, since tapping it again already takes it back. */
     fun setAttendance(subjectId: Long, date: LocalDate, status: AttendanceStatus) =
-        perform("log attendance") { repository.setAttendance(subjectId, date, status) }
+        perform("log attendance") {
+            val before = repository.attendanceOn(listOf(subjectId), date)
+            repository.setAttendance(subjectId, date, status)
+            attendanceChangeMessage(before[subjectId]?.status, status)?.let { message ->
+                undoBus.offer(message) { repository.restoreAttendance(date, before) }
+            }
+        }
 
+    /** "All present" and "All absent" overwrite what was marked per subject, so they offer Undo when they changed anything. */
     fun markDay(subjectIds: Collection<Long>, date: LocalDate, status: AttendanceStatus) =
-        perform("log attendance") { repository.markDay(subjectIds, date, status) }
+        perform("log attendance") {
+            val before = repository.attendanceOn(subjectIds, date)
+            repository.markDay(subjectIds, date, status)
+            val replaced = before.values.count { it != null && it.status != status }
+            if (replaced > 0) {
+                undoBus.offer("Changed $replaced ${if (replaced == 1) "mark" else "marks"} to ${attendanceWord(status)}") {
+                    repository.restoreAttendance(date, before)
+                }
+            }
+        }
 
     fun addHoliday(date: LocalDate, title: String, autoSkip: Boolean, priority: Priority) =
         perform("add the holiday") { repository.addHoliday(date, title, autoSkip, priority) }

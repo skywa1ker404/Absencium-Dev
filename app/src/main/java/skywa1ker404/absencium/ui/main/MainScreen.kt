@@ -370,7 +370,7 @@ fun MainScreen(navigator: DestinationsNavigator) {
                 }
                 val actions = if (tab == TAB_ATTENDS) {
                     listOf(
-                        FabAction("Add note", AppIcons.Add) { fabOpen = false; showAddEntry = true },
+                        FabAction("Add exam or holiday", AppIcons.Add) { fabOpen = false; showAddEntry = true },
                         FabAction("Timetable", AppIcons.Schedule) { fabOpen = false; showTimetable = true },
                         FabAction("Import holidays", AppIcons.AutoAwesome) { fabOpen = false; importKind = ImportKind.HOLIDAYS },
                         FabAction("Import exam timetable", AppIcons.AutoAwesome) { fabOpen = false; importKind = ImportKind.EXAMS },

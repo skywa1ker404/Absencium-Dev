@@ -285,9 +285,9 @@ fun OnboardingScreen() {
                                 7 -> {
 PageHeader("AI Features", "Optional. Connect an AI to explain notes and read photos. You can skip this and do it later.")
                                     AskAiToggle(settings, settingsViewModel, ready = true)
-                                    Reveal(visible = settings.askAiEnabled) { AiQuickSetupCard() }
+                                    Reveal(visible = settings.askAiEnabled) { AiConfigurationBlock() }
                                     HintText(
-                                        if (settings.askAiEnabled) "Models, assistants and web search are in Settings, Absencium AI."
+                                        if (settings.askAiEnabled) "You can also do this later in Settings, Absencium AI."
                                         else "Turn AI Features on to connect a provider. Nothing is sent until you do.",
                                     )
                                 }

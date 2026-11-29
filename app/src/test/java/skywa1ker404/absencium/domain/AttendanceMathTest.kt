@@ -85,4 +85,13 @@ class AttendanceMathTest {
         assertEquals(Margin(0, 0), attendanceMargin(10, 10, 100))
         assertEquals(Margin(0, 90), attendanceMargin(9, 10, 100))
     }
+
+    @Test
+    fun undoMessageSaysWhatChanged() {
+        val p = skywa1ker404.absencium.data.db.AttendanceStatus.PRESENT
+        val a = skywa1ker404.absencium.data.db.AttendanceStatus.ABSENT
+        assertEquals(null, attendanceChangeMessage(null, p))
+        assertEquals("Mark cleared", attendanceChangeMessage(p, p))
+        assertEquals("Changed from present to absent", attendanceChangeMessage(p, a))
+    }
 }

@@ -143,7 +143,7 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
         } else {
-            container.undoBus.offer("Entry moved to the Trash") { repository.restoreNote(note.id) }
+            container.undoBus.offer("Note moved to the Trash") { repository.restoreNote(note.id) }
         }
     }
 
@@ -186,7 +186,7 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
         if (trashed.isNotEmpty()) {
-            val text = if (trashed.size == 1) "Entry moved to the Trash" else "${trashed.size} entries moved to the Trash"
+            val text = if (trashed.size == 1) "Note moved to the Trash" else "${trashed.size} entries moved to the Trash"
             container.undoBus.offer(text) { trashed.forEach { repository.restoreNote(it) } }
         }
     }

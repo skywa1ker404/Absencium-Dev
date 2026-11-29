@@ -32,6 +32,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -164,6 +165,9 @@ fun TextInputDialog(
     singleLine: Boolean = true,
     minLines: Int = 1,
 ) {
+    // The field is focused as the dialog opens and the keyboard's Done confirms, so a name takes one tap fewer to enter.
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { androidx.compose.material3.Text(title) },
@@ -175,7 +179,12 @@ fun TextInputDialog(
                 singleLine = singleLine,
                 minLines = minLines,
                 shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
+                    imeAction = if (singleLine) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { if (confirmEnabled) onConfirm() }),
             )
         },
         confirmButton = {

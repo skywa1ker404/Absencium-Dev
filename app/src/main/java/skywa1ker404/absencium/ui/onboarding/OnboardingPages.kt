@@ -280,206 +280,27 @@ fun TimetablePage(settings: AppSettings) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Page: AI quick setup
+// Page: AI configuration
 // ---------------------------------------------------------------------------------------------------------------------
 
-private const val MODELS_SHOWN = 10
-
 /**
- * Connects one AI provider without leaving the setup, in three steps: choose a provider (or your own server), get and paste a key,
- * connect. The models load, a chat model is chosen, and any other can be picked afterwards. It writes to the same settings as
- * Absencium AI's Providers and Models pages, so those show the result. Nothing is sent until Connect is tapped, and then only to
- * the provider chosen. The key is kept out of saved screen state.
+ * The AI configuration shown under the AI Features switch: the providers already set up, drawn as on the Model Providers page,
+ * then the same four cards as Settings, Absencium AI (Models, Providers and keys, Assistants, Web search), each opening that real
+ * page. Adding a provider, importing one, searching and editing all happen there, so setup and Settings can never differ.
+ * It is one Column, so its parts stack (a bare list of siblings inside an animated reveal would be drawn on top of each other).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AiQuickSetupCard() {
+fun AiConfigurationBlock() {
     val context = LocalContext.current
     val application = context.applicationContext as android.app.Application
-    val scope = rememberCoroutineScope()
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    val colors = MaterialTheme.colorScheme
-    val providers by androidx.compose.runtime.produceState<List<me.rerere.rikkahub.AiQuickSetup.Provider>?>(null) {
-        value = runCatching { me.rerere.rikkahub.AiQuickSetup.providers(application) }.getOrDefault(emptyList())
-    }
-    val connected by remember { me.rerere.rikkahub.AiQuickSetup.connected(application) }
-        .collectAsStateWithLifecycle(initialValue = null)
-    var chosen by rememberSaveable { mutableStateOf("") }
-    var address by rememberSaveable { mutableStateOf("") }
-    var key by remember { mutableStateOf("") }
-    var showKey by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf<String?>(null) }
-    var changing by rememberSaveable { mutableStateOf(false) }
-    var allModels by rememberSaveable { mutableStateOf(false) }
-
-    AppCard(container = colors.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(
-                modifier = Modifier.size(52.dp).clip(badgeShape(BadgeShape.COOKIE9)).background(colors.primary),
-                contentAlignment = Alignment.Center,
-            ) { Icon(AppIcons.AutoAwesome, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(26.dp)) }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Connect your AI", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
-                Text(
-                    "Absencium asks the provider you pick, with your own key. Nothing is sent until you press Connect, and the key stays on this phone.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onPrimaryContainer.copy(alpha = 0.85f),
-                )
-            }
-        }
-    }
-
-    val now = connected
-    if (now != null && !changing) {
-        AppCard(highlighted = true, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(
-                        modifier = Modifier.size(44.dp).clip(badgeShape(BadgeShape.CLOVER)).background(colors.primary),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(AppIcons.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(24.dp)) }
-                    Column {
-                        Text("Connected", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "${now.provider}  ·  ${now.model}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                if (now.models.size > 1) {
-                    Text("Model for notes, chat and photos", style = MaterialTheme.typography.labelLarge)
-                    val shown = if (allModels) now.models else now.models.take(MODELS_SHOWN).let { top ->
-                        // The model in use is always visible, even if it is further down the list.
-                        if (top.any { it.id == now.modelId }) top else top + now.models.first { it.id == now.modelId }
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        shown.forEach { m ->
-                            ExpressiveChip(
-                                selected = m.id == now.modelId,
-                                onClick = { scope.launch { me.rerere.rikkahub.AiQuickSetup.setChatModel(application, m.id) } },
-                                label = { Text(m.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            )
-                        }
-                        if (now.models.size > MODELS_SHOWN) {
-                            ExpressiveChip(
-                                selected = false,
-                                onClick = { allModels = !allModels },
-                                label = { Text(if (allModels) "Show fewer" else "Show all ${now.models.size}") },
-                            )
-                        }
-                    }
-                }
-                PillButton(text = "Use another provider", tonal = true, compact = true, onClick = { changing = true })
-            }
-        }
-        HintText("Models, assistants and web search are in Settings, Absencium AI.")
-        return
-    }
-
-    val list = providers
-    SectionTitle("1  Choose a provider")
-    when {
-        list == null -> HintText("Loading providers…")
-        list.isEmpty() -> HintText("No providers could be listed. Use Settings, Absencium AI, Providers and keys.")
-        else -> list.forEachIndexed { index, p ->
-            OptionCard(
-                title = if (index == 0 && !p.custom) "${p.name}  ·  Recommended" else p.name,
-                subtitle = p.description,
-                selected = chosen == p.name,
-                onClick = { chosen = p.name; problem = null },
-            )
-        }
-    }
-
-    val provider = list?.firstOrNull { it.name == chosen }
-    if (provider != null) {
-        SectionTitle(if (provider.custom) "2  Your server's address" else "2  Get a key")
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (provider.custom) {
-                    AppTextField(
-                        value = address, onValueChange = { address = it; problem = null }, singleLine = true,
-                        label = { Text("Address") }, placeholder = { Text("http://192.168.1.20:11434/v1") },
-                        modifier = Modifier.fillMaxWidth(),
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
-                    )
-                    HintText("Use an address this phone can reach. localhost only works when the server runs on this phone.")
-                } else {
-                    Text(
-                        "Make a key in your ${provider.name} account, then copy it. Some providers charge per use.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    val url = provider.keyUrl
-                    if (url != null) {
-                        PillButton(text = "Open the key page", tonal = true, compact = true, onClick = { runCatching { uriHandler.openUri(url) } })
-                    } else {
-                        HintText("Look for API keys in your ${provider.name} account settings.")
-                    }
-                }
-            }
-        }
-
-        SectionTitle("3  Connect")
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppTextField(
-                    value = key, onValueChange = { key = it.trim(); problem = null }, singleLine = true,
-                    label = { Text(if (provider.custom) "API key (only if the server wants one)" else "API key") },
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = if (showKey) androidx.compose.ui.text.input.VisualTransformation.None
-                    else androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
-                    trailingIcon = {
-                        Text(
-                            text = if (showKey) "Hide" else "Show",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = colors.primary,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable { showKey = !showKey }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        )
-                    },
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PillButton(
-                        text = "Paste",
-                        tonal = true,
-                        compact = true,
-                        onClick = { clipboard.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let { key = it; problem = null } },
-                    )
-                    if (key.isNotEmpty()) PillButton(text = "Clear", tonal = true, compact = true, onClick = { key = "" })
-                }
-                problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
-                PillButton(
-                    text = if (busy) "Loading models…" else "Connect",
-                    enabled = !busy && (if (provider.custom) address.isNotBlank() else key.isNotBlank()),
-                    loading = busy,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        busy = true
-                        problem = null
-                        scope.launch {
-                            val error = me.rerere.rikkahub.AiQuickSetup.connect(application, provider, key, address)
-                            busy = false
-                            problem = error
-                            if (error == null) {
-                                key = ""
-                                showKey = false
-                                changing = false
-                            }
-                        }
-                    },
-                )
-            }
-        }
-        HintText("Your key is stored in this phone's private app storage and is sent only to ${if (provider.custom) "your server" else provider.name}.")
-    } else if (list != null && list.isNotEmpty()) {
-        HintText("You can skip this and connect later in Settings, Absencium AI.")
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionTitle("Model providers")
+        me.rerere.rikkahub.ui.pages.setting.ProvidersGlance(
+            application = application,
+            empty = "No provider yet. Open Providers and keys below to add one: search the list, import, or paste a key.",
+            onOpen = { skywa1ker404.absencium.ui.AbsenciumAi.open(context, destination = "providers") },
+        )
+        skywa1ker404.absencium.ui.settings.AiSetupSection()
+        HintText("Each card opens that page of Absencium AI. Come back here when you are done; the providers above update.")
     }
 }

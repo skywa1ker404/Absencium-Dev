@@ -72,6 +72,25 @@ class CalendarRepository(
         }
     }
 
+    /** What is logged for each of [subjectIds] on [date] (null where nothing is), so an Undo can put it back exactly. */
+    suspend fun attendanceOn(subjectIds: Collection<Long>, date: LocalDate): Map<Long, AttendanceEntity?> {
+        val dao = database.attendanceDao()
+        return subjectIds.distinct().associateWith { dao.getFor(it, date) }
+    }
+
+    /** Puts the rows taken by [attendanceOn] back: a mark that was cleared returns, a changed one returns to its old status and note flag. */
+    suspend fun restoreAttendance(date: LocalDate, before: Map<Long, AttendanceEntity?>) {
+        val dao = database.attendanceDao()
+        for ((subjectId, old) in before) {
+            val now = dao.getFor(subjectId, date)
+            when {
+                old == null -> if (now != null) dao.delete(now)
+                now == null -> dao.insert(old)
+                else -> dao.update(now.copy(status = old.status, notesCollected = old.notesCollected, notes = old.notes))
+            }
+        }
+    }
+
     /** Sets [status] for every subject in [subjectIds] on [date], replacing any other status already logged. */
     suspend fun markDay(subjectIds: Collection<Long>, date: LocalDate, status: AttendanceStatus) {
         val dao = database.attendanceDao()

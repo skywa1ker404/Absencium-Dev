@@ -61,3 +61,19 @@ data class OverallAttendance(val present: Int, val held: Int) {
 
 fun List<SubjectAttendance>.overall(): OverallAttendance =
     OverallAttendance(present = sumOf { it.present }, held = sumOf { it.held })
+
+/** The word for a status in a sentence: "present", "absent", "cancelled" or "excused". */
+fun attendanceWord(status: skywa1ker404.absencium.data.db.AttendanceStatus): String = status.name.lowercase()
+
+/**
+ * What the Undo offer says after one lecture's mark was set to [after] while [before] was logged: null when nothing was logged
+ * (a first mark needs no Undo), "Mark cleared" when the same status was tapped again, otherwise "Changed from X to Y".
+ */
+fun attendanceChangeMessage(
+    before: skywa1ker404.absencium.data.db.AttendanceStatus?,
+    after: skywa1ker404.absencium.data.db.AttendanceStatus,
+): String? = when {
+    before == null -> null
+    before == after -> "Mark cleared"
+    else -> "Changed from ${attendanceWord(before)} to ${attendanceWord(after)}"
+}
