@@ -167,9 +167,9 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.1 | **Keyboard.** `TextInputDialog` (Add subject, Rename, syllabus add) focuses its field as it opens and the keyboard's Done confirms; `AppTextField` starts sentences with a capital by default (a caller with its own keyboard options keeps them) | CI green `46288717085` |
 | 46.2 | **Attendance Undo.** Changing or clearing a mark offers "Changed from present to absent" / "Mark cleared" with Undo; All present / All absent over earlier marks offers "Changed N marks to present" (`attendanceChangeMessage`, `CalendarRepository.attendanceOn / restoreAttendance`, test in `AttendanceMathTest`); a first mark offers nothing | CI green `46288717085` |
 | 46.3 | **Label bug from my rename.** The Attendance tab button opened the exam and holiday form but had been renamed "Add note"; it is "Add exam or holiday" again. Vault trash message says "Note moved to the Trash" | CI green `46288717085` |
-| 46.4 | **To-do.** Swipe to delete with Undo (a deleted task comes back as it was); due dates read "Due tomorrow", "3 days late" (`dueLabel`, test `DueLabelTest`) | CI pending |
-| 46.5 | **Flashcards.** Deleting a card offers Undo | CI pending |
-| 46.6 | **Syllabus.** A unit status change that overwrote its children offers Undo; the add dialog has "Add another" (saves, clears the field, keeps the keyboard) | CI pending |
+| 46.4 | **To-do.** Swipe to delete with Undo (a deleted task comes back as it was); due dates read "Due tomorrow", "3 days late" (`dueLabel`, test `DueLabelTest`) | CI green `46290353523` |
+| 46.5 | **Flashcards.** Deleting a card offers Undo | CI green `46290353523` |
+| 46.6 | **Syllabus.** A unit status change that overwrote its children offers Undo; the add dialog has "Add another" (saves, clears the field, keeps the keyboard) | CI green `46290353523` |
 
 ## Next tasks
 
