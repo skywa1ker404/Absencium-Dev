@@ -169,7 +169,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                         ShellFab(
                             icon = if (tab == 2) AppIcons.Edit else AppIcons.Add,
                             label = when (tab) {
-                                0 -> "New entry"
+                                0 -> "Add note"
                                 1 -> "Add material"
                                 else -> if (nodes.isEmpty()) "Build syllabus" else "Edit syllabus"
                             },
@@ -332,12 +332,12 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                         skywa1ker404.absencium.ui.components.ExpressiveEmptyState(
                             icon = AppIcons.Description,
                             title = "This folder is empty",
-                            text = "Add your first note with New entry.",
+                            text = "Tap Add note to write your first one.",
                             modifier = Modifier.emptyCard(),
                         )
                     } else HintText(
                         if (topicFilter != null) "No notes are linked to this topic. Clear the topic to see every note."
-                        else if (finished.isEmpty() && drafts.isEmpty()) "This folder is empty. Add a note with New entry."
+                        else if (finished.isEmpty() && drafts.isEmpty()) "This folder is empty. Tap Add note to start."
                         else "No notes here right now. Notes you mark as finished move to the archive below.",
                     )
                 }

@@ -112,41 +112,6 @@ fun WelcomePage() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Page 1: you
-// ---------------------------------------------------------------------------------------------------------------------
-
-/** Name, course and year. Everything is optional and stays on the phone; it fills the Profile page. */
-@Composable
-fun YouPage(settings: AppSettings, viewModel: SettingsViewModel) {
-    var name by rememberSaveable { mutableStateOf(settings.displayName) }
-    var course by rememberSaveable { mutableStateOf(settings.profileCourse) }
-    var year by rememberSaveable { mutableStateOf(settings.profileYear) }
-    // Saved a moment after typing stops, so each key press is not a write.
-    LaunchedEffect(name) { delay(400); if (name != settings.displayName) viewModel.setDisplayName(name) }
-    LaunchedEffect(course, year) {
-        delay(400)
-        if (course != settings.profileCourse || year != settings.profileYear) viewModel.setProfileDetails(course, year, settings.profileCollege)
-    }
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AppTextField(
-                value = name, onValueChange = { name = it.take(40) }, singleLine = true,
-                label = { Text("Your name") }, modifier = Modifier.fillMaxWidth(),
-            )
-            AppTextField(
-                value = course, onValueChange = { course = it.take(60) }, singleLine = true,
-                label = { Text("Course") }, placeholder = { Text("For example B.Sc. Computer Science") }, modifier = Modifier.fillMaxWidth(),
-            )
-            AppTextField(
-                value = year, onValueChange = { year = it.take(30) }, singleLine = true,
-                label = { Text("Year or semester") }, placeholder = { Text("For example Semester 3") }, modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-    HintText("All optional. This stays on your phone.")
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 // Page: subjects
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -299,8 +264,14 @@ fun TimetablePage(settings: AppSettings) {
     if (added.isNotEmpty()) {
         SectionTitle("Added")
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                added.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                added.forEach { line ->
+                    val (title, detail) = line.split("  ·  ", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+                    Column {
+                        Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }

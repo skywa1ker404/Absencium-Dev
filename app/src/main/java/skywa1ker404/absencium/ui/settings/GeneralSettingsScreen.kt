@@ -22,54 +22,7 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
     ScreenScaffold(title = "General", onBack = { navigator.navigateUp() }, largeTitle = true) {
-        SectionTitle("Attendance")
-        SliderCard(
-            title = "Attendance goal",
-            subtitle = "Warn me below this",
-            value = settings.attendanceThresholdPercent,
-            range = AppSettings.MIN_ATTENDANCE_THRESHOLD..AppSettings.MAX_ATTENDANCE_THRESHOLD,
-            valueLabel = { "$it%" },
-            onValueChangeFinished = { viewModel.setAttendanceThreshold(it) },
-        )
-
-        SectionTitle("Weekends")
-        SwitchCard(
-            title = "Sunday is a holiday",
-            subtitle = null,
-            checked = settings.sundayHoliday,
-            onCheckedChange = { viewModel.setSundayHoliday(it) },
-        )
-        SwitchCard(
-            title = "Saturday is a holiday",
-            subtitle = null,
-            checked = settings.saturdayHoliday,
-            onCheckedChange = { viewModel.setSaturdayHoliday(it) },
-        )
-
-        SectionTitle("Focus")
-        SliderCard(
-            title = "Time away allowed",
-            subtitle = "How long you can be away before Focus Guard steps in",
-            value = settings.focusGraceMinutes,
-            range = 1..30,
-            valueLabel = { "$it min" },
-            onValueChangeFinished = { viewModel.setFocusGraceMinutes(it) },
-        )
-        SwitchCard(
-            title = "Exam Mode auto-silence",
-            subtitle = "Silence notifications during exams",
-            checked = settings.examModeAutoSilence,
-            onCheckedChange = { viewModel.setExamModeAutoSilence(it) },
-        )
-
-        SectionTitle("Feedback")
-        SwitchCard(
-            title = "Haptics",
-            subtitle = "Vibration for taps, tabs and AI messages",
-            checked = settings.hapticsEnabled,
-            onCheckedChange = { viewModel.setHapticsEnabled(it) },
-        )
-
+        GeneralSections(settings, viewModel)
         SectionTitle("Subjects")
         NavCard(
             icon = AppIcons.Book,
@@ -78,4 +31,56 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
             onClick = { navigator.navigate(SubjectsScreenDestination) },
         )
     }
+}
+
+/** Attendance goal, weekends, Focus and haptics. The setup flow shows the same sections as Settings, General. */
+@Composable
+fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
+    SectionTitle("Attendance")
+    SliderCard(
+        title = "Attendance goal",
+        subtitle = "Warn me below this",
+        value = settings.attendanceThresholdPercent,
+        range = AppSettings.MIN_ATTENDANCE_THRESHOLD..AppSettings.MAX_ATTENDANCE_THRESHOLD,
+        valueLabel = { "$it%" },
+        onValueChangeFinished = { viewModel.setAttendanceThreshold(it) },
+    )
+
+    SectionTitle("Weekends")
+    SwitchCard(
+        title = "Sunday is a holiday",
+        subtitle = null,
+        checked = settings.sundayHoliday,
+        onCheckedChange = { viewModel.setSundayHoliday(it) },
+    )
+    SwitchCard(
+        title = "Saturday is a holiday",
+        subtitle = null,
+        checked = settings.saturdayHoliday,
+        onCheckedChange = { viewModel.setSaturdayHoliday(it) },
+    )
+
+    SectionTitle("Focus")
+    SliderCard(
+        title = "Time away allowed",
+        subtitle = "How long you can be away before Focus Guard steps in",
+        value = settings.focusGraceMinutes,
+        range = 1..30,
+        valueLabel = { "$it min" },
+        onValueChangeFinished = { viewModel.setFocusGraceMinutes(it) },
+    )
+    SwitchCard(
+        title = "Exam Mode auto-silence",
+        subtitle = "Silence notifications during exams",
+        checked = settings.examModeAutoSilence,
+        onCheckedChange = { viewModel.setExamModeAutoSilence(it) },
+    )
+
+    SectionTitle("Feedback")
+    SwitchCard(
+        title = "Haptics",
+        subtitle = "Vibration for taps, tabs and AI messages",
+        checked = settings.hapticsEnabled,
+        onCheckedChange = { viewModel.setHapticsEnabled(it) },
+    )
 }

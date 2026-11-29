@@ -182,7 +182,7 @@ fun NewEntryScreen(
         }
     }
 
-    ScreenScaffold(title = "New entry", onBack = { requestExit() }) {
+    ScreenScaffold(title = "Add note", onBack = { requestExit() }) {
         val shownProblem = problem ?: message
         if (shownProblem != null) {
             AppCard(

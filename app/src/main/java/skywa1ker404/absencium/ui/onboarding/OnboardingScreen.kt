@@ -88,7 +88,12 @@ import skywa1ker404.absencium.ui.containerViewModel
 import skywa1ker404.absencium.ui.description
 import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.label
+import skywa1ker404.absencium.ui.settings.AiPicturesSection
+import skywa1ker404.absencium.ui.settings.AiSetupSection
+import skywa1ker404.absencium.ui.settings.AppearanceSections
 import skywa1ker404.absencium.ui.settings.AskAiToggle
+import skywa1ker404.absencium.ui.settings.GeneralSections
+import skywa1ker404.absencium.ui.profile.ProfileEditor
 import skywa1ker404.absencium.ui.settings.GlassBlurSlider
 import skywa1ker404.absencium.ui.settings.MomentumToggle
 import skywa1ker404.absencium.ui.settings.PresetsPage
@@ -111,8 +116,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Pages: 0 welcome, 1 you, 2 look, 3 notes folder (these four are essential), 4 attendance rules, 5 subjects, 6 timetable
- * (together "your classes"), 7 AI Features and 8 optional modules. From page 4 on the rest can be skipped.
+ * Pages: 0 welcome, 1 you (the Profile editor), 2 look (the Appearance sections), 3 notes folder (these four are essential),
+ * 4 attendance and basics (the General sections), 5 subjects, 6 timetable (together "your classes"), 7 AI Features (with the AI
+ * setup cards) and 8 optional modules. From page 4 on the rest can be skipped.
  */
 private const val PAGE_COUNT = 9
 private const val ESSENTIAL_PAGES = 4
@@ -120,19 +126,13 @@ private const val CLASSES_END = 7
 private const val STORAGE_PAGE = 3
 private const val LAST_PAGE = PAGE_COUNT - 1
 
-private const val PANEL_NONE = -1
-private const val PANEL_QUALITY = 0
-private const val PANEL_MODE = 1
-private const val PANEL_THEME = 2
-private const val PANEL_GLASS = 3
-
 /** Pixels of one-way scrolling before the Back and Next buttons fold to icons, and before they open again. */
 private const val CompactTravelPx = 90f
 private const val ExpandTravelPx = 60f
 
 /**
- * The first-run setup. It opens on the logo and the look of the app (the whole screen, logo included, follows what is
- * chosen), then asks for the essentials, then offers optional steps that can be skipped. The app shows it until it is
+ * The first-run setup. Its pages reuse the real Settings sections (Profile, Appearance, General, Absencium AI), so they always
+ * match; the whole screen follows the look being chosen. It asks for the essentials, then offers optional steps that can be skipped. The app shows it until it is
  * finished; the feature tour comes after it.
  */
 @Composable
@@ -148,8 +148,6 @@ fun OnboardingScreen() {
     val storageChosen = storage.mode != null
     var finishing by remember { mutableStateOf(false) }
     var showSkipDialog by rememberSaveable { mutableStateOf(false) }
-    // Which of the four look options is open on the first page. Kept here so changing the theme cannot close it.
-    var panel by rememberSaveable { mutableIntStateOf(PANEL_NONE) }
     // Held as State and read only by the buttons, so scrolling does not recompose the pages.
     val compactState = remember { mutableStateOf(false) }
 
@@ -213,12 +211,14 @@ fun OnboardingScreen() {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        StepIndicator(current = page, total = PAGE_COUNT)
+                        StepIndicator(current = page, total = PAGE_COUNT, barWidth = 8.dp, activeWidth = 24.dp, gap = 6.dp)
                         Crossfade(targetState = if (page < ESSENTIAL_PAGES) "Essential" else if (page < CLASSES_END) "Your classes" else "Optional", label = "stage") { stage ->
                             Text(
                                 text = stage,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier
                                     .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
                                     .padding(horizontal = 14.dp, vertical = 6.dp),
@@ -241,18 +241,22 @@ fun OnboardingScreen() {
                             when (index) {
                                 0 -> WelcomePage()
                                 1 -> {
-                                    PageHeader("About you", "So the app can greet you and fill your profile.")
-                                    YouPage(settings, settingsViewModel)
+                                    PageHeader("About you", "The same profile you can edit later. Everything is optional and stays on this phone.")
+                                    ProfileEditor(autoSave = true)
                                 }
-                                2 -> LookPage(settings, settingsViewModel, panel) { panel = it }
+                                2 -> {
+                                    AbsenciumMark(size = 88.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                                    PageHeader("Make it yours", "These are the Appearance settings. Everything can be changed later.")
+                                    AppearanceSections(settings, settingsViewModel)
+                                }
                                 3 -> {
                                     PageHeader("Where your notes live", "Choose a folder for your notes, PDFs and recordings. This one is required.")
                                     StorageLocationSection(storageViewModel)
                                     if (!storageChosen) HintText("Choose a folder to continue.")
                                 }
                                 4 -> {
-                                    PageHeader("Attendance rules", "Set the attendance goal you want to stay above, and which weekend days are holidays.")
-                                    AttendanceStep(settings, settingsViewModel)
+                                    PageHeader("Attendance and basics", "Your attendance goal, weekends, Focus and haptics. The same as Settings, General.")
+                                    GeneralSections(settings, settingsViewModel)
                                 }
                                 5 -> {
                                     PageHeader("Your subjects", "Add what you study this semester.")
@@ -263,9 +267,18 @@ fun OnboardingScreen() {
                                     TimetablePage(settings)
                                 }
                                 7 -> {
-                                    PageHeader("AI Features", "Optional. Connect an AI to explain notes and read photos. You can set this up later in Settings.")
+                                    PageHeader("AI Features", "Optional. Connect an AI to explain notes and read photos. The same as Settings, Absencium AI.")
                                     AskAiToggle(settings, settingsViewModel, ready = true)
-                                    HintText("Choose your provider, key and model in Absencium AI after setup: Settings, then Absencium AI.")
+                                    Reveal(visible = settings.askAiEnabled) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            AiSetupSection()
+                                            AiPicturesSection(settings, settingsViewModel)
+                                        }
+                                    }
+                                    HintText(
+                                        if (settings.askAiEnabled) "Each card opens that page of Absencium AI. Come back here when you are done."
+                                        else "Turn AI Features on to choose a provider, key and model. Nothing is sent until you do.",
+                                    )
                                 }
                                 else -> {
                                     PageHeader("Optional modules", "All off by default. Turn on what you want; each can be changed later in Settings.")
@@ -335,244 +348,6 @@ private fun PageHeader(title: String, subtitle: String) {
         Text(text = title, style = MaterialTheme.typography.headlineMedium)
         Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Page 1: the logo and the four look options
-// ---------------------------------------------------------------------------------------------------------------------
-
-@Composable
-private fun LookPage(
-    settings: AppSettings,
-    viewModel: SettingsViewModel,
-    panel: Int,
-    onPanel: (Int) -> Unit,
-) {
-    var showPresets by remember { mutableStateOf(false) }
-    // Liquid Glass off closes its own panel.
-    LaunchedEffect(settings.liquidGlass) { if (!settings.liquidGlass && panel == PANEL_GLASS) onPanel(PANEL_NONE) }
-
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        // The logo is drawn in the theme being chosen below, so it changes as the options do.
-        AbsenciumMark(size = 112.dp)
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Absencium",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "Make it yours first. Everything here can be changed later in Settings.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-    }
-
-    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OptionTile(
-            icon = AppIcons.Tune,
-            title = "Visual quality",
-            value = settings.visualQuality.label(),
-            open = panel == PANEL_QUALITY,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = { onPanel(if (panel == PANEL_QUALITY) PANEL_NONE else PANEL_QUALITY) },
-        )
-        OptionTile(
-            icon = AppIcons.Contrast,
-            title = "Theme mode",
-            value = settings.themeMode.label(),
-            open = panel == PANEL_MODE,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = { onPanel(if (panel == PANEL_MODE) PANEL_NONE else PANEL_MODE) },
-        )
-    }
-    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OptionTile(
-            icon = AppIcons.Palette,
-            title = "Themes",
-            value = if (settings.colorEngine == ColorEngine.PRESET) settings.themePreset.palette().name else settings.colorEngine.label(),
-            open = panel == PANEL_THEME,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = { onPanel(if (panel == PANEL_THEME) PANEL_NONE else PANEL_THEME) },
-        )
-        OptionTile(
-            icon = AppIcons.AutoAwesome,
-            title = "Liquid Glass",
-            value = when {
-                !isMonetAndBlurSupported -> "Not supported by your Android version"
-                settings.visualQuality == VisualQuality.PERFORMANCE -> "Not in Performance mode"
-                settings.liquidGlass -> "On"
-                else -> "Off"
-            },
-            open = panel == PANEL_GLASS,
-            active = settings.liquidGlass,
-            enabled = isMonetAndBlurSupported && settings.visualQuality != VisualQuality.PERFORMANCE,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = {
-                // One tap turns glass on and opens its options; once it is on, the tile just opens and closes them.
-                if (!settings.liquidGlass) {
-                    viewModel.setLiquidGlass(true)
-                    onPanel(PANEL_GLASS)
-                } else {
-                    onPanel(if (panel == PANEL_GLASS) PANEL_NONE else PANEL_GLASS)
-                }
-            },
-        )
-    }
-
-    // Only one panel is open at a time; each opens below the grid with the app's springy expansion.
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Reveal(visible = panel == PANEL_QUALITY) {
-            PanelColumn {
-                VisualQuality.entries.forEach { level ->
-                    OptionCard(
-                        title = level.label(),
-                        subtitle = level.description(),
-                        selected = settings.visualQuality == level,
-                        onClick = { viewModel.setVisualQuality(level) },
-                    )
-                }
-            }
-        }
-        Reveal(visible = panel == PANEL_MODE) {
-            PanelColumn {
-                ThemeMode.entries.forEach { mode ->
-                    OptionCard(
-                        title = mode.label(),
-                        subtitle = mode.description(),
-                        selected = settings.themeMode == mode,
-                        onClick = { viewModel.setThemeMode(mode) },
-                    )
-                }
-            }
-        }
-        Reveal(visible = panel == PANEL_THEME) {
-            PanelColumn {
-                listOf(ColorEngine.DEFAULT_PALETTE, ColorEngine.MONET_WALLPAPER).forEach { engine ->
-                    val available = engine == ColorEngine.DEFAULT_PALETTE || isMonetAndBlurSupported
-                    OptionCard(
-                        title = engine.label(),
-                        subtitle = if (available) engine.description() else "${engine.description()}\n$REQUIRES_ANDROID_12",
-                        selected = settings.colorEngine == engine,
-                        enabled = available,
-                        onClick = { viewModel.setColorEngine(engine) },
-                    )
-                }
-                OptionCard(
-                    title = ColorEngine.PRESET.label(),
-                    subtitle = if (settings.colorEngine == ColorEngine.PRESET) {
-                        "${settings.themePreset.palette().name} • tap to change"
-                    } else {
-                        ColorEngine.PRESET.description()
-                    },
-                    selected = settings.colorEngine == ColorEngine.PRESET,
-                    onClick = { showPresets = true },
-                )
-            }
-        }
-        Reveal(visible = panel == PANEL_GLASS) {
-            GreyedOut(disabled = settings.visualQuality == VisualQuality.PERFORMANCE) {
-            PanelColumn {
-                SwitchCard(
-                    title = "Liquid Glass",
-                    subtitle = "See-through glass in your theme colours",
-                    checked = settings.liquidGlass,
-                    onCheckedChange = { viewModel.setLiquidGlass(it) },
-                )
-                Reveal(visible = settings.liquidGlass) {
-                    PanelColumn(topPadding = 0.dp) {
-                        GlassBlurSlider(settings.glassBlurDp) { viewModel.setGlassBlur(it) }
-                        SwitchCard(
-                            title = "Frosted popups",
-                            subtitle = "Profile, search, Add Entry and dialogs",
-                            checked = settings.frostedOverlays,
-                            onCheckedChange = { viewModel.setFrostedOverlays(it) },
-                        )
-                    }
-                }
-            }
-            }
-        }
-    }
-
-    if (showPresets) {
-        PresetsPage(
-            selected = settings.themePreset.takeIf { settings.colorEngine == ColorEngine.PRESET },
-            isDark = isDarkTheme(settings),
-            onSelect = { viewModel.setThemePreset(it) },
-            onDismiss = { showPresets = false },
-        )
-    }
-}
-
-@Composable
-private fun PanelColumn(topPadding: Dp = 12.dp, content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = topPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) { content() }
-}
-
-/** A button-shaped option of the first page: icon, what it controls, what is chosen, and a chevron that turns when open. */
-@Composable
-private fun OptionTile(
-    icon: ImageVector,
-    title: String,
-    value: String,
-    open: Boolean,
-    modifier: Modifier = Modifier,
-    active: Boolean = false,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    AppCard(
-        modifier = modifier.graphicsLayer { alpha = if (enabled) 1f else 0.5f },
-        onClick = if (enabled) onClick else null,
-        highlighted = open || active,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
-                Spacer(modifier = Modifier.weight(1f))
-                if (enabled) ExpandChevron(expanded = open)
-            }
-            Text(text = title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Text(text = value, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-        }
-    }
-}
-
-@Composable
-private fun AttendanceStep(settings: AppSettings, viewModel: SettingsViewModel) {
-    SectionTitle("Attendance goal")
-    SliderCard(
-        title = "Attendance goal",
-        subtitle = "Warn me below this",
-        value = settings.attendanceThresholdPercent,
-        range = AppSettings.MIN_ATTENDANCE_THRESHOLD..AppSettings.MAX_ATTENDANCE_THRESHOLD,
-        valueLabel = { "$it%" },
-        onValueChangeFinished = { viewModel.setAttendanceThreshold(it) },
-    )
-    SectionTitle("Weekends")
-    SwitchCard(
-        title = "Sunday is a holiday",
-        subtitle = "Turn off if you have lectures",
-        checked = settings.sundayHoliday,
-        onCheckedChange = { viewModel.setSundayHoliday(it) },
-    )
-    SwitchCard(
-        title = "Saturday is a holiday",
-        subtitle = "Turn off if you have lectures",
-        checked = settings.saturdayHoliday,
-        onCheckedChange = { viewModel.setSaturdayHoliday(it) },
-    )
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -54,25 +54,7 @@ fun AiSettingsScreen(navigator: DestinationsNavigator) {
         AiHero(enabled = settings.askAiEnabled, onOpen = { AbsenciumAi.open(context) })
         AskAiToggle(settings, settingsViewModel, ready = true)
 
-        SectionTitle("Set up")
-        CardStack {
-            NavCard(
-                icon = AppIcons.Tune, title = "Models", subtitle = "Choose which model answers",
-                onClick = { AbsenciumAi.open(context, destination = "models") }, position = GroupPosition.First,
-            )
-            NavCard(
-                icon = AppIcons.Storage, title = "Providers and keys", subtitle = "Your key stays on this phone",
-                onClick = { AbsenciumAi.open(context, destination = "providers") }, position = GroupPosition.Middle,
-            )
-            NavCard(
-                icon = AppIcons.Person, title = "Assistants", subtitle = "The study coach and the ones you make",
-                onClick = { AbsenciumAi.open(context, destination = "assistants") }, position = GroupPosition.Middle,
-            )
-            NavCard(
-                icon = AppIcons.Search, title = "Web search", subtitle = null,
-                onClick = { AbsenciumAi.open(context, destination = "search") }, position = GroupPosition.Last,
-            )
-        }
+        AiSetupSection()
 
         AdvancedHeader(expanded = advanced, onClick = { advanced = !advanced })
         androidx.compose.animation.AnimatedVisibility(
@@ -88,22 +70,7 @@ fun AiSettingsScreen(navigator: DestinationsNavigator) {
                     )
                 }
 
-                SectionTitle("Pictures")
-                SettingGroup {
-                    SettingSwitchRow(
-                        title = "Search images",
-                        subtitle = "Wikimedia and Openverse. Only search words leave the phone.",
-                        checked = settings.searchImagesEnabled,
-                        onCheckedChange = settingsViewModel::setSearchImagesEnabled,
-                    )
-                    SettingDivider()
-                    SettingSwitchRow(
-                        title = "Generate images",
-                        subtitle = "Adds Imagine to the chat. Requires a Gemini or OpenAI plan.",
-                        checked = settings.generateImagesEnabled,
-                        onCheckedChange = settingsViewModel::setGenerateImagesEnabled,
-                    )
-                }
+                AiPicturesSection(settings, settingsViewModel)
 
                 AiActionsHistory(settings.aiActionsKeepDays, settingsViewModel::setAiActionsKeepDays)
 
@@ -118,6 +85,52 @@ fun AiSettingsScreen(navigator: DestinationsNavigator) {
                 }
             }
         }
+    }
+}
+
+/** Models, providers and keys, assistants and web search: each opens that page of the embedded Absencium AI. Used by Settings and the setup flow. */
+@Composable
+fun AiSetupSection() {
+    val context = LocalContext.current
+    SectionTitle("Set up")
+    CardStack {
+        NavCard(
+            icon = AppIcons.Tune, title = "Models", subtitle = "Choose which model answers",
+            onClick = { AbsenciumAi.open(context, destination = "models") }, position = GroupPosition.First,
+        )
+        NavCard(
+            icon = AppIcons.Storage, title = "Providers and keys", subtitle = "Your key stays on this phone",
+            onClick = { AbsenciumAi.open(context, destination = "providers") }, position = GroupPosition.Middle,
+        )
+        NavCard(
+            icon = AppIcons.Person, title = "Assistants", subtitle = "The study coach and the ones you make",
+            onClick = { AbsenciumAi.open(context, destination = "assistants") }, position = GroupPosition.Middle,
+        )
+        NavCard(
+            icon = AppIcons.Search, title = "Web search", subtitle = null,
+            onClick = { AbsenciumAi.open(context, destination = "search") }, position = GroupPosition.Last,
+        )
+    }
+}
+
+/** The two picture switches: searching for images and generating them. */
+@Composable
+fun AiPicturesSection(settings: skywa1ker404.absencium.data.settings.AppSettings, settingsViewModel: SettingsViewModel) {
+    SectionTitle("Pictures")
+    SettingGroup {
+        SettingSwitchRow(
+            title = "Search images",
+            subtitle = "Wikimedia and Openverse. Only search words leave the phone.",
+            checked = settings.searchImagesEnabled,
+            onCheckedChange = settingsViewModel::setSearchImagesEnabled,
+        )
+        SettingDivider()
+        SettingSwitchRow(
+            title = "Generate images",
+            subtitle = "Adds Imagine to the chat. Requires a Gemini or OpenAI plan.",
+            checked = settings.generateImagesEnabled,
+            onCheckedChange = settingsViewModel::setGenerateImagesEnabled,
+        )
     }
 }
 

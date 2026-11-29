@@ -80,76 +80,85 @@ fun AppearanceSettingsScreen(navigator: DestinationsNavigator) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
     ScreenScaffold(title = "Appearance", onBack = { navigator.navigateUp() }, largeTitle = true) {
-        // Same order as the reference (picture 33): preview, appearance, display size, colour, styles, shape settings, quality.
-        AppearancePreview(settings)
-        ThemeModeChoices(selected = settings.themeMode, onSelect = viewModel::setThemeMode)
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            SettingSwitchRow(
-                title = "Pure black in dark mode",
-                subtitle = "Black backgrounds when dark is on. Saves power on OLED screens.",
-                checked = settings.pureBlack,
-                onCheckedChange = viewModel::setPureBlack,
-            )
-        }
-        DisplaySizeChoices(selected = settings.displaySize, onSelect = viewModel::setDisplaySize)
-        // Dot matrix is black and white with one red accent, so it has no colour choices; the other styles use the chosen colours.
-        if (settings.appStyle != AppStyle.DOT_MATRIX) {
-            ColorEngineChoices(
-                settings = settings,
-                onSelect = viewModel::setColorEngine,
-                onPresetSelected = viewModel::setThemePreset,
-                onGlassToggle = viewModel::setLiquidGlass,
-                onFrostedToggle = viewModel::setFrostedOverlays,
-                showGlass = false,
-            )
-        }
+        AppearanceSections(settings, viewModel)
+    }
+}
 
-        StyleChoices(selected = settings.appStyle, onSelect = viewModel::setAppStyle)
-        // Only the chosen style's own settings are shown.
-        if (settings.appStyle == AppStyle.LIQUID_GLASS) {
-            if (!isMonetAndBlurSupported) {
-                HintText(REQUIRES_ANDROID_12)
-            } else {
-                GreyedOut(disabled = settings.visualQuality == VisualQuality.PERFORMANCE) {
-                    // GreyedOut is a Box, so the two cards need their own column or they draw on top of each other.
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SwitchCard(
-                            title = "Frosted popups",
-                            subtitle = "Profile, search, Add Entry and dialogs",
-                            checked = settings.frostedOverlays,
-                            onCheckedChange = viewModel::setFrostedOverlays,
-                        )
-                        GlassBlurSlider(settings.glassBlurDp) { viewModel.setGlassBlur(it) }
-                    }
+/**
+ * Every appearance option, in the order of the Appearance page: preview, mode, display size, colour, style, shape settings, bottom bar,
+ * avatars and visual quality. The setup flow shows the same sections, so nothing there can drift from Settings.
+ */
+@Composable
+fun AppearanceSections(settings: AppSettings, viewModel: SettingsViewModel) {
+    // Same order as the reference (picture 33): preview, appearance, display size, colour, styles, shape settings, quality.
+    AppearancePreview(settings)
+    ThemeModeChoices(selected = settings.themeMode, onSelect = viewModel::setThemeMode)
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        SettingSwitchRow(
+            title = "Pure black in dark mode",
+            subtitle = "Black backgrounds when dark is on. Saves power on OLED screens.",
+            checked = settings.pureBlack,
+            onCheckedChange = viewModel::setPureBlack,
+        )
+    }
+    DisplaySizeChoices(selected = settings.displaySize, onSelect = viewModel::setDisplaySize)
+    // Dot matrix is black and white with one red accent, so it has no colour choices; the other styles use the chosen colours.
+    if (settings.appStyle != AppStyle.DOT_MATRIX) {
+        ColorEngineChoices(
+            settings = settings,
+            onSelect = viewModel::setColorEngine,
+            onPresetSelected = viewModel::setThemePreset,
+            onGlassToggle = viewModel::setLiquidGlass,
+            onFrostedToggle = viewModel::setFrostedOverlays,
+            showGlass = false,
+        )
+    }
+
+    StyleChoices(selected = settings.appStyle, onSelect = viewModel::setAppStyle)
+    // Only the chosen style's own settings are shown.
+    if (settings.appStyle == AppStyle.LIQUID_GLASS) {
+        if (!isMonetAndBlurSupported) {
+            HintText(REQUIRES_ANDROID_12)
+        } else {
+            GreyedOut(disabled = settings.visualQuality == VisualQuality.PERFORMANCE) {
+                // GreyedOut is a Box, so the two cards need their own column or they draw on top of each other.
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SwitchCard(
+                        title = "Frosted popups",
+                        subtitle = "Profile, search, Add note and dialogs",
+                        checked = settings.frostedOverlays,
+                        onCheckedChange = viewModel::setFrostedOverlays,
+                    )
+                    GlassBlurSlider(settings.glassBlurDp) { viewModel.setGlassBlur(it) }
                 }
             }
         }
+    }
 
-        if (settings.appStyle != AppStyle.PIXELATED) {
-            SliderCard(
-                title = "Corner radius",
-                subtitle = "How round cards, sheets and buttons are",
-                value = settings.cornerRadiusDp,
-                range = AppSettings.MIN_CORNER_RADIUS..AppSettings.MAX_CORNER_RADIUS,
-                valueLabel = { "${it}dp" },
-                onValueChangeFinished = viewModel::setCornerRadius,
-            )
-        }
-
-        BottomBarChoices(
-            anchored = settings.bottomBarAnchored,
-            labels = settings.bottomBarLabels,
-            onAnchored = viewModel::setBottomBarAnchored,
-            onLabels = viewModel::setBottomBarLabels,
-        )
-
-        AvatarChoices(shape = settings.avatarShape, frame = settings.avatarFrame, onShape = viewModel::setAvatarShape, onFrame = viewModel::setAvatarFrame)
-
-        VisualQualityChoices(
-            selected = settings.visualQuality,
-            onSelect = viewModel::setVisualQuality,
+    if (settings.appStyle != AppStyle.PIXELATED) {
+        SliderCard(
+            title = "Corner radius",
+            subtitle = "How round cards, sheets and buttons are",
+            value = settings.cornerRadiusDp,
+            range = AppSettings.MIN_CORNER_RADIUS..AppSettings.MAX_CORNER_RADIUS,
+            valueLabel = { "${it}dp" },
+            onValueChangeFinished = viewModel::setCornerRadius,
         )
     }
+
+    BottomBarChoices(
+        anchored = settings.bottomBarAnchored,
+        labels = settings.bottomBarLabels,
+        onAnchored = viewModel::setBottomBarAnchored,
+        onLabels = viewModel::setBottomBarLabels,
+    )
+
+    AvatarChoices(shape = settings.avatarShape, frame = settings.avatarFrame, onShape = viewModel::setAvatarShape, onFrame = viewModel::setAvatarFrame)
+
+    VisualQualityChoices(
+        selected = settings.visualQuality,
+        onSelect = viewModel::setVisualQuality,
+    )
 }
 
 /**
@@ -517,7 +526,7 @@ fun ColorEngineChoices(
             GreyedOut(disabled = settings.visualQuality == VisualQuality.PERFORMANCE) {
                 SwitchCard(
                     title = "Frosted popups",
-                    subtitle = "Profile, search, Add Entry and dialogs",
+                    subtitle = "Profile, search, Add note and dialogs",
                     checked = settings.frostedOverlays,
                     onCheckedChange = onFrostedToggle,
                 )

@@ -370,14 +370,14 @@ fun MainScreen(navigator: DestinationsNavigator) {
                 }
                 val actions = if (tab == TAB_ATTENDS) {
                     listOf(
-                        FabAction("Add entry", AppIcons.Add) { fabOpen = false; showAddEntry = true },
+                        FabAction("Add note", AppIcons.Add) { fabOpen = false; showAddEntry = true },
                         FabAction("Timetable", AppIcons.Schedule) { fabOpen = false; showTimetable = true },
                         FabAction("Import holidays", AppIcons.AutoAwesome) { fabOpen = false; importKind = ImportKind.HOLIDAYS },
                         FabAction("Import exam timetable", AppIcons.AutoAwesome) { fabOpen = false; importKind = ImportKind.EXAMS },
                     )
                 } else {
                     listOf(
-                        FabAction("New entry", AppIcons.Add) {
+                        FabAction("Add note", AppIcons.Add) {
                             fabOpen = false
                             addEntry = AddEntryRequest()
                         },

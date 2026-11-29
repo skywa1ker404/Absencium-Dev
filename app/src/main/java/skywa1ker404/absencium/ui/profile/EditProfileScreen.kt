@@ -81,26 +81,41 @@ private fun splitCourseYear(joined: String): Pair<String, String> {
     return if (year in YEARS) joined.substring(0, i) to year else joined to ""
 }
 
-/** The profile as its own page: picture (with the app's crop tool), name, course and year as two pickers saved as one entry, and college. */
+/** The profile as its own page: the whole [ProfileEditor] with Save and Cancel. */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Destination<RootGraph>
 @Composable
 fun EditProfileScreen(navigator: DestinationsNavigator) {
+    ScreenScaffold(title = "Edit profile", onBack = { navigator.navigateUp() }, largeTitle = true) {
+        ProfileEditor(autoSave = false, onDone = { navigator.navigateUp() })
+    }
+}
+
+/**
+ * Picture (with the app's crop tool, emoji and web address), name, course and year as two pickers saved as one entry, college and
+ * department. The Edit profile page shows it with Save and Cancel; with [autoSave] (the setup flow) there are no buttons and each
+ * change is saved a moment after typing stops, and again when the page is left.
+ */
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ProfileEditor(autoSave: Boolean, onDone: () -> Unit = {}) {
     val context = LocalContext.current
     val settingsViewModel = rememberSettingsViewModel()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val loaded = settings
+    // While autosaving, the fields must not be reset by the settings that their own save sends back, or a fast typist loses letters.
+    fun <T> keyOf(value: T): Any? = if (autoSave) null else value
 
-    var name by remember(loaded.displayName) { mutableStateOf(loaded.displayName) }
-    val initial = remember(loaded.profileCourse, loaded.profileYear) {
+    var name by remember(keyOf(loaded.displayName)) { mutableStateOf(loaded.displayName) }
+    val initial = remember(keyOf(loaded.profileCourse), keyOf(loaded.profileYear)) {
         // An older profile kept the year apart; join it the first time the page opens.
         val (c, y) = splitCourseYear(loaded.profileCourse)
         c to y.ifBlank { loaded.profileYear }
     }
     var course by remember(initial) { mutableStateOf(initial.first) }
     var year by remember(initial) { mutableStateOf(initial.second) }
-    var college by remember(loaded.profileCollege) { mutableStateOf(loaded.profileCollege) }
-    var department by remember(loaded.profileDepartment) { mutableStateOf(loaded.profileDepartment) }
+    var college by remember(keyOf(loaded.profileCollege)) { mutableStateOf(loaded.profileCollege) }
+    var department by remember(keyOf(loaded.profileDepartment)) { mutableStateOf(loaded.profileDepartment) }
     var cropPath by remember { mutableStateOf<String?>(null) }
     var showAvatarCard by remember { mutableStateOf(false) }
     var showEmojiSheet by remember { mutableStateOf(false) }
@@ -120,7 +135,27 @@ fun EditProfileScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    ScreenScaffold(title = "Edit profile", onBack = { navigator.navigateUp() }, largeTitle = true) {
+    fun save() {
+        settingsViewModel.setDisplayName(name.trim())
+        val joined = listOf(course.trim(), year.trim()).filter { it.isNotBlank() }.joinToString(", ")
+        settingsViewModel.setProfileDetails(joined, "", college)
+        settingsViewModel.setProfileDepartment(department)
+    }
+    if (autoSave) {
+        val fields = listOf(name, course, year, college, department)
+        val first = remember { fields }
+        val latestSave = androidx.compose.runtime.rememberUpdatedState { save() }
+        val changed = androidx.compose.runtime.rememberUpdatedState(fields != first)
+        androidx.compose.runtime.LaunchedEffect(fields) {
+            if (fields != first) {
+                kotlinx.coroutines.delay(500)
+                save()
+            }
+        }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (changed.value) latestSave.value() } }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AvatarPicture(
                 fileName = loaded.profileAvatar, initials = name, size = 112,
@@ -159,15 +194,14 @@ fun EditProfileScreen(navigator: DestinationsNavigator) {
                     shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
                 )
                 HintText("Course and year are saved as one line.")
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    PillButton(text = "Save", onClick = {
-                        settingsViewModel.setDisplayName(name.trim())
-                        val joined = listOf(course.trim(), year.trim()).filter { it.isNotBlank() }.joinToString(", ")
-                        settingsViewModel.setProfileDetails(joined, "", college)
-                        settingsViewModel.setProfileDepartment(department)
-                        navigator.navigateUp()
-                    })
-                    PillButton(text = "Cancel", tonal = true, onClick = { navigator.navigateUp() })
+                if (!autoSave) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        PillButton(text = "Save", onClick = {
+                            save()
+                            onDone()
+                        })
+                        PillButton(text = "Cancel", tonal = true, onClick = onDone)
+                    }
                 }
             }
         }

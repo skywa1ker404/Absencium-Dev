@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.sp
@@ -599,16 +600,23 @@ fun rememberTapGuard(windowMs: Long = 450L, onClick: () -> Unit): () -> Unit {
 
 /** Progress dots for the wizard: the current step stretches into a pill. */
 @Composable
-fun StepIndicator(current: Int, total: Int, modifier: Modifier = Modifier) {
+fun StepIndicator(
+    current: Int,
+    total: Int,
+    modifier: Modifier = Modifier,
+    barWidth: Dp = 12.dp,
+    activeWidth: Dp = 40.dp,
+    gap: Dp = 8.dp,
+) {
     val q = LocalQuality.current
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(total) { index ->
-            val barWidth by animateDpAsState(
-                targetValue = if (index == current) 40.dp else 12.dp,
+            val width by animateDpAsState(
+                targetValue = if (index == current) activeWidth else barWidth,
                 animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy),
                 label = "stepWidth",
             )
@@ -624,7 +632,7 @@ fun StepIndicator(current: Int, total: Int, modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .height(12.dp)
-                    .width(barWidth)
+                    .width(width)
                     .pillBackground(barColor),
             )
         }

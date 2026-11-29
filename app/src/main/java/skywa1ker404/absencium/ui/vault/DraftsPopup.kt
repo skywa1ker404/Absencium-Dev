@@ -45,7 +45,7 @@ fun DraftsPopup(onDismiss: () -> Unit, onOpenDraft: (NoteEntity) -> Unit, subjec
             skywa1ker404.absencium.ui.components.ExpressiveEmptyState(
                 icon = skywa1ker404.absencium.ui.icons.AppIcons.Draft,
                 title = "No drafts",
-                text = "When you leave a new entry unfinished, choose Save to Drafts to keep it here.",
+                text = "When you leave a new note unfinished, choose Save to Drafts to keep it here.",
             )
         }
         shown.forEach { draft ->
