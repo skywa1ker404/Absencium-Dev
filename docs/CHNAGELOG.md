@@ -248,3 +248,4 @@ working on it
 - Changed (branch Absencium-ai, CI pending, Batch 46.20): a note can be copied as text or duplicated from its menu.
 - Changed (branch Absencium-ai, CI pending, Batch 46.21): the Drafts shortcut shows how many drafts there are.
 - Changed (branch Absencium-ai, CI pending, Batch 46.22): tapping the open tab scrolls it to the top.
+- Changed (branch Absencium-ai, CI pending, Batch 46.23): the flashcard grade buttons show when the card would come back.

@@ -26,3 +26,11 @@ fun FlashcardEntity.reviewed(grade: CardGrade, today: LocalDate = LocalDate.now(
         copy(reps = reps + 1, ease = ease + 0.15, intervalDays = days, dueDate = today.plusDays(days.toLong()))
     }
 }
+
+/** How long until a card returns, in the short form shown under the grade buttons: "Today", "1 d", "3 d", "2 mo", "1 y". */
+fun intervalShort(days: Int): String = when {
+    days <= 0 -> "Today"
+    days < 30 -> "$days d"
+    days < 365 -> "${days / 30} mo"
+    else -> "${days / 365} y"
+}

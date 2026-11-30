@@ -119,6 +119,18 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                             )
                         }
                     }
+                    // When each choice would bring the card back, so the grade can be picked knowingly.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        CardGrade.entries.forEach { grade ->
+                            Text(
+                                text = skywa1ker404.absencium.domain.intervalShort(current.reviewed(grade, today).intervalDays),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
         } else {
