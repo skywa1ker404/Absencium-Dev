@@ -31,6 +31,6 @@ fun FlashcardEntity.reviewed(grade: CardGrade, today: LocalDate = LocalDate.now(
 fun intervalShort(days: Int): String = when {
     days <= 0 -> "Today"
     days < 30 -> "$days d"
-    days < 365 -> "${days / 30} mo"
+    days < 365 -> "${minOf(11, days / 30)} mo"
     else -> "${days / 365} y"
 }
