@@ -190,6 +190,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.24 | **Settings hub says where things stand.** General shows the attendance goal, Appearance the style, Notifications how many reminders are on, Absencium AI on or off | CI green `46425946687` |
 | 46.25 | **Calendar days are spoken.** A screen reader says "Monday 12 October, today, absent, 2 exams" for a day cell and whether it is selected | CI green `46425946687` |
 | 46.26 | **Search shows why it matched.** A note result shows the words around the match (test `MatchSnippetTest`); tags and the subject's name find notes too | CI green `46425946687` |
+| 46.27 | **Pomodoro lengths.** Focus 15, 25, 45 or 50 min and break 5 or 10 min can be picked while the timer is stopped; the choice is remembered (DataStore, included in settings backup) | CI pending |
 
 ## Next tasks
 

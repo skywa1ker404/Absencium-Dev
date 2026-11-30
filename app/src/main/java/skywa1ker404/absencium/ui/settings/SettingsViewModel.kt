@@ -86,6 +86,10 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun setFocusGraceMinutes(minutes: Int) = launch { repository.setFocusGraceMinutes(minutes) }
 
+    fun setFocusMinutes(minutes: Int) = launch { repository.setFocusMinutes(minutes) }
+
+    fun setShortBreakMinutes(minutes: Int) = launch { repository.setShortBreakMinutes(minutes) }
+
     fun setExamModeAutoSilence(value: Boolean) = launch { repository.setExamModeAutoSilence(value) }
 
 

@@ -132,6 +132,10 @@ class SettingsRepository(context: Context) {
 
     suspend fun setFocusGraceMinutes(minutes: Int) = write(Keys.FOCUS_GRACE_MINUTES, minutes.coerceIn(1, 60))
 
+    suspend fun setFocusMinutes(minutes: Int) = write(Keys.FOCUS_MINUTES, minutes.coerceIn(5, 120))
+
+    suspend fun setShortBreakMinutes(minutes: Int) = write(Keys.SHORT_BREAK_MINUTES, minutes.coerceIn(1, 30))
+
     suspend fun setExamModeAutoSilence(value: Boolean) = write(Keys.EXAM_MODE_AUTO_SILENCE, value)
 
     suspend fun setAskAiEnabled(value: Boolean) = write(Keys.ASK_AI_ENABLED, value)
@@ -248,6 +252,8 @@ class SettingsRepository(context: Context) {
         val BOTTOM_BAR_LABELS = booleanPreferencesKey("bottom_bar_labels")
         val ATTENDANCE_THRESHOLD = intPreferencesKey("attendance_threshold_percent")
         val FOCUS_GRACE_MINUTES = intPreferencesKey("focus_grace_minutes")
+        val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
+        val SHORT_BREAK_MINUTES = intPreferencesKey("short_break_minutes")
         val REMIND_LECTURE_MINUTES = intPreferencesKey("remind_lecture_minutes")
         val REMIND_EXAM_DAYS = intPreferencesKey("remind_exam_days")
         val REMIND_LOW_ATTENDANCE = booleanPreferencesKey("remind_low_attendance")
@@ -277,7 +283,7 @@ class SettingsRepository(context: Context) {
             SEARCH_IMAGES_ENABLED, GENERATE_IMAGES_ENABLED,
             MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE,
         ).map { it.name }.toSet()
-        val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS).map { it.name }.toSet()
+        val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS).map { it.name }.toSet()
         val STRINGS = setOf(
             DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE,
         ).map { it.name }.toSet()
@@ -329,6 +335,8 @@ class SettingsRepository(context: Context) {
             visualQuality = visualQualityFrom(this[Keys.VISUAL_QUALITY]),
             attendanceThresholdPercent = this[Keys.ATTENDANCE_THRESHOLD] ?: defaults.attendanceThresholdPercent,
             focusGraceMinutes = this[Keys.FOCUS_GRACE_MINUTES] ?: defaults.focusGraceMinutes,
+            focusMinutes = this[Keys.FOCUS_MINUTES] ?: defaults.focusMinutes,
+            shortBreakMinutes = this[Keys.SHORT_BREAK_MINUTES] ?: defaults.shortBreakMinutes,
             remindLectureMinutes = this[Keys.REMIND_LECTURE_MINUTES] ?: defaults.remindLectureMinutes,
             remindExamDays = this[Keys.REMIND_EXAM_DAYS] ?: defaults.remindExamDays,
             remindLowAttendance = this[Keys.REMIND_LOW_ATTENDANCE] ?: defaults.remindLowAttendance,

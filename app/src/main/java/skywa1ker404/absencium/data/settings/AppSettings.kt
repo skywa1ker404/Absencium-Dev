@@ -85,6 +85,9 @@ data class AppSettings(
     val visualQuality: VisualQuality = VisualQuality.QUALITY,
     val attendanceThresholdPercent: Int = 75,
     val focusGraceMinutes: Int = 5,
+    /** The Pomodoro lengths the student picked last, kept for next time. */
+    val focusMinutes: Int = 25,
+    val shortBreakMinutes: Int = 5,
     /** Minutes before a lecture to remind; 0 is off. All reminders are off until the student chooses. */
     val remindLectureMinutes: Int = 0,
     /** Days before an exam to remind at 8:00; 0 is off. */

@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +37,8 @@ import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.PillButton
 import skywa1ker404.absencium.ui.components.ScreenScaffold
 
-private const val FOCUS_SECONDS = 25 * 60
-private const val BREAK_SECONDS = 5 * 60
+private val FOCUS_CHOICES = listOf(15, 25, 45, 50)
+private val BREAK_CHOICES = listOf(5, 10)
 
 /** The timers of the Study Tools page: Pomodoro rounds, an open stopwatch, and two plain break countdowns. */
 object FocusMode {
@@ -54,15 +55,24 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
     val colors = MaterialTheme.colorScheme
     val stopwatch = mode == FocusMode.STOPWATCH
     val breakOnly = mode == FocusMode.BREAK_10 || mode == FocusMode.BREAK_15
+    // The round and break lengths are the ones picked last time, kept in the settings.
+    val settingsViewModel = skywa1ker404.absencium.ui.settings.rememberSettingsViewModel()
+    val appSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    val focusSeconds = appSettings.focusMinutes * 60
+    val breakSeconds = appSettings.shortBreakMinutes * 60
     val start = when (mode) {
         FocusMode.BREAK_10 -> 10 * 60
         FocusMode.BREAK_15 -> 15 * 60
         FocusMode.STOPWATCH -> 0
-        else -> FOCUS_SECONDS
+        else -> focusSeconds
     }
     var focus by remember { mutableStateOf(!breakOnly) }
     var left by remember { mutableIntStateOf(start) }
     var running by remember { mutableStateOf(false) }
+    // The saved lengths arrive a moment after the page opens; a timer that has not started follows them.
+    LaunchedEffect(focusSeconds, breakSeconds) {
+        if (!running && !stopwatch && !breakOnly) left = if (focus) focusSeconds else breakSeconds
+    }
     var rounds by remember { mutableIntStateOf(0) }
 
     // The screen stays on while the timer runs, so it can be watched on the desk, and goes back to normal when it stops or the page closes.
@@ -90,7 +100,7 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
                 } else {
                     if (focus) rounds++
                     focus = !focus
-                    left = if (focus) FOCUS_SECONDS else BREAK_SECONDS
+                    left = if (focus) focusSeconds else breakSeconds
                 }
             }
         }
@@ -98,8 +108,8 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
     val total = when {
         stopwatch -> 60 * 60
         breakOnly -> start
-        focus -> FOCUS_SECONDS
-        else -> BREAK_SECONDS
+        focus -> focusSeconds
+        else -> breakSeconds
     }
     val progress by animateFloatAsState(
         targetValue = if (stopwatch) (left % 3600).toFloat() / total else 1f - left.toFloat() / total,
@@ -135,6 +145,28 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
                         text = "Reset", tonal = true,
                         onClick = { running = false; focus = !breakOnly; left = start },
                     )
+                }
+                if (mode == FocusMode.POMODORO && !running) {
+                    // Lengths can be changed while the timer is stopped; the choice is kept for next time.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FOCUS_CHOICES.forEach { m ->
+                            skywa1ker404.absencium.ui.components.ExpressiveChip(
+                                selected = appSettings.focusMinutes == m,
+                                onClick = { settingsViewModel.setFocusMinutes(m); if (focus) left = m * 60 },
+                                label = { Text("$m min") },
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Break", style = MaterialTheme.typography.labelLarge, color = hue.onContainer.copy(alpha = 0.8f))
+                        BREAK_CHOICES.forEach { m ->
+                            skywa1ker404.absencium.ui.components.ExpressiveChip(
+                                selected = appSettings.shortBreakMinutes == m,
+                                onClick = { settingsViewModel.setShortBreakMinutes(m); if (!focus) left = m * 60 },
+                                label = { Text("$m min") },
+                            )
+                        }
+                    }
                 }
                 if (mode == FocusMode.POMODORO) Text("$rounds rounds finished this session", style = MaterialTheme.typography.bodySmall, color = hue.onContainer.copy(alpha = 0.8f))
             }
