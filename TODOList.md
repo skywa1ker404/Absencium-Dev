@@ -173,9 +173,9 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.7 | **Setup follows every style.** The Welcome shapes are still, round badges in Pixelated and Dot matrix (as on empty pages); the stage pill, subject dots and theme swatches use the style's pill shape; every popup on a setup page frosts the page under Liquid Glass | CI green `46361938910` |
 | 46.8 | **Trash items open.** Tapping an item shows what it holds (note text in the note's own formatted view, attached files, exam, holiday and lecture details) with Restore and Delete for good; no new page | CI green `46361938910` |
 | 46.9 | **Small ones.** Focus timer keeps the screen on while it runs and taps the haptic when a round or break ends; Search has a Search key that puts the keyboard away; Trash shows "Restore all (n)" beside Empty the Trash | CI green `46363770250` |
-| 46.10 | **Dot matrix dark.** The layers step up clearly (cards, tiles and bars were all near-black and merged) and every card has a thin line, so they stay apart in the dark | CI pending |
-| 46.11 | **Own events can be changed.** Tapping an event on the schedule opens the same form to edit it, with Delete event and Undo; a repeating event says a change applies to every repeat | CI pending |
-| 46.12 | **Pin notes.** Select notes in a folder, tap Pin or Unpin; pinned notes stay at the top of the folder and show a pin mark on the card and the list row | CI pending |
+| 46.10 | **Dot matrix dark.** The layers step up clearly (cards, tiles and bars were all near-black and merged) and every card has a thin line, so they stay apart in the dark | CI green `46373714003` |
+| 46.11 | **Own events can be changed.** Tapping an event on the schedule opens the same form to edit it, with Delete event and Undo; a repeating event says a change applies to every repeat | CI green `46373807794` |
+| 46.12 | **Pin notes.** Select notes in a folder, tap Pin or Unpin; pinned notes stay at the top of the folder and show a pin mark on the card and the list row | CI green `46373911110` |
 | 46.13 | **Next up says how soon.** A lecture today shows "Starts in 25 min" (updated every half minute; test `StartsInLabelTest`) | CI pending |
 | 46.14 | **Trash filter.** Chips (All, Entry, Exam, Holiday, Lecture, each with a count) narrow the list; Restore all restores what is shown | CI pending |
 
