@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -115,27 +116,27 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val subjects = data?.subjects?.filter { it.isActive }.orEmpty()
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
 
-    var selected by remember { mutableStateOf(today) }
-    var tab by remember { mutableIntStateOf(0) }
-    var filter by remember { mutableIntStateOf(0) }
-    var sheet by remember { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableStateOf(today) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var filter by rememberSaveable { mutableIntStateOf(0) }
+    var sheet by rememberSaveable { mutableIntStateOf(0) }
     var aiBusy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     // The add form.
-    var isEvent by remember { mutableStateOf(true) }
-    var title by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Event") }
-    var custom by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf(today) }
-    var time by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var repeat by remember { mutableStateOf(EventRepeat.NONE) }
-    var remind by remember { mutableStateOf<Int?>(null) }
-    var subjectId by remember { mutableStateOf<Long?>(null) }
-    var priority by remember { mutableStateOf(Priority.NORMAL) }
+    var isEvent by rememberSaveable { mutableStateOf(true) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("Event") }
+    var custom by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf(today) }
+    var time by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var repeat by rememberSaveable { mutableStateOf(EventRepeat.NONE) }
+    var remind by rememberSaveable { mutableStateOf<Int?>(null) }
+    var subjectId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var priority by rememberSaveable { mutableStateOf(Priority.NORMAL) }
     // The event being changed in the same form, or null when the form adds a new one.
-    var editingId by remember { mutableStateOf<Long?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val weekStart = today.minusDays((today.dayOfWeek.value - 1).toLong())
     val days = remember(weekStart) { (0L until 21L).map { weekStart.plusDays(it) } }
