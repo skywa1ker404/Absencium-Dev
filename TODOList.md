@@ -176,8 +176,8 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.10 | **Dot matrix dark.** The layers step up clearly (cards, tiles and bars were all near-black and merged) and every card has a thin line, so they stay apart in the dark | CI green `46373714003` |
 | 46.11 | **Own events can be changed.** Tapping an event on the schedule opens the same form to edit it, with Delete event and Undo; a repeating event says a change applies to every repeat | CI green `46373807794` |
 | 46.12 | **Pin notes.** Select notes in a folder, tap Pin or Unpin; pinned notes stay at the top of the folder and show a pin mark on the card and the list row | CI green `46373911110` |
-| 46.13 | **Next up says how soon.** A lecture today shows "Starts in 25 min" (updated every half minute; test `StartsInLabelTest`) | CI pending |
-| 46.14 | **Trash filter.** Chips (All, Entry, Exam, Holiday, Lecture, each with a count) narrow the list; Restore all restores what is shown | CI pending |
+| 46.13 | **Next up says how soon.** A lecture today shows "Starts in 25 min" (updated every half minute; test `StartsInLabelTest`) | CI green `46374445076` |
+| 46.14 | **Trash filter.** Chips (All, Entry, Exam, Holiday, Lecture, each with a count) narrow the list; Restore all restores what is shown | CI green `46374497565` |
 
 ## Next tasks
 
