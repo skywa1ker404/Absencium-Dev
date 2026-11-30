@@ -354,6 +354,18 @@ fun HomeTab(
                 }
             }
         }
+
+        // A quiet reminder, not a card: when the data was last copied out of the phone.
+        Text(
+            text = if (settings.lastBackupAt > 0L) {
+                "Last backup ${java.time.Instant.ofEpochMilli(settings.lastBackupAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm"))}"
+            } else {
+                "No backup yet. Settings, Storage."
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
 
