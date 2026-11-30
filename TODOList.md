@@ -187,6 +187,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.21 | **Drafts count.** The Drafts shortcut on the Vault button reads "Drafts (2)" when there are drafts | CI pending |
 | 46.22 | **Tap the open tab.** Tapping the tab that is already open scrolls its page back to the top (Home, Attendance and any other page built on the shared tab column) | CI pending |
 | 46.23 | **Flashcard intervals.** Under Again, Hard, Good and Easy it says when the card would return ("Today", "3 d", "2 mo"; test `IntervalShortTest`) | CI pending |
+| 46.24 | **Settings hub says where things stand.** General shows the attendance goal, Appearance the style, Notifications how many reminders are on, Absencium AI on or off | CI pending |
 
 ## Next tasks
 

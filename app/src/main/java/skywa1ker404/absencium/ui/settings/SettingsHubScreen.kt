@@ -1,6 +1,8 @@
 package skywa1ker404.absencium.ui.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
@@ -23,26 +25,30 @@ import skywa1ker404.absencium.ui.components.SectionTitle
 @Destination<RootGraph>
 @Composable
 fun SettingsHubScreen(navigator: DestinationsNavigator) {
+    val settingsViewModel = rememberSettingsViewModel()
+    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    // What each page is set to right now, so the state can be read without opening it.
+    val reminders = listOf(settings.remindLectureMinutes > 0, settings.remindExamDays > 0, settings.remindLowAttendance).count { it }
     ScreenScaffold(title = "Settings", onBack = { navigator.navigateUp() }, largeTitle = true) {
         CardStack {
             NavCard(
                 icon = AppIcons.School,
                 title = "General",
-                subtitle = null,
+                subtitle = "Attendance goal ${settings.attendanceThresholdPercent}%",
                 onClick = { navigator.navigate(GeneralSettingsScreenDestination) },
                 position = GroupPosition.First,
             )
             NavCard(
                 icon = AppIcons.Palette,
                 title = "Appearance",
-                subtitle = null,
+                subtitle = styleName(settings.appStyle),
                 onClick = { navigator.navigate(AppearanceSettingsScreenDestination) },
                 position = GroupPosition.Middle,
             )
             NavCard(
                 icon = AppIcons.Schedule,
                 title = "Notifications",
-                subtitle = "All off until you choose",
+                subtitle = if (reminders == 0) "All off until you choose" else "$reminders ${if (reminders == 1) "reminder" else "reminders"} on",
                 onClick = { navigator.navigate(RemindersScreenDestination) },
                 position = GroupPosition.Middle,
             )
@@ -56,7 +62,7 @@ fun SettingsHubScreen(navigator: DestinationsNavigator) {
             NavCard(
                 icon = AppIcons.AutoAwesome,
                 title = "Absencium AI",
-                subtitle = null,
+                subtitle = if (settings.askAiEnabled) "On" else "Off. Nothing leaves the phone.",
                 onClick = { navigator.navigate(AiSettingsScreenDestination) },
                 position = GroupPosition.Last,
             )
