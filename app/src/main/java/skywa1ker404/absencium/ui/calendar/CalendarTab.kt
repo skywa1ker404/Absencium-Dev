@@ -70,6 +70,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.slideInHorizontally
@@ -530,6 +532,19 @@ private fun DayCell(
     val glass = LocalCardBackdrop.current != null
     val ringColor = colors.primary
     val dotColors = exams.take(3).map { subjectColor(it.subjectId) }
+    val spoken = remember(date, isToday, isOff, status, exams.size) {
+        buildList {
+            add(date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())))
+            if (isToday) add("today")
+            if (isOff) add("holiday or day off")
+            when (status) {
+                AttendanceStatus.PRESENT -> add("present")
+                AttendanceStatus.ABSENT -> add("absent")
+                else -> {}
+            }
+            if (exams.isNotEmpty()) add(if (exams.size == 1) "1 exam" else "${exams.size} exams")
+        }.joinToString(", ")
+    }
     // One text node; the circle, the joining bar and the exam dots are drawn directly so a month of cells
     // stays cheap to compose, measure and draw. The selected day is drawn full size, the rest slightly smaller.
     Box(
@@ -598,7 +613,13 @@ private fun DayCell(
                 }
             }
             .clip(pillShape())
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            // Read out as one thing ("Monday 12 October, today, absent, 2 exams") instead of a bare number.
+            .semantics(mergeDescendants = true) {
+                contentDescription = spoken
+                selected = isSelected
+                role = androidx.compose.ui.semantics.Role.Button
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(

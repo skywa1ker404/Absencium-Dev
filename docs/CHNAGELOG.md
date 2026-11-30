@@ -250,3 +250,4 @@ working on it
 - Changed (branch Absencium-ai, CI pending, Batch 46.22): tapping the open tab scrolls it to the top.
 - Changed (branch Absencium-ai, CI pending, Batch 46.23): the flashcard grade buttons show when the card would come back.
 - Changed (branch Absencium-ai, CI pending, Batch 46.24): the Settings cards show their current state.
+- Changed (branch Absencium-ai, CI pending, Batch 46.25): calendar day cells are read out in full by a screen reader.
