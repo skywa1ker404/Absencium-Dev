@@ -241,3 +241,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46374445076`, Batch 46.13): Home, Next up shows "Starts in 25 min" for a lecture today.
 - Changed (branch Absencium-ai, CI green `46374497565`, Batch 46.14): the Trash can be filtered by kind.
 - Changed (branch Absencium-ai, CI pending, Batch 46.15): the syllabus has Expand all and Collapse all.
+- Changed (branch Absencium-ai, CI pending, Batch 46.16): a folder's notes can be sorted by Newest or Recently edited.

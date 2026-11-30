@@ -102,6 +102,8 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
     var selectedGuideIds by remember { mutableStateOf(setOf<Long>()) }
     // Cards (the rich tinted tiles) or a compact list, for the notes and for the study material.
     var cardMode by rememberSaveable { mutableStateOf(true) }
+    // Newest first, or the notes touched most recently first; pinned notes stay on top either way.
+    var byEdited by rememberSaveable { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
     var showDrafts by remember { mutableStateOf(false) }
     var showGuideTopic by remember { mutableStateOf(false) }
@@ -247,7 +249,9 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
         // The notes under the chosen topic and everything inside it; null shows every note.
         val allowed = remember(nodes, topicFilter) { topicFilter?.let { SyllabusTree.withDescendants(nodes, it).toSet() } }
         // Pinned notes first; the sort is stable, so each group keeps its usual order.
-        val activeShown = (if (allowed == null) active else active.filter { it.syllabusNodeId in allowed }).sortedByDescending { it.pinned }
+        val activeShown = (if (allowed == null) active else active.filter { it.syllabusNodeId in allowed })
+            .let { list -> if (byEdited) list.sortedByDescending { maxOf(it.updatedAt, it.createdDate) } else list }
+            .sortedByDescending { it.pinned }
         val finishedShown = if (allowed == null) finished else finished.filter { it.syllabusNodeId in allowed }
         // Selected notes that still exist (one may have been deleted or moved elsewhere while selected).
         val everyNote = active + finished
@@ -326,7 +330,15 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                     )
                 }
             }
-            item(key = "notes-title") { SectionTitle("Notes") }
+            item(key = "notes-title") {
+                SectionTitle("Notes")
+                if (activeShown.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                        ExpressiveChip(selected = !byEdited, onClick = { byEdited = false }, label = { Text("Newest") })
+                        ExpressiveChip(selected = byEdited, onClick = { byEdited = true }, label = { Text("Recently edited") })
+                    }
+                }
+            }
             if (activeShown.isEmpty()) {
                 item(key = "notes-empty") {
                     if (topicFilter == null && finished.isEmpty() && drafts.isEmpty()) {
