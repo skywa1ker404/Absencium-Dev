@@ -253,3 +253,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46425946687`, Batch 46.25): calendar day cells are read out in full by a screen reader.
 - Changed (branch Absencium-ai, CI green `46425946687`, Batch 46.26): search results show the words around the match, and tags and subject names find notes.
 - Changed (branch Absencium-ai, CI pending, Batch 46.27): the Pomodoro focus and break lengths can be chosen and are remembered.
+- Changed (branch Absencium-ai, CI pending, Batch 46.28): a flashcard can be changed by tapping it in the list.

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +50,7 @@ import java.time.LocalDate
 /** Flashcards: review what is due (flip, then say how well you knew it), add cards by hand, or have Absencium AI make them. */
 @Destination<RootGraph>
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun FlashcardsScreen(navigator: DestinationsNavigator) {
     val container = LocalContext.current.applicationContext.appContainer
     val cards by container.database.flashcardDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -63,6 +66,9 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
     var reviewed by remember { mutableStateOf(0) }
 
     var front by remember { mutableStateOf("") }
+    // The card being changed in the same form below, or null when the form adds a new one.
+    var editing by remember { mutableStateOf<FlashcardEntity?>(null) }
+    val formRequester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     var back by remember { mutableStateOf("") }
     var subjectId by remember { mutableStateOf<Long?>(null) }
     var aiBusy by remember { mutableStateOf(false) }
@@ -145,8 +151,8 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                 onClick = { queue.clear(); queue.addAll(due.shuffled()); reviewed = 0; revealed = false; reviewing = true },
             )
 
-            SectionTitle("Add a card")
-            AppCard(modifier = Modifier.fillMaxWidth()) {
+            SectionTitle(if (editing != null) "Change a card" else "Add a card")
+            AppCard(modifier = Modifier.fillMaxWidth().bringIntoViewRequester(formRequester)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (subjects.isNotEmpty()) {
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -158,13 +164,22 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                     AppTextField(value = back, onValueChange = { back = it }, label = { Text("Answer") }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillButton(
-                            text = "Add card", enabled = front.isNotBlank() && back.isNotBlank(),
+                            text = if (editing != null) "Save changes" else "Add card", enabled = front.isNotBlank() && back.isNotBlank(),
                             onClick = {
-                                val card = FlashcardEntity(subjectId = subjectId, front = front.trim(), back = back.trim())
-                                scope.launch { container.database.flashcardDao().insert(card) }
+                                val old = editing
+                                if (old != null) {
+                                    scope.launch { container.database.flashcardDao().update(old.copy(subjectId = subjectId, front = front.trim(), back = back.trim())) }
+                                } else {
+                                    val card = FlashcardEntity(subjectId = subjectId, front = front.trim(), back = back.trim())
+                                    scope.launch { container.database.flashcardDao().insert(card) }
+                                }
+                                editing = null
                                 front = ""; back = ""
                             },
                         )
+                        if (editing != null) {
+                            PillButton(text = "Cancel", tonal = true, onClick = { editing = null; front = ""; back = "" })
+                        }
                         PillButton(
                             text = "Make with AI", tonal = true, loading = aiBusy, enabled = !aiBusy,
                             onClick = {
@@ -193,7 +208,16 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
                     cards.take(100).forEachIndexed { index, card ->
                         if (index > 0) skywa1ker404.absencium.ui.components.SettingDivider()
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable {
+                                    // The card goes into the form above to be changed there.
+                                    editing = card; front = card.front; back = card.back; subjectId = card.subjectId
+                                    scope.launch { formRequester.bringIntoView() }
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(card.front, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                                 Text(
@@ -205,6 +229,7 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
                                 scope.launch {
                                     val dao = container.database.flashcardDao()
                                     dao.delete(card.id)
+                                    if (editing?.id == card.id) { editing = null; front = ""; back = "" }
                                     container.undoBus.offer("Flashcard deleted") { dao.insert(card) }
                                 }
                             })
