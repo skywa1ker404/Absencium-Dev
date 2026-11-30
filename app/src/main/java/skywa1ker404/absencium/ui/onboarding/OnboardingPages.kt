@@ -82,22 +82,26 @@ fun WelcomePage() {
     // Pixelated and Dot matrix keep still, stepped round badges instead of the turning Material shapes, as the empty pages do.
     val stepped = LocalAppStyle.current == AppStyle.PIXELATED || LocalDotIcons.current
     val turn = if (stepped) 0f else 1f
-    fun shapeOf(shape: BadgeShape): androidx.compose.ui.graphics.Shape = if (stepped) pillShape() else badgeShape(shape)
+    val round = pillShape()
+    val cookie = badgeShape(BadgeShape.COOKIE9)
+    val clover = badgeShape(BadgeShape.CLOVER)
+    val sunny = badgeShape(BadgeShape.SUNNY)
+    val burst = badgeShape(BadgeShape.BURST)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Box(modifier = Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
             Box(
-                modifier = Modifier.size(210.dp).rotate(-12f * spin * turn).clip(shapeOf(BadgeShape.COOKIE9)).background(colors.primaryContainer),
+                modifier = Modifier.size(210.dp).rotate(-12f * spin * turn).clip(if (stepped) round else cookie).background(colors.primaryContainer),
             )
             Box(
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 8.dp).size(78.dp).rotate(20f * spin * turn)
-                    .clip(shapeOf(BadgeShape.CLOVER)).background(colors.tertiaryContainer),
+                    .clip(if (stepped) round else clover).background(colors.tertiaryContainer),
             )
             Box(
                 modifier = Modifier.align(Alignment.BottomStart).offset(x = 12.dp, y = (-6).dp).size(64.dp).rotate(-8f * spin * turn)
-                    .clip(shapeOf(BadgeShape.SUNNY)).background(colors.secondaryContainer),
+                    .clip(if (stepped) round else sunny).background(colors.secondaryContainer),
             )
             Box(
-                modifier = Modifier.size(104.dp).clip(shapeOf(BadgeShape.BURST)).background(colors.primary),
+                modifier = Modifier.size(104.dp).clip(if (stepped) round else burst).background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(AppIcons.School, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(46.dp))
