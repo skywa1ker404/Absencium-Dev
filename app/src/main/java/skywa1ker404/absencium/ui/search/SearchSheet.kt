@@ -112,6 +112,9 @@ fun SearchSheet(
                         maxOf(
                             FuzzySearch.score(text, note.title) * 2,
                             FuzzySearch.score(text, note.bodyText.take(MAX_SCORED_BODY)),
+                            // Tags and the subject's name find a note too.
+                            FuzzySearch.score(text, note.tags),
+                            FuzzySearch.score(text, subjectNames[note.subjectId].orEmpty()) / 2,
                         )
                     },
                     guides = index.guides.ranked { FuzzySearch.score(text, it.fileName) },
@@ -138,7 +141,7 @@ fun SearchSheet(
             AppTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search notes, PDFs, exams", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                placeholder = { Text("Search notes, PDFs, exams, tags", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -172,6 +175,7 @@ fun SearchSheet(
                             subtitle = (subjectNames[note.subjectId] ?: "Unknown subject") +
                                 if (note.status == skywa1ker404.absencium.data.db.NoteStatus.DRAFT) " · Draft" else "",
                             dotColor = subjectColor(note.subjectId),
+                            snippet = matchSnippet(note.bodyText, query.trim()),
                             onClick = {
                                 onDismiss()
                                 onOpenNote(note)
@@ -214,7 +218,7 @@ fun SearchSheet(
 }
 
 @Composable
-private fun ResultCard(title: String, subtitle: String, dotColor: Color, onClick: () -> Unit) {
+private fun ResultCard(title: String, subtitle: String, dotColor: Color, onClick: () -> Unit, snippet: String? = null) {
     AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
@@ -230,7 +234,31 @@ private fun ResultCard(title: String, subtitle: String, dotColor: Color, onClick
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
+                if (snippet != null) {
+                    Text(
+                        snippet,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * The words around the first place the search text appears in a note's text, so a result shows why it matched.
+ * Null when the text is not found as typed (a title, tag or typo-tolerant match has nothing to show) or is empty.
+ */
+internal fun matchSnippet(body: String, query: String, around: Int = 40): String? {
+    if (query.isBlank() || body.isBlank()) return null
+    val at = body.take(MAX_SCORED_BODY).indexOf(query, ignoreCase = true)
+    if (at < 0) return null
+    val from = (at - around).coerceAtLeast(0)
+    val to = (at + query.length + around).coerceAtMost(body.length)
+    val piece = body.substring(from, to).replace(Regex("[#*_>`\\[\\]]"), "").replace(Regex("\\s+"), " ").trim()
+    return (if (from > 0) "\u2026" else "") + piece + (if (to < body.length) "\u2026" else "")
 }
