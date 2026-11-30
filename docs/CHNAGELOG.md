@@ -243,3 +243,4 @@ working on it
 - Changed (branch Absencium-ai, CI pending, Batch 46.15): the syllabus has Expand all and Collapse all.
 - Changed (branch Absencium-ai, CI pending, Batch 46.16): a folder's notes can be sorted by Newest or Recently edited.
 - Changed (branch Absencium-ai, CI pending, Batch 46.17): the Calendar has a Today pill when you are away from today.
+- Changed (branch Absencium-ai, CI pending, Batch 46.18): Add note starts on the subject used for the last note.

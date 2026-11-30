@@ -50,6 +50,9 @@ import kotlinx.coroutines.launch
 
 private enum class EntryFormat { NOTE, GUIDE }
 
+/** The subject the student last picked for a new note, kept while the app is running, so the next note starts there. */
+private var lastNoteSubject: Long = 0L
+
 /**
  * Create New Entry: a lecture note or a guide / answer PDF. If you leave with anything typed or
  * attached, a dialog offers Discard, Save to Drafts or Cancel. A draft is a note with the DRAFT status
@@ -74,7 +77,8 @@ fun NewEntryScreen(
     var format by rememberSaveable { mutableStateOf(EntryFormat.NOTE) }
     var title by rememberSaveable { mutableStateOf("") }
     var body by rememberSaveable { mutableStateOf("") }
-    var selectedSubject by rememberSaveable { mutableLongStateOf(subjectId) }
+    // From a folder it is that folder; from anywhere else it is the subject the last note was filed under.
+    var selectedSubject by rememberSaveable { mutableLongStateOf(if (subjectId != 0L) subjectId else lastNoteSubject) }
     var guideType by rememberSaveable { mutableStateOf(GuideType.QP) }
     var pickedPdf by rememberSaveable { mutableStateOf<Uri?>(null) }
     var currentDraftId by rememberSaveable { mutableLongStateOf(draftId) }
@@ -239,7 +243,7 @@ fun NewEntryScreen(
                 subjects.forEach { option ->
                     ExpressiveChip(
                         selected = subject?.id == option.id,
-                        onClick = { selectedSubject = option.id },
+                        onClick = { selectedSubject = option.id; lastNoteSubject = option.id },
                         label = { Text(option.name) },
                         shape = CircleShape,
                     )
