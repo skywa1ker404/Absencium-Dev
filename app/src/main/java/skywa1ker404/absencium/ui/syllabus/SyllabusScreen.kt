@@ -91,6 +91,13 @@ import skywa1ker404.absencium.ui.containerViewModel
 import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.theme.LocalQuality
 
+/** Which rows were open on each syllabus page, kept while the app runs so coming back finds the page as it was left (never written to the phone). */
+internal object SyllabusOpenMemory {
+    private val rows = HashMap<Pair<Long, Long?>, Set<Long>>()
+    fun of(subjectId: Long, rootId: Long?): Set<Long> = rows[subjectId to rootId].orEmpty()
+    fun keep(subjectId: Long, rootId: Long?, open: Set<Long>) { rows[subjectId to rootId] = open }
+}
+
 /** What is open on a subject's syllabus: collapsed rows, the text dialog, a delete question and the import dialog. Held apart so a page can show several subjects. */
 @androidx.compose.runtime.Stable
 internal class SyllabusUiState {
@@ -128,7 +135,10 @@ private fun statusLabel(status: SyllabusStatus) = when (status) {
 @Composable
 fun SyllabusScreen(subjectId: Long, navigator: DestinationsNavigator, rootId: Long? = null) {
     val viewModel = containerViewModel { SyllabusViewModel(it, subjectId) }
-    val ui = androidx.compose.runtime.saveable.rememberSaveable(saver = SyllabusUiState.Saver) { SyllabusUiState() }
+    val ui = androidx.compose.runtime.saveable.rememberSaveable(saver = SyllabusUiState.Saver) {
+        SyllabusUiState().also { it.open = SyllabusOpenMemory.of(subjectId, rootId) }
+    }
+    androidx.compose.runtime.LaunchedEffect(ui.open) { SyllabusOpenMemory.keep(subjectId, rootId, ui.open) }
     val pillScroll = skywa1ker404.absencium.ui.main.rememberPillScroll()
 
     ScreenScaffold(
