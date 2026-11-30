@@ -245,8 +245,8 @@ working on it
 - Changed (branch Absencium-ai, CI green `46377110532`, Batch 46.17): the Calendar has a Today pill when you are away from today.
 - Changed (branch Absencium-ai, CI green `46377145240`, Batch 46.18): Add note starts on the subject used for the last note.
 - Changed (branch Absencium-ai, CI green `46377176921`, Batch 46.19): Home shows how many absences still have no notes.
-- Changed (branch Absencium-ai, CI pending, Batch 46.20): a note can be copied as text or duplicated from its menu.
-- Changed (branch Absencium-ai, CI pending, Batch 46.21): the Drafts shortcut shows how many drafts there are.
+- Changed (branch Absencium-ai, CI green `46423121131`, Batch 46.20): a note can be copied as text or duplicated from its menu.
+- Changed (branch Absencium-ai, CI green `46423167951`, Batch 46.21): the Drafts shortcut shows how many drafts there are.
 - Changed (branch Absencium-ai, CI pending, Batch 46.22): tapping the open tab scrolls it to the top.
 - Changed (branch Absencium-ai, CI pending, Batch 46.23): the flashcard grade buttons show when the card would come back.
 - Changed (branch Absencium-ai, CI pending, Batch 46.24): the Settings cards show their current state.

@@ -183,8 +183,8 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.17 | **Calendar Today.** A Today pill shows above the month grid when another month or day is shown, and brings back the current month and day | CI green `46377110532` |
 | 46.18 | **Add note remembers the subject.** From the Vault button it opens on the subject you used last (while the app runs); from a folder it is still that folder | CI green `46377145240` |
 | 46.19 | **Home: notes owed.** A card "3 absences without notes" shows when days are missed with no notes collected; tapping opens Attendance | CI green `46377176921` |
-| 46.20 | **Note menu.** The editor's menu has Copy all text and Make a copy (text and tags, same subject; attached files stay with the original). The word count is already in Notes info | CI pending |
-| 46.21 | **Drafts count.** The Drafts shortcut on the Vault button reads "Drafts (2)" when there are drafts | CI pending |
+| 46.20 | **Note menu.** The editor's menu has Copy all text and Make a copy (text and tags, same subject; attached files stay with the original). The word count is already in Notes info | CI green `46423121131` |
+| 46.21 | **Drafts count.** The Drafts shortcut on the Vault button reads "Drafts (2)" when there are drafts | CI green `46423167951` |
 | 46.22 | **Tap the open tab.** Tapping the tab that is already open scrolls its page back to the top (Home, Attendance and any other page built on the shared tab column) | CI pending |
 | 46.23 | **Flashcard intervals.** Under Again, Hard, Good and Easy it says when the card would return ("Today", "3 d", "2 mo"; test `IntervalShortTest`) | CI pending |
 | 46.24 | **Settings hub says where things stand.** General shows the attendance goal, Appearance the style, Notifications how many reminders are on, Absencium AI on or off | CI pending |
