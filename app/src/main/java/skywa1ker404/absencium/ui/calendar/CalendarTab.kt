@@ -165,6 +165,7 @@ fun CalendarTab(
             },
             onSelect = { selectedIso = it.toString() },
             onOpenMonth = { monthOffset = ChronoUnit.MONTHS.between(YearMonth.from(today), it).toInt() },
+            onToday = { monthOffset = 0; selectedIso = today.toString() },
         )
 
         DayPanel(
@@ -239,6 +240,7 @@ private fun MonthCard(
     onTitleClick: () -> Unit,
     onSelect: (LocalDate) -> Unit,
     onOpenMonth: (YearMonth) -> Unit,
+    onToday: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
@@ -288,6 +290,12 @@ private fun MonthCard(
                 onClick = onNext,
                 modifier = Modifier.semantics { contentDescription = "Next month" },
             ) { Icon(AppIcons.ChevronRight, contentDescription = null) }
+        }
+        // Away from the current month: one tap brings the month and the selected day back to today.
+        androidx.compose.animation.AnimatedVisibility(visible = month != YearMonth.from(today) || selected != today) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                skywa1ker404.absencium.ui.components.PillButton(text = "Today", tonal = true, compact = true, onClick = onToday)
+            }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             weekdays.forEach { day ->
