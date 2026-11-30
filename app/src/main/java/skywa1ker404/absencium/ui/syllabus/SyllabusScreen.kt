@@ -483,7 +483,7 @@ private fun StatusMark(status: SyllabusStatus, accent: Color, onClick: () -> Uni
     }
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(48.dp)
             .clip(pillShape())
             .clickable(role = Role.Checkbox, onClickLabel = statusLabel(status), onClick = onClick)
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
