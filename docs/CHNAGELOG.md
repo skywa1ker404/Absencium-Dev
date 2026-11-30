@@ -252,7 +252,7 @@ working on it
 - Changed (branch Absencium-ai, CI green `46425946687`, Batch 46.24): the Settings cards show their current state.
 - Changed (branch Absencium-ai, CI green `46425946687`, Batch 46.25): calendar day cells are read out in full by a screen reader.
 - Changed (branch Absencium-ai, CI green `46425946687`, Batch 46.26): search results show the words around the match, and tags and subject names find notes.
-- Changed (branch Absencium-ai, CI pending, Batch 46.27): the Pomodoro focus and break lengths can be chosen and are remembered.
-- Changed (branch Absencium-ai, CI pending, Batch 46.28): a flashcard can be changed by tapping it in the list.
-- Changed (branch Absencium-ai, CI pending, Batch 46.29): the syllabus status mark is easier to tap.
+- Changed (branch Absencium-ai, CI green `46497915443`, Batch 46.27): the Pomodoro focus and break lengths can be chosen and are remembered.
+- Changed (branch Absencium-ai, CI green `46498060614`, Batch 46.28): a flashcard can be changed by tapping it in the list.
+- Changed (branch Absencium-ai, CI green `46498060614`, Batch 46.29): the syllabus status mark is easier to tap.
 - Changed (branch Absencium-ai, CI pending, Batch 46.30): the planner form keeps what was typed when the phone is turned.
