@@ -135,6 +135,7 @@ fun AppCard(
     }
     val cardBackdrop = LocalCardBackdrop.current
     val pixelStyle = LocalAppStyle.current == AppStyle.PIXELATED
+    val dotStyle = LocalAppStyle.current == AppStyle.DOT_MATRIX
     // Pixelated: every card is the stair-step rectangle, whatever outline the screen asked for.
     val cardShape = pixelOr(shape, 2f)
     Surface(
@@ -145,6 +146,8 @@ fun AppCard(
             }
             .animateContentSize(animationSpec = q.spring(dampingRatio = Spring.DampingRatioLowBouncy))
             .then(if (pixelStyle) Modifier.pixelBevel(colors.outline) else Modifier)
+            // Dot matrix: a thin line round every card, so cards stay apart from the page and from each other in the dark.
+            .then(if (dotStyle) Modifier.border(1.dp, colors.outlineVariant, cardShape) else Modifier)
             // Liquid Glass: the card is a pane of glass over the wallpaper, tinted with its own tonal colour.
             .then(
                 when {

@@ -148,14 +148,15 @@ private val DotRed = Color(0xFFD71921)
 
 /** Black and white with one red accent. Surfaces step through greys; no colour presets and no Monet. */
 private fun dotMatrixScheme(dark: Boolean): ColorScheme = if (dark) {
+    // Pure black stays for the page (the dots glow on it); every layer above it steps up clearly so cards, tiles and bars read as separate things.
     darkColorScheme(
-        primary = Color.White, onPrimary = Color.Black, primaryContainer = Color(0xFF262626), onPrimaryContainer = Color.White,
-        secondary = Color(0xFFD0D0D0), onSecondary = Color.Black, secondaryContainer = Color(0xFF1C1C1C), onSecondaryContainer = Color.White,
-        tertiary = Color(0xFFB0B0B0), onTertiary = Color.Black, tertiaryContainer = Color(0xFF303030), onTertiaryContainer = Color.White,
+        primary = Color.White, onPrimary = Color.Black, primaryContainer = Color(0xFF2E2E2E), onPrimaryContainer = Color.White,
+        secondary = Color(0xFFD0D0D0), onSecondary = Color.Black, secondaryContainer = Color(0xFF242424), onSecondaryContainer = Color.White,
+        tertiary = Color(0xFFB0B0B0), onTertiary = Color.Black, tertiaryContainer = Color(0xFF3A3A3A), onTertiaryContainer = Color.White,
         background = Color.Black, onBackground = Color.White, surface = Color.Black, onSurface = Color.White,
-        surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color(0xFFB8B8B8), outline = Color(0xFF6E6E6E), outlineVariant = Color(0xFF333333),
-        surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0C0C0C), surfaceContainer = Color(0xFF121212),
-        surfaceContainerHigh = Color(0xFF1A1A1A), surfaceContainerHighest = Color(0xFF242424),
+        surfaceVariant = Color(0xFF2A2A2A), onSurfaceVariant = Color(0xFFBDBDBD), outline = Color(0xFF7A7A7A), outlineVariant = Color(0xFF444444),
+        surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF181818), surfaceContainer = Color(0xFF1F1F1F),
+        surfaceContainerHigh = Color(0xFF292929), surfaceContainerHighest = Color(0xFF343434),
         error = DotRed, onError = Color.White, errorContainer = Color(0xFF3A0D10), onErrorContainer = Color(0xFFFFB4B6),
     )
 } else {
