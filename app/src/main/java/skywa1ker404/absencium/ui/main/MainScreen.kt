@@ -381,7 +381,7 @@ fun MainScreen(navigator: DestinationsNavigator) {
                             fabOpen = false
                             addEntry = AddEntryRequest()
                         },
-                        FabAction("Drafts", AppIcons.Draft) { fabOpen = false; showDrafts = true },
+                        FabAction(vaultData?.drafts?.size?.takeIf { it > 0 }?.let { "Drafts ($it)" } ?: "Drafts", AppIcons.Draft) { fabOpen = false; showDrafts = true },
                         FabAction("Syllabus", AppIcons.School) { fabOpen = false; navigator.navigate(SyllabusOverviewScreenDestination) },
                         FabAction("Manage subjects", AppIcons.Edit) { fabOpen = false; navigator.navigate(SubjectsScreenDestination) },
                     )
