@@ -134,6 +134,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     var remind by remember { mutableStateOf<Int?>(null) }
     var subjectId by remember { mutableStateOf<Long?>(null) }
     var priority by remember { mutableStateOf(Priority.NORMAL) }
+    // The event being changed in the same form, or null when the form adds a new one.
+    var editingId by remember { mutableStateOf<Long?>(null) }
 
     val weekStart = today.minusDays((today.dayOfWeek.value - 1).toLong())
     val days = remember(weekStart) { (0L until 21L).map { weekStart.plusDays(it) } }
@@ -144,8 +146,26 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val entries = agendas[selected] ?: data?.let { agendaFor(selected, it, events, goals) }.orEmpty()
 
     fun openAdd(event: Boolean) {
+        if (editingId != null) {
+            title = ""; notes = ""; time = ""; custom = ""; category = "Event"; repeat = EventRepeat.NONE; remind = null; subjectId = null
+        }
+        editingId = null
         isEvent = event
         date = selected
+        sheet = 1
+    }
+
+    fun openEdit(e: EventEntity) {
+        editingId = e.id
+        isEvent = true
+        title = e.title
+        date = e.date
+        time = e.startTime?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
+        if (e.category in EventCategories) { category = e.category; custom = "" } else { category = "Event"; custom = e.category }
+        notes = e.notes.orEmpty()
+        repeat = e.repeat
+        remind = e.remindMinutes
+        subjectId = e.subjectId
         sheet = 1
     }
 
@@ -157,11 +177,13 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     DatePickerPopup(initial = date, onPicked = { date = it; sheet = 1 }, onDismiss = { sheet = 1 })
                 } else {
                     PopupShell(onDismissRequest = { sheet = 0 }, scrollable = false) {
-                    PopupBody(title = "New", onClose = { sheet = 0 }) {
+                    PopupBody(title = if (editingId != null) "Edit event" else "New", onClose = { sheet = 0 }) {
                         Column(modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ExpressiveChip(selected = isEvent, onClick = { isEvent = true }, label = { Text("Event") })
-                                ExpressiveChip(selected = !isEvent, onClick = { isEvent = false }, label = { Text("To-do") })
+                            if (editingId == null) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ExpressiveChip(selected = isEvent, onClick = { isEvent = true }, label = { Text("Event") })
+                                    ExpressiveChip(selected = !isEvent, onClick = { isEvent = false }, label = { Text("To-do") })
+                                }
                             }
                             AppTextField(value = title, onValueChange = { title = it }, label = { Text(if (isEvent) "Title" else "What do you want to do?") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,6 +201,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                 }
                                 AppTextField(value = custom, onValueChange = { custom = it }, label = { Text("Or your own type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                 Text("Repeats", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                                if (editingId != null && repeat != EventRepeat.NONE) HintText("A change here applies to every repeat.")
                                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     EventRepeat.entries.forEach { r ->
                                         ExpressiveChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(if (r == EventRepeat.NONE) "Never" else r.name.lowercase().replaceFirstChar { it.uppercase() }) })
@@ -205,7 +228,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                             }
                             if (isEvent) AppTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes (optional)") }, modifier = Modifier.fillMaxWidth())
                             PillButton(
-                                text = "Save",
+                                text = if (editingId != null) "Save changes" else "Save",
                                 enabled = title.isNotBlank() && (!isEvent || time.isBlank() || parseTimeInput(time) != null),
                                 onClick = {
                                     if (isEvent) {
@@ -214,7 +237,12 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                             category = custom.trim().ifBlank { category }.take(30), notes = notes.trim().ifBlank { null },
                                             subjectId = subjectId, repeat = repeat, remindMinutes = remind,
                                         )
-                                        scope.launch { container.database.eventDao().insert(event) }
+                                        val old = events.firstOrNull { it.id == editingId }
+                                        if (old != null) {
+                                            scope.launch { container.database.eventDao().update(event.copy(id = old.id, endTime = old.endTime, createdAt = old.createdAt)) }
+                                        } else {
+                                            scope.launch { container.database.eventDao().insert(event) }
+                                        }
                                         if (remind != null && android.os.Build.VERSION.SDK_INT >= 33 && !skywa1ker404.absencium.notify.ReminderScheduler.canNotify(context)) {
                                             askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                                         }
@@ -224,9 +252,25 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                     }
                                     selected = date
                                     title = ""; notes = ""; time = ""; custom = ""
+                                    editingId = null
                                     sheet = 0
                                 },
                             )
+                            if (editingId != null) {
+                                PillButton(
+                                    text = "Delete event", tonal = true,
+                                    onClick = {
+                                        val old = events.firstOrNull { it.id == editingId }
+                                        if (old != null) {
+                                            scope.launch { container.database.eventDao().delete(old.id) }
+                                            container.undoBus.offer("Deleted \"${old.title}\"") { container.database.eventDao().insert(old) }
+                                        }
+                                        title = ""; notes = ""; time = ""; custom = ""
+                                        editingId = null
+                                        sheet = 0
+                                    },
+                                )
+                            }
                         }
                     }
                     }
@@ -290,12 +334,16 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
                 entries.forEachIndexed { index, entry ->
                     if (index == nowIndex) NowMarker()
-                    TimelineRow(entry, delayMs = (index * 50).coerceAtMost(300)) {
+                    TimelineRow(
+                        entry, delayMs = (index * 50).coerceAtMost(300),
+                        onOpen = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) } } },
+                    ) {
                         goals.firstOrNull { it.id == entry.goalId }?.let { g -> scope.launch { container.database.studyGoalDao().update(g.copy(done = !g.done)) } }
                     }
                 }
                 if (nowIndex == entries.size && showNow) NowMarker()
             }
+            if (entries.any { it.kind == AgendaKind.EVENT }) HintText("Tap an event to change or delete it.")
         } else {
             val done = goals.count { it.done }
             val progressHue = hueFor(0)
@@ -402,7 +450,7 @@ private fun NowMarker() {
 }
 
 @Composable
-private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onToggle: () -> Unit) {
+private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onOpen: (() -> Unit)?, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val hue = kindHue(entry.kind)
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).bounceIn(delayMs), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -416,7 +464,7 @@ private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onToggle: () -> Unit) 
         }
         AppCard(
             modifier = Modifier.weight(1f), container = hue.container,
-            onClick = if (entry.kind == AgendaKind.TODO) onToggle else null,
+            onClick = when (entry.kind) { AgendaKind.TODO -> onToggle; AgendaKind.EVENT -> onOpen; else -> null },
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             Box(modifier = Modifier.fillMaxWidth().then(if (entry.kind == AgendaKind.HOLIDAY) Modifier.clip(MaterialTheme.shapes.medium).drawBehind { drawHatch(hue.accent.copy(alpha = 0.25f)) } else Modifier)) {

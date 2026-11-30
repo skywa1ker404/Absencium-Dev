@@ -19,6 +19,8 @@ data class AgendaEntry(
     val detail: String,
     val goalId: Long? = null,
     val done: Boolean = false,
+    /** An event carries its [eventId] so it can be opened to change or delete. */
+    val eventId: Long? = null,
 )
 
 /** Everything on [date], with timed entries in order and all-day entries (holidays, exams, to-dos, events without a time) first. */
@@ -45,7 +47,7 @@ fun agendaFor(
     events.forEach { e ->
         if (e.occurrences(date, date).isNotEmpty()) {
             val repeats = if (e.repeat != EventRepeat.NONE) "repeats ${e.repeat.name.lowercase()}" else null
-            out += AgendaEntry(AgendaKind.EVENT, date, e.startTime, e.endTime, e.title, listOfNotNull(e.category, e.subjectId?.let { names[it] }, repeats).joinToString(" · "))
+            out += AgendaEntry(AgendaKind.EVENT, date, e.startTime, e.endTime, e.title, listOfNotNull(e.category, e.subjectId?.let { names[it] }, repeats).joinToString(" · "), eventId = e.id)
         }
     }
     goals.filter { it.targetDate == date }.forEach {

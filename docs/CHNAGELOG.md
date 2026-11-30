@@ -236,3 +236,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46361938910`, Batch 46.7 / 46.8): the setup follows Pixelated, Dot matrix and Liquid Glass on its shapes and popups; tapping an item in the Trash shows what it holds, with Restore and Delete for good.
 - Changed (branch Absencium-ai, CI green `46363770250`, Batch 46.9): the focus timer keeps the screen on while it runs and vibrates when a round or break ends; the Search field has a Search key that closes the keyboard; the Trash has Restore all.
 - Changed (branch Absencium-ai, CI pending, Batch 46.10): Dot matrix dark is easier on the eye: lighter steps between the page, cards and tiles, and a thin line round every card.
+- Changed (branch Absencium-ai, CI pending, Batch 46.11): events you add in the planner can now be opened to edit or delete (Undo offered).
