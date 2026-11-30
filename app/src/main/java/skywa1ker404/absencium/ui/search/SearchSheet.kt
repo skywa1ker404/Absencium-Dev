@@ -30,7 +30,9 @@ import skywa1ker404.absencium.ui.components.OverlayStage
 import skywa1ker404.absencium.ui.components.PopupShell
 import skywa1ker404.absencium.ui.components.sheetContainerColor
 import skywa1ker404.absencium.ui.components.sheetScrimColor
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -98,6 +100,10 @@ fun SearchSheet(
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
+    // The last words searched are kept only while the app is open (never written to the phone) and offered again as chips.
+    val latestQuery by rememberUpdatedState(query)
+    DisposableEffect(Unit) { onDispose { RecentSearches.add(latestQuery) } }
+
     val results by produceState(SearchResults(), query, index, exams) {
         val text = query.trim()
         value = if (text.isEmpty()) {
@@ -153,7 +159,7 @@ fun SearchSheet(
                 singleLine = true,
                 // The results show as you type; Search on the keyboard just puts the keyboard away so all of them can be seen.
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { searchFocus.clearFocus() }),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { RecentSearches.add(query); searchFocus.clearFocus() }),
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
@@ -163,7 +169,7 @@ fun SearchSheet(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when {
-                    query.isBlank() -> ExpressiveEmptyState(AppIcons.Search, "Search everything", "Search notes, study material and subjects.", suggestions = listOf("Syllabus", "Exam", "Notes", "Guide").map { word -> word to { query = word } })
+                    query.isBlank() -> ExpressiveEmptyState(AppIcons.Search, "Search everything", "Search notes, study material and subjects.", suggestions = (RecentSearches.items.ifEmpty { listOf("Syllabus", "Exam", "Notes", "Guide") }).map { word -> word to { query = word } })
                     results.isEmpty -> ExpressiveEmptyState(AppIcons.Search, "No matches", "Nothing found for \"${query.trim()}\". Try another word.")
                 }
 
@@ -246,6 +252,19 @@ private fun ResultCard(title: String, subtitle: String, dotColor: Color, onClick
                 }
             }
         }
+    }
+}
+
+/** Words searched since the app started, newest first, at most six; kept in memory only. */
+internal object RecentSearches {
+    val items = androidx.compose.runtime.mutableStateListOf<String>()
+
+    fun add(raw: String) {
+        val word = raw.trim()
+        if (word.length < 2) return
+        items.removeAll { it.equals(word, ignoreCase = true) }
+        items.add(0, word)
+        while (items.size > 6) items.removeAt(items.size - 1)
     }
 }
 

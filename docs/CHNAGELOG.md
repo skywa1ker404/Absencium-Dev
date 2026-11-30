@@ -258,3 +258,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46499013626`, Batch 46.30): the planner form keeps what was typed when the phone is turned.
 - Changed (branch Absencium-ai, CI pending, Batch 46.31): Done on the keyboard saves the planner form.
 - Changed (branch Absencium-ai, CI pending, Batch 46.32): Home shows a quiet line with the time of the last backup.
+- Changed (branch Absencium-ai, CI pending, Batch 46.33): Search offers the last words searched as chips, kept in memory only.
