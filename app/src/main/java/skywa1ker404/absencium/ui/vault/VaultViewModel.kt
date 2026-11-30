@@ -195,6 +195,11 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
         notes.forEach { repository.setNoteStatus(it, status) }
     }
 
+    /** Pinned notes stay at the top of their folder. */
+    fun setNotesPinned(notes: List<NoteEntity>, pinned: Boolean) = perform("pin the entries") {
+        notes.forEach { repository.setNotePinned(it, pinned) }
+    }
+
     /** Moves entries to another subject. Their photos follow, because they belong to the entry. */
     fun moveNotes(notes: List<NoteEntity>, subjectId: Long) = perform("move the entries") {
         notes.forEach { repository.saveNote(it.id, subjectId, it.title, it.bodyText, it.status) }

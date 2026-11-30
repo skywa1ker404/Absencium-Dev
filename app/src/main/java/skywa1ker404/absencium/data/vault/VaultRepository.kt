@@ -121,6 +121,10 @@ class VaultRepository(private val database: AbsenciumDatabase) {
 
     suspend fun deleteAttachment(attachment: AttachmentEntity) = database.attachmentDao().delete(attachment)
 
+    suspend fun setNotePinned(note: NoteEntity, pinned: Boolean) {
+        database.noteDao().update(note.copy(pinned = pinned))
+    }
+
     suspend fun setNoteStatus(note: NoteEntity, status: NoteStatus) {
         database.noteDao().update(note.copy(status = status))
     }

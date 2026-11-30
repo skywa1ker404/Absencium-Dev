@@ -169,6 +169,7 @@ fun NoteCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (note.pinned) Icon(AppIcons.PushPin, contentDescription = "Pinned", tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
             if (selected) {
                 Box(
                     modifier = Modifier.size(28.dp).pillBackground(colors.primary),
@@ -285,7 +286,8 @@ fun NoteRow(
         container = hue.container.copy(alpha = 0.6f),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(12.dp).pillBackground(hue.accent))
+            if (note.pinned) Icon(AppIcons.PushPin, contentDescription = "Pinned", tint = hue.accent, modifier = Modifier.size(14.dp))
+            else Box(Modifier.size(12.dp).pillBackground(hue.accent))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     note.title.ifBlank { "Untitled note" },

@@ -246,7 +246,8 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
         val drafts = remember(loaded, subjectId) { loaded.notesOf(subjectId, NoteStatus.DRAFT) }
         // The notes under the chosen topic and everything inside it; null shows every note.
         val allowed = remember(nodes, topicFilter) { topicFilter?.let { SyllabusTree.withDescendants(nodes, it).toSet() } }
-        val activeShown = if (allowed == null) active else active.filter { it.syllabusNodeId in allowed }
+        // Pinned notes first; the sort is stable, so each group keeps its usual order.
+        val activeShown = (if (allowed == null) active else active.filter { it.syllabusNodeId in allowed }).sortedByDescending { it.pinned }
         val finishedShown = if (allowed == null) finished else finished.filter { it.syllabusNodeId in allowed }
         // Selected notes that still exist (one may have been deleted or moved elsewhere while selected).
         val everyNote = active + finished
@@ -578,6 +579,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
             exit = androidx.compose.animation.scaleOut(targetScale = 0.7f) + androidx.compose.animation.slideOutVertically { -it } + androidx.compose.animation.fadeOut(),
         ) {
             val allFinished = selected.isNotEmpty() && selected.all { it.status == NoteStatus.FINISHED }
+            val allPinned = selected.isNotEmpty() && selected.all { it.pinned }
             // Material 3 Expressive floating toolbar: the count on the left, the actions in the middle, Cancel on the right.
             HorizontalFloatingToolbar(
                 expanded = true,
@@ -608,6 +610,10 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                         if (selected.size == 1) SelectionAction(AppIcons.Edit, "Edit") { showEdit = true }
                         SelectionAction(AppIcons.Check, if (allFinished) "Reopen" else "Finish") {
                             viewModel.setNotesStatus(selected, if (allFinished) NoteStatus.ACTIVE else NoteStatus.FINISHED)
+                            selectedIds = emptySet()
+                        }
+                        SelectionAction(AppIcons.PushPin, if (allPinned) "Unpin" else "Pin") {
+                            viewModel.setNotesPinned(selected, !allPinned)
                             selectedIds = emptySet()
                         }
                         SelectionAction(AppIcons.Share, "Share") { showShare = true }
