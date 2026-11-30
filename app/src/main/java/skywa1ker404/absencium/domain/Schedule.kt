@@ -95,6 +95,14 @@ fun dueLabel(date: LocalDate, today: LocalDate, done: Boolean): String {
     }
 }
 
+/** How soon a lecture today starts: "Starting now", "Starts in 25 min", "Starts in 2 h" or "Starts in 1 h 30 min". */
+fun startsInLabel(minutes: Long): String = when {
+    minutes <= 0L -> "Starting now"
+    minutes < 60L -> "Starts in $minutes min"
+    minutes % 60L == 0L -> "Starts in ${minutes / 60} h"
+    else -> "Starts in ${minutes / 60} h ${minutes % 60} min"
+}
+
 /** Parses "9:30" or "09:30". Returns null if the text is not a valid time. */
 fun parseTimeInput(text: String): LocalTime? =
     try {

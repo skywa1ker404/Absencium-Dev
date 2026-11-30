@@ -70,6 +70,7 @@ import skywa1ker404.absencium.ui.components.TileGrid
 import skywa1ker404.absencium.ui.components.SectionTitle
 import skywa1ker404.absencium.ui.main.TabColumn
 import androidx.compose.ui.text.style.TextOverflow
+import skywa1ker404.absencium.domain.startsInLabel
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlin.math.cos
@@ -254,6 +255,24 @@ fun HomeTab(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSecondaryContainer.copy(alpha = 0.8f),
                         )
+                        if (date == today) {
+                            // A lecture today says how soon it starts; the clock is read again every half minute.
+                            val clock by androidx.compose.runtime.produceState(LocalDateTime.now()) {
+                                while (true) {
+                                    kotlinx.coroutines.delay(30_000)
+                                    value = LocalDateTime.now()
+                                }
+                            }
+                            val minutes = Duration.between(clock, date.atTime(lecture.slot.startTime)).toMinutes()
+                            if (minutes >= 0) {
+                                Text(
+                                    text = startsInLabel(minutes),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.onSecondaryContainer,
+                                    modifier = Modifier.padding(top = 2.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }
