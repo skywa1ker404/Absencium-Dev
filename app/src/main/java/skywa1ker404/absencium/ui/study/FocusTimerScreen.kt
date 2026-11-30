@@ -65,6 +65,14 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
     var running by remember { mutableStateOf(false) }
     var rounds by remember { mutableIntStateOf(0) }
 
+    // The screen stays on while the timer runs, so it can be watched on the desk, and goes back to normal when it stops or the page closes.
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(running) {
+        view.keepScreenOn = running
+        onDispose { view.keepScreenOn = false }
+    }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+
     LaunchedEffect(running, focus) {
         while (running) {
             delay(1000)
@@ -74,6 +82,8 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
             }
             left -= 1
             if (left <= 0) {
+                // A tap on the wrist when a round or a break ends, for a phone lying face down.
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 if (breakOnly) {
                     left = 0
                     running = false
@@ -129,6 +139,6 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
                 if (mode == FocusMode.POMODORO) Text("$rounds rounds finished this session", style = MaterialTheme.typography.bodySmall, color = hue.onContainer.copy(alpha = 0.8f))
             }
         }
-        HintText("Keep this page open while the timer runs.", modifier = Modifier.padding(top = 8.dp))
+        HintText("The screen stays on while the timer runs. Keep this page open.", modifier = Modifier.padding(top = 8.dp))
     }
 }

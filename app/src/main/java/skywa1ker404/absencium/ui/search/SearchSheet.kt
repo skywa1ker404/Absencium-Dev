@@ -126,6 +126,7 @@ fun SearchSheet(
         }
     }
 
+    val searchFocus = androidx.compose.ui.platform.LocalFocusManager.current
     PopupShell(onDismissRequest = onDismiss, scrollable = false, dismissOnOutsideTap = true) {
         OverlayStage {
         Column(
@@ -147,6 +148,9 @@ fun SearchSheet(
                     }
                 },
                 singleLine = true,
+                // The results show as you type; Search on the keyboard just puts the keyboard away so all of them can be seen.
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { searchFocus.clearFocus() }),
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )

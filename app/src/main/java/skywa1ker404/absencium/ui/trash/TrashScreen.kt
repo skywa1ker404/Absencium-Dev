@@ -82,6 +82,12 @@ class TrashViewModel(container: AppContainer) : ViewModel() {
         _message.value = "Deleted \"${item.title}\" for good."
     }
 
+    fun restoreAll() = run("restore everything") {
+        val all = items.value.orEmpty()
+        all.forEach { repository.restore(it) }
+        _message.value = "Restored ${all.size} ${if (all.size == 1) "item" else "items"}."
+    }
+
     fun emptyTrash() = run("empty the Trash") {
         repository.emptyTrash(items.value.orEmpty())
         _message.value = "The Trash is empty."
@@ -126,7 +132,10 @@ fun TrashScreen(navigator: DestinationsNavigator) {
             )
         }
         if (!list.isNullOrEmpty()) {
-            PillButton(text = "Empty the Trash", tonal = true, onClick = { confirmEmpty = true })
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                PillButton(text = "Restore all (${list.size})", compact = true, onClick = { viewModel.restoreAll() })
+                PillButton(text = "Empty the Trash", tonal = true, compact = true, onClick = { confirmEmpty = true })
+            }
         }
         list.orEmpty().forEachIndexed { index, item ->
             androidx.compose.runtime.key(item.key) {
