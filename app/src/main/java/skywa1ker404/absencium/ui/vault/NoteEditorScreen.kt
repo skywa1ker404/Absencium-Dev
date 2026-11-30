@@ -402,6 +402,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
         if (granted) viewModel.startRecording() else viewModel.micDenied()
     }
     val appContext = androidx.compose.ui.platform.LocalContext.current
+    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
     fun startRecord() {
         val allowed = androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.RECORD_AUDIO) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -574,6 +575,20 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
                             }
                         })
                         AppMenuItem(AppIcons.Folder, "Link to a topic", { menuOpen = false; showTopicPicker = true })
+                        AppMenuItem(AppIcons.ContentCopy, "Copy all text", {
+                            menuOpen = false
+                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(text))
+                            skywa1ker404.absencium.ui.components.ToastBus.show("Copied the text of this note.")
+                        })
+                        AppMenuItem(AppIcons.Add, "Make a copy", {
+                            menuOpen = false
+                            scope.launch {
+                                // The text and tags are copied under the same subject; attached files stay with the original.
+                                val copyTitle = cleanTitle(title).let { if (it.isBlank()) "Copy" else "Copy of $it" }
+                                viewModel.saveNote(0L, note.subjectId, copyTitle, text, NoteStatus.ACTIVE, note.tags)
+                                skywa1ker404.absencium.ui.components.ToastBus.show("Made \"$copyTitle\". Attached files stay with the original.")
+                            }
+                        })
                         AppMenuItem(AppIcons.Info, "Notes info", { menuOpen = false; showInfo = true })
                         AppMenuItem(AppIcons.History, "History", {
                             menuOpen = false

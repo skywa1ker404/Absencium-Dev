@@ -178,11 +178,12 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.12 | **Pin notes.** Select notes in a folder, tap Pin or Unpin; pinned notes stay at the top of the folder and show a pin mark on the card and the list row | CI green `46373911110` |
 | 46.13 | **Next up says how soon.** A lecture today shows "Starts in 25 min" (updated every half minute; test `StartsInLabelTest`) | CI green `46374445076` |
 | 46.14 | **Trash filter.** Chips (All, Entry, Exam, Holiday, Lecture, each with a count) narrow the list; Restore all restores what is shown | CI green `46374497565` |
-| 46.15 | **Syllabus Expand all.** One button opens or closes every unit, chapter and topic that has something inside | CI pending |
-| 46.16 | **Notes sort.** Chips Newest and Recently edited above a folder's notes (pinned notes stay on top either way) | CI pending |
-| 46.17 | **Calendar Today.** A Today pill shows above the month grid when another month or day is shown, and brings back the current month and day | CI pending |
-| 46.18 | **Add note remembers the subject.** From the Vault button it opens on the subject you used last (while the app runs); from a folder it is still that folder | CI pending |
-| 46.19 | **Home: notes owed.** A card "3 absences without notes" shows when days are missed with no notes collected; tapping opens Attendance | CI pending |
+| 46.15 | **Syllabus Expand all.** One button opens or closes every unit, chapter and topic that has something inside | CI green `46377051074` |
+| 46.16 | **Notes sort.** Chips Newest and Recently edited above a folder's notes (pinned notes stay on top either way) | CI green `46377073514` |
+| 46.17 | **Calendar Today.** A Today pill shows above the month grid when another month or day is shown, and brings back the current month and day | CI green `46377110532` |
+| 46.18 | **Add note remembers the subject.** From the Vault button it opens on the subject you used last (while the app runs); from a folder it is still that folder | CI green `46377145240` |
+| 46.19 | **Home: notes owed.** A card "3 absences without notes" shows when days are missed with no notes collected; tapping opens Attendance | CI green `46377176921` |
+| 46.20 | **Note menu.** The editor's menu has Copy all text and Make a copy (text and tags, same subject; attached files stay with the original). The word count is already in Notes info | CI pending |
 
 ## Next tasks
 

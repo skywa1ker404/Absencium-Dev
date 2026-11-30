@@ -240,8 +240,9 @@ working on it
 - Changed (branch Absencium-ai, CI green `46373911110`, Batch 46.12): notes can be pinned to the top of their folder (select, then Pin).
 - Changed (branch Absencium-ai, CI green `46374445076`, Batch 46.13): Home, Next up shows "Starts in 25 min" for a lecture today.
 - Changed (branch Absencium-ai, CI green `46374497565`, Batch 46.14): the Trash can be filtered by kind.
-- Changed (branch Absencium-ai, CI pending, Batch 46.15): the syllabus has Expand all and Collapse all.
-- Changed (branch Absencium-ai, CI pending, Batch 46.16): a folder's notes can be sorted by Newest or Recently edited.
-- Changed (branch Absencium-ai, CI pending, Batch 46.17): the Calendar has a Today pill when you are away from today.
-- Changed (branch Absencium-ai, CI pending, Batch 46.18): Add note starts on the subject used for the last note.
-- Changed (branch Absencium-ai, CI pending, Batch 46.19): Home shows how many absences still have no notes.
+- Changed (branch Absencium-ai, CI green `46377051074`, Batch 46.15): the syllabus has Expand all and Collapse all.
+- Changed (branch Absencium-ai, CI green `46377073514`, Batch 46.16): a folder's notes can be sorted by Newest or Recently edited.
+- Changed (branch Absencium-ai, CI green `46377110532`, Batch 46.17): the Calendar has a Today pill when you are away from today.
+- Changed (branch Absencium-ai, CI green `46377145240`, Batch 46.18): Add note starts on the subject used for the last note.
+- Changed (branch Absencium-ai, CI green `46377176921`, Batch 46.19): Home shows how many absences still have no notes.
+- Changed (branch Absencium-ai, CI pending, Batch 46.20): a note can be copied as text or duplicated from its menu.
