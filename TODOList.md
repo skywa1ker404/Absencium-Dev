@@ -193,7 +193,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.27 | **Pomodoro lengths.** Focus 15, 25, 45 or 50 min and break 5 or 10 min can be picked while the timer is stopped; the choice is remembered (DataStore, included in settings backup) | CI green `46497915443` |
 | 46.28 | **Edit flashcards.** Tap a card in All cards; it opens in the same form above ("Change a card", Save changes, Cancel); no new page | CI green `46498060614` |
 | 46.29 | **Touch targets.** The syllabus status mark is a 48 dp target (the to-do delete already was; the row menu button keeps a 48 dp hit area) | CI green `46498060614` |
-| 46.30 | **Planner form survives rotation.** The open add or edit form, what was typed, the selected day, tab and filter are kept when the phone turns or the page is recreated; the last subject stays selected between saves | CI pending |
+| 46.30 | **Planner form survives rotation.** The open add or edit form, what was typed, the selected day, tab and filter are kept when the phone turns or the page is recreated; the last subject stays selected between saves | CI green `46499013626` |
 
 ## Next tasks
 
