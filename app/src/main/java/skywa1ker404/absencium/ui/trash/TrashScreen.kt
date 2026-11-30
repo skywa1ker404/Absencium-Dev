@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import me.rerere.rikkahub.ui.components.dots.Icon
@@ -52,6 +53,7 @@ import skywa1ker404.absencium.data.trash.TrashItem
 import skywa1ker404.absencium.data.trash.TrashRepository
 import skywa1ker404.absencium.logging.DebugLogger
 import skywa1ker404.absencium.ui.components.AppCard
+import skywa1ker404.absencium.ui.components.ExpressiveChip
 import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.MessageCard
 import skywa1ker404.absencium.ui.components.PillButton
@@ -82,8 +84,7 @@ class TrashViewModel(container: AppContainer) : ViewModel() {
         _message.value = "Deleted \"${item.title}\" for good."
     }
 
-    fun restoreAll() = run("restore everything") {
-        val all = items.value.orEmpty()
+    fun restoreAll(all: List<TrashItem>) = run("restore everything") {
         all.forEach { repository.restore(it) }
         _message.value = "Restored ${all.size} ${if (all.size == 1) "item" else "items"}."
     }
@@ -118,7 +119,11 @@ fun TrashScreen(navigator: DestinationsNavigator) {
     var confirmPurge by remember { mutableStateOf<TrashItem?>(null) }
     // The item whose contents are open. Kept by key so the preview closes by itself once the item is restored or deleted.
     var previewKey by remember { mutableStateOf<String?>(null) }
-    val list = items
+    var kindFilter by remember { mutableStateOf<TrashKind?>(null) }
+    val everything = items
+    // The filter lets go by itself once nothing of that kind is left.
+    val activeKind = kindFilter?.takeIf { k -> everything.orEmpty().any { it.kind == k } }
+    val list = if (activeKind == null) everything else everything?.filter { it.kind == activeKind }
 
     ScreenScaffold(title = "Trash", onBack = { navigator.navigateUp() }, largeTitle = true) {
         HintText("Items are removed for good after ${TrashRepository.RETENTION_DAYS} days. Tap one to see what is in it.")
@@ -131,9 +136,18 @@ fun TrashScreen(navigator: DestinationsNavigator) {
                 modifier = Modifier.emptyCard(),
             )
         }
+        val kinds = everything.orEmpty().groupingBy { it.kind }.eachCount()
+        if (kinds.size > 1) {
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ExpressiveChip(selected = activeKind == null, onClick = { kindFilter = null }, label = { Text("All ${everything.orEmpty().size}") })
+                TrashKind.entries.filter { it in kinds }.forEach { k ->
+                    ExpressiveChip(selected = activeKind == k, onClick = { kindFilter = k }, label = { Text("${k.label} ${kinds[k]}") })
+                }
+            }
+        }
         if (!list.isNullOrEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillButton(text = "Restore all (${list.size})", compact = true, onClick = { viewModel.restoreAll() })
+                PillButton(text = "Restore all (${list.size})", compact = true, onClick = { viewModel.restoreAll(list) })
                 PillButton(text = "Empty the Trash", tonal = true, compact = true, onClick = { confirmEmpty = true })
             }
         }
@@ -187,7 +201,7 @@ fun TrashScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    list?.firstOrNull { it.key == previewKey }?.let { item ->
+    everything?.firstOrNull { it.key == previewKey }?.let { item ->
         TrashPreview(
             item = item,
             attachments = { viewModel.attachmentsOf(item) },
