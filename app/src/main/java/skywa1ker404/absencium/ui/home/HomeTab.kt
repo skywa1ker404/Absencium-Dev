@@ -225,6 +225,25 @@ fun HomeTab(
             }
         }
 
+        // Days missed whose notes have not been collected yet; one tap goes to the Attendance tab, where each day can be filled in.
+        val missingNotes = remember(data.attendance) {
+            data.attendance.count { it.status == skywa1ker404.absencium.data.db.AttendanceStatus.ABSENT && !it.notesCollected }
+        }
+        if (missingNotes > 0) {
+            AppCard(modifier = Modifier.fillMaxWidth(), container = colors.tertiaryContainer, onClick = onOpenAttendance) {
+                Text(
+                    "$missingNotes ${if (missingNotes == 1) "absence" else "absences"} without notes",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onTertiaryContainer,
+                )
+                Text(
+                    "Tap to see the days and collect the notes.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onTertiaryContainer.copy(alpha = 0.8f),
+                )
+            }
+        }
+
         SectionTitle("Next up")
         AppCard(
             modifier = Modifier.fillMaxWidth(),
