@@ -197,7 +197,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.31 | **Planner Done saves.** Done on the keyboard in the title field saves the event or to-do like the Save button; titles start with a capital | CI pending |
 | 46.32 | **Home backup line.** A small quiet line at the bottom of Home shows when the last backup was made, or says there is none yet | CI pending |
 | 46.33 | **Recent searches.** The empty Search sheet offers the last words searched as chips (kept only while the app is open, never saved to the phone); Search on the keyboard remembers the word | CI pending |
-| 46.34 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI pending |
+| 46.35 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI pending |
 | 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI pending |
 
 ## Next tasks

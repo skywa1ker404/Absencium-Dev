@@ -260,4 +260,4 @@ working on it
 - Changed (branch Absencium-ai, CI pending, Batch 46.32): Home shows a quiet line with the time of the last backup.
 - Changed (branch Absencium-ai, CI pending, Batch 46.33): Search offers the last words searched as chips, kept in memory only.
 - Changed (branch Absencium-ai, CI pending, Batch 46.34): the opened syllabus rows stay open when the phone is turned.
-- Changed (branch Absencium-ai, CI pending, Batch 46.34): the syllabus keeps its opened rows when leaving and coming back, in memory only.
+- Changed (branch Absencium-ai, CI pending, Batch 46.35): the syllabus keeps its opened rows when leaving and coming back, in memory only.
