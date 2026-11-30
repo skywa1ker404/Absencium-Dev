@@ -156,6 +156,35 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         sheet = 1
     }
 
+    val canSave = title.isNotBlank() && (!isEvent || time.isBlank() || parseTimeInput(time) != null)
+
+    /** Saves the form as a new event or to-do, or as the changes to the event being edited. The button and the keyboard's Done both use it. */
+    fun saveForm() {
+        if (isEvent) {
+            val event = EventEntity(
+                title = title.trim(), date = date, startTime = parseTimeInput(time),
+                category = custom.trim().ifBlank { category }.take(30), notes = notes.trim().ifBlank { null },
+                subjectId = subjectId, repeat = repeat, remindMinutes = remind,
+            )
+            val old = events.firstOrNull { it.id == editingId }
+            if (old != null) {
+                scope.launch { container.database.eventDao().update(event.copy(id = old.id, endTime = old.endTime, createdAt = old.createdAt)) }
+            } else {
+                scope.launch { container.database.eventDao().insert(event) }
+            }
+            if (remind != null && android.os.Build.VERSION.SDK_INT >= 33 && !skywa1ker404.absencium.notify.ReminderScheduler.canNotify(context)) {
+                askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            val goal = StudyGoalEntity(subjectId = subjectId, title = title.trim(), targetDate = date, priority = priority)
+            scope.launch { container.database.studyGoalDao().insert(goal) }
+        }
+        selected = date
+        title = ""; notes = ""; time = ""; custom = ""
+        editingId = null
+        sheet = 0
+    }
+
     fun openEdit(e: EventEntity) {
         editingId = e.id
         isEvent = true
@@ -186,7 +215,17 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                     ExpressiveChip(selected = !isEvent, onClick = { isEvent = false }, label = { Text("To-do") })
                                 }
                             }
-                            AppTextField(value = title, onValueChange = { title = it }, label = { Text(if (isEvent) "Title" else "What do you want to do?") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            AppTextField(
+                                value = title, onValueChange = { title = it },
+                                label = { Text(if (isEvent) "Title" else "What do you want to do?") }, singleLine = true,
+                                // Done on the keyboard saves, as the Save button does, once there is a title.
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                    capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
+                                    imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                                ),
+                                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { if (canSave) saveForm() }),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 ExpressiveChip(selected = date == today, onClick = { date = today }, label = { Text("Today") })
                                 ExpressiveChip(selected = date == today.plusDays(1), onClick = { date = today.plusDays(1) }, label = { Text("Tomorrow") })
@@ -230,32 +269,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                             if (isEvent) AppTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes (optional)") }, modifier = Modifier.fillMaxWidth())
                             PillButton(
                                 text = if (editingId != null) "Save changes" else "Save",
-                                enabled = title.isNotBlank() && (!isEvent || time.isBlank() || parseTimeInput(time) != null),
-                                onClick = {
-                                    if (isEvent) {
-                                        val event = EventEntity(
-                                            title = title.trim(), date = date, startTime = parseTimeInput(time),
-                                            category = custom.trim().ifBlank { category }.take(30), notes = notes.trim().ifBlank { null },
-                                            subjectId = subjectId, repeat = repeat, remindMinutes = remind,
-                                        )
-                                        val old = events.firstOrNull { it.id == editingId }
-                                        if (old != null) {
-                                            scope.launch { container.database.eventDao().update(event.copy(id = old.id, endTime = old.endTime, createdAt = old.createdAt)) }
-                                        } else {
-                                            scope.launch { container.database.eventDao().insert(event) }
-                                        }
-                                        if (remind != null && android.os.Build.VERSION.SDK_INT >= 33 && !skywa1ker404.absencium.notify.ReminderScheduler.canNotify(context)) {
-                                            askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                        }
-                                    } else {
-                                        val goal = StudyGoalEntity(subjectId = subjectId, title = title.trim(), targetDate = date, priority = priority)
-                                        scope.launch { container.database.studyGoalDao().insert(goal) }
-                                    }
-                                    selected = date
-                                    title = ""; notes = ""; time = ""; custom = ""
-                                    editingId = null
-                                    sheet = 0
-                                },
+                                enabled = canSave,
+                                onClick = { saveForm() },
                             )
                             if (editingId != null) {
                                 PillButton(
