@@ -99,6 +99,14 @@ internal class SyllabusUiState {
     var editing by mutableStateOf<Editing?>(null)
     var deleting by mutableStateOf<SyllabusNodeEntity?>(null)
     var showImport by mutableStateOf(false)
+
+    companion object {
+        /** Only the opened rows are kept when the phone is turned; a dialog that was open closes. */
+        val Saver = androidx.compose.runtime.saveable.Saver<SyllabusUiState, List<Long>>(
+            save = { it.open.toList() },
+            restore = { ids -> SyllabusUiState().also { it.open = ids.toSet() } },
+        )
+    }
 }
 
 /** What a text dialog is for: adding a node under a parent, renaming one, or writing its details. */
@@ -120,7 +128,7 @@ private fun statusLabel(status: SyllabusStatus) = when (status) {
 @Composable
 fun SyllabusScreen(subjectId: Long, navigator: DestinationsNavigator, rootId: Long? = null) {
     val viewModel = containerViewModel { SyllabusViewModel(it, subjectId) }
-    val ui = remember { SyllabusUiState() }
+    val ui = androidx.compose.runtime.saveable.rememberSaveable(saver = SyllabusUiState.Saver) { SyllabusUiState() }
     val pillScroll = skywa1ker404.absencium.ui.main.rememberPillScroll()
 
     ScreenScaffold(
