@@ -240,3 +240,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46373911110`, Batch 46.12): notes can be pinned to the top of their folder (select, then Pin).
 - Changed (branch Absencium-ai, CI green `46374445076`, Batch 46.13): Home, Next up shows "Starts in 25 min" for a lecture today.
 - Changed (branch Absencium-ai, CI green `46374497565`, Batch 46.14): the Trash can be filtered by kind.
+- Changed (branch Absencium-ai, CI pending, Batch 46.15): the syllabus has Expand all and Collapse all.

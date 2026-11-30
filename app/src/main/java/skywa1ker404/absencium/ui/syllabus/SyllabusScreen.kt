@@ -236,6 +236,17 @@ internal fun SyllabusContent(viewModel: SyllabusViewModel, ui: SyllabusUiState, 
         )
     } else {
         SectionTitle("Units, chapters and topics")
+        // Everything that has something inside it, opened or closed in one tap.
+        val parents = remember(scoped) { scoped.mapNotNull { it.parentId }.toSet() }
+        if (parents.isNotEmpty()) {
+            val allOpen = parents.all { it in open }
+            skywa1ker404.absencium.ui.components.PillButton(
+                text = if (allOpen) "Collapse all" else "Expand all",
+                tonal = true,
+                compact = true,
+                onClick = { ui.open = if (allOpen) emptySet() else parents },
+            )
+        }
     }
 
     // One card per unit; its chapters, topics and subtopics are rows inside it.
