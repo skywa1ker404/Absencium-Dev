@@ -59,7 +59,7 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
                 )
             }
         }
-        SectionTitle("Before an exam (at 8:00)")
+        SectionTitle("Before an exam (at ${hourLabel(settings.remindExamHour)})")
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to "Off", 1 to "1 day", 2 to "2 days", 3 to "3 days", 7 to "1 week").forEach { (days, label) ->
                 ExpressiveChip(
@@ -69,10 +69,16 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
                 )
             }
         }
-        SectionTitle("Attendance (at 18:00)")
+        if (settings.remindExamDays > 0) {
+            HourChips(listOf(6, 7, 8, 9, 12, 18, 20), settings.remindExamHour) { viewModel.setRemindExamHour(it) }
+        }
+        SectionTitle("Attendance (at ${hourLabel(settings.remindLowAttendanceHour)})")
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ExpressiveChip(selected = !settings.remindLowAttendance, onClick = { viewModel.setRemindLowAttendance(false) }, label = { Text("Off") })
             ExpressiveChip(selected = settings.remindLowAttendance, onClick = { choose({ viewModel.setRemindLowAttendance(true) }, true) }, label = { Text("Alert when under my goal") })
+        }
+        if (settings.remindLowAttendance) {
+            HourChips(listOf(16, 17, 18, 19, 20, 21), settings.remindLowAttendanceHour) { viewModel.setRemindLowAttendanceHour(it) }
         }
         SectionTitle("AI chat")
         val application = context.applicationContext as android.app.Application
@@ -96,5 +102,16 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
             "Reminders use one low-battery alarm and may arrive a few minutes late on some phones. They are set again after a restart, a time change or an update. Nothing is sent anywhere.",
             modifier = Modifier.padding(top = 12.dp),
         )
+    }
+}
+
+private fun hourLabel(hour: Int) = "$hour:00"
+
+/** The times of day a reminder can be set to, as one scrolling row of chips under its options. */
+@Composable
+private fun HourChips(hours: List<Int>, selected: Int, onPick: (Int) -> Unit) {
+    Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val shown = if (selected in hours) hours else (hours + selected).sorted()
+        shown.forEach { hour -> ExpressiveChip(selected = selected == hour, onClick = { onPick(hour) }, label = { Text(hourLabel(hour)) }) }
     }
 }

@@ -94,6 +94,9 @@ data class AppSettings(
     val remindExamDays: Int = 0,
     /** A 6 pm alert when a subject is under its attendance goal. */
     val remindLowAttendance: Boolean = false,
+    /** The hour of day (0 to 23) for the exam reminder and for the low-attendance alert. */
+    val remindExamHour: Int = 8,
+    val remindLowAttendanceHour: Int = 18,
     val examModeAutoSilence: Boolean = false,
     val askAiEnabled: Boolean = false,
     /** EXPERIMENTAL: lets Generate Notes look for pictures online. Off by default. */

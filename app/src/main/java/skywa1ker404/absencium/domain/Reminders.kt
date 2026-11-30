@@ -12,7 +12,6 @@ enum class ReminderKind { LECTURE, EXAM, EVENT, LOW_ATTENDANCE }
 data class Reminder(val key: String, val kind: ReminderKind, val at: LocalDateTime, val title: String, val text: String)
 
 private val EXAM_HOUR = LocalTime.of(8, 0)
-private val LOW_ATTENDANCE_HOUR = LocalTime.of(18, 0)
 
 /**
  * The next reminder after [now] across everything the student turned on, or null when nothing is on or due.
@@ -42,7 +41,7 @@ fun nextReminder(data: CalendarData, settings: AppSettings, now: LocalDateTime, 
     if (settings.remindExamDays > 0) {
         val names = data.subjects.associate { it.id to it.name }
         data.exams.filter { it.deletedAt == null }.forEach { exam ->
-            val at = exam.date.minusDays(settings.remindExamDays.toLong()).atTime(EXAM_HOUR)
+            val at = exam.date.minusDays(settings.remindExamDays.toLong()).atTime(settings.remindExamHour, 0)
             if (at.isAfter(now) && !exam.date.isBefore(today)) {
                 found += Reminder(
                     key = "exam-${exam.id}", kind = ReminderKind.EXAM, at = at,
@@ -70,8 +69,9 @@ fun nextReminder(data: CalendarData, settings: AppSettings, now: LocalDateTime, 
 
     if (settings.remindLowAttendance) {
         var date: LocalDate = today
-        if (!now.isBefore(date.atTime(LOW_ATTENDANCE_HOUR))) date = date.plusDays(1)
-        found += Reminder("low-$date", ReminderKind.LOW_ATTENDANCE, date.atTime(LOW_ATTENDANCE_HOUR), "Attendance", "")
+        val alertAt = LocalTime.of(settings.remindLowAttendanceHour, 0)
+        if (!now.isBefore(date.atTime(alertAt))) date = date.plusDays(1)
+        found += Reminder("low-$date", ReminderKind.LOW_ATTENDANCE, date.atTime(alertAt), "Attendance", "")
     }
     return found.minByOrNull { it.at }
 }

@@ -198,11 +198,12 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.32 | **Home backup line.** A small quiet line at the bottom of Home shows when the last backup was made, or says there is none yet | CI pending |
 | 46.33 | **Recent searches.** The empty Search sheet offers the last words searched as chips (kept only while the app is open, never saved to the phone); Search on the keyboard remembers the word | CI pending |
 | 46.35 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI pending |
+| 46.36 | **Reminder times.** Notifications settings let the exam reminder (default 8:00) and the low-attendance alert (default 18:00) be moved to another hour; the chips show once that reminder is on and the alarm follows the choice | CI pending |
 | 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI pending |
 
 ## Next tasks
 
-- **Batch 46 still to do (the rest of the survey, in value order):** Calendar (long-press day menu; Duplicate lecture and Copy day), Search (topics and flashcards searched), Settings (reminder times).
+- **Batch 46 still to do (the rest of the survey, in value order):** Calendar (long-press day menu; Duplicate lecture and Copy day), Search (topics and flashcards searched).
 - **Review after Batch 39 (owner to confirm on a device):** Batches 30, 32 and 38 overlap with what the embedded Absencium AI already provides (memory, thinking levels and sampling settings, LaTeX / code / Mermaid, assistants editor, search providers, message branching, chat export, usage display). Each row is to be checked on a device and then marked covered, kept, or dropped; nothing is dropped before that.
 
 - **Batch 31: AI ideas picked by the owner on 2026-11-02** (rows 11.37 to 11.42): **smart suggestion chips** built from real data (exam in 3 days, subject under the required %, today's first lecture) (DONE in Absencium AI, CI green `42378464188`: shown on an empty chat, built on the phone from the next exam, the subject furthest under the target, today's lectures and the note last opened); **Ask my notes** (the AI finds and reads the right notes and material itself, still with approval, and links them); **flashcards and spaced revision** from a note (tap to flip, missed cards return sooner); **notification when an answer is ready** (5.6, 11.25; `AiChatService.completions` and `AiHubScreen(chatId)` are ready); **quiz history and weak topics** (scores per topic on the phone, "quiz my weak topics"); **homework / photo solver** (picture of a problem, step by step, check your answer).
