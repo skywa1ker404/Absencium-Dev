@@ -247,3 +247,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46377176921`, Batch 46.19): Home shows how many absences still have no notes.
 - Changed (branch Absencium-ai, CI pending, Batch 46.20): a note can be copied as text or duplicated from its menu.
 - Changed (branch Absencium-ai, CI pending, Batch 46.21): the Drafts shortcut shows how many drafts there are.
+- Changed (branch Absencium-ai, CI pending, Batch 46.22): tapping the open tab scrolls it to the top.

@@ -114,13 +114,23 @@ private const val TAB_HOME = 0
 private const val TAB_ATTENDS = 1
 private const val TAB_VAULT = 2
 
+/** Counts up each time the open tab is tapped again; the page on screen reads it and scrolls to its top. */
+object ScrollToTop {
+    var tick by mutableIntStateOf(0)
+}
+
 /** The scrolling body of one tab, with room for the floating top bar and bottom controls. */
 @Composable
 fun TabColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    // Tapping the tab that is already open slides its page back to the top.
+    val tick = ScrollToTop.tick
+    val firstTick = remember { tick }
+    LaunchedEffect(tick) { if (tick != firstTick) scroll.animateScrollTo(0) }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(padding)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -415,7 +425,7 @@ fun MainScreen(navigator: DestinationsNavigator) {
                 selectedIndex = tab,
                 compact = { compactState.value },
                 backdrop = backdrop,
-                onSelect = { tab = it },
+                onSelect = { if (it == tab) ScrollToTop.tick++ else tab = it },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = if (skywa1ker404.absencium.ui.theme.LocalBottomBar.current.anchored) 0.dp else bottomInset + 16.dp),
