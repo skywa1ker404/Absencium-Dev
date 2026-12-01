@@ -32,6 +32,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -89,7 +90,7 @@ fun AlertDialog(
     val frosted = LocalGlassEnabled.current && LocalFrostedOverlays.current
     val blur = frosted && remember { crossWindowBlur(context) }
     val container = if (containerColor != Color.Unspecified) containerColor else when {
-        blur -> colors.surfaceContainerHigh.copy(alpha = 0.66f)
+        blur -> colors.surfaceContainerHigh.copy(alpha = 0.82f)
         frosted -> colors.surfaceContainerHigh.copy(alpha = 0.94f)
         else -> colors.surfaceContainerHigh
     }
@@ -108,7 +109,8 @@ fun AlertDialog(
             color = container,
             tonalElevation = 0.dp,
             border = BorderStroke(0.6.dp, Color.White.copy(alpha = if (frosted) 0.18f else 0.08f)),
-            modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).animateContentSize(spring(dampingRatio = 0.92f, stiffness = Spring.StiffnessMediumLow)),
+            // The clip comes after the size animation so the corners stay round while the card is still growing or shrinking.
+            modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).animateContentSize(spring(dampingRatio = 0.92f, stiffness = Spring.StiffnessMediumLow)).clip(shape),
         ) {
             Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (icon != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { icon() }

@@ -199,6 +199,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.33 | **Recent searches.** The empty Search sheet offers the last words searched as chips (kept only while the app is open, never saved to the phone); Search on the keyboard remembers the word | CI pending |
 | 46.35 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI pending |
 | 46.36 | **Reminder times.** Notifications settings let the exam reminder (default 8:00) and the low-attendance alert (default 18:00) be moved to another hour; the chips show once that reminder is on and the alarm follows the choice | CI pending |
+| 46.37 | **Trash preview and glass dialogs.** The preview opens once its files are known so it no longer grows after opening (it showed a square bottom edge); dialog corners stay round while a card resizes; the frosted dialog is a little denser and the preview text uses the full text colour so it reads on the glass | CI pending |
 | 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI pending |
 
 ## Next tasks

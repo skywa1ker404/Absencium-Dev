@@ -242,7 +242,9 @@ private fun TrashPreview(
     onRestore: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val files by androidx.compose.runtime.produceState<List<String>>(emptyList(), item.key) { value = attachments() }
+    // The dialog opens once the attached files are known, so it never grows after it is on screen.
+    val loaded by androidx.compose.runtime.produceState<List<String>?>(null, item.key) { value = attachments() }
+    val files = loaded ?: return
     val colors = MaterialTheme.colorScheme
     val left = TrashRepository.daysLeft(item.deletedAt)
     AlertDialog(
@@ -261,29 +263,29 @@ private fun TrashPreview(
                 )
                 item.facts.forEach { (label, value) ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.width(92.dp))
-                        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface.copy(alpha = 0.75f), modifier = Modifier.width(92.dp))
+                        Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
                     }
                 }
                 if (item.body.isNotBlank()) {
                     Text(
                         if (item.kind == TrashKind.EXAM) "Syllabus notes" else "Text",
                         style = MaterialTheme.typography.labelLarge,
-                        color = colors.onSurfaceVariant,
+                        color = colors.onSurface.copy(alpha = 0.75f),
                         modifier = Modifier.padding(top = 6.dp),
                     )
                     if (item.kind == TrashKind.NOTE) {
                         // The same formatted view the note page uses, read-only: a trashed note is looked at here, never edited.
                         skywa1ker404.absencium.ui.vault.MarkdownPreview(text = item.body, onToggleCheck = {}, onOpenLink = {})
                     } else {
-                        Text(item.body, style = MaterialTheme.typography.bodyMedium)
+                        Text(item.body, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
                     }
                 } else if (item.kind == TrashKind.NOTE && files.isEmpty()) {
                     HintText("This entry has no text.")
                 }
                 if (files.isNotEmpty()) {
-                    Text("Attached files", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                    files.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    Text("Attached files", style = MaterialTheme.typography.labelLarge, color = colors.onSurface.copy(alpha = 0.75f), modifier = Modifier.padding(top = 6.dp))
+                    files.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface) }
                 }
                 PillButton(text = "Delete for good", compact = true, tonal = true, onClick = onDelete, modifier = Modifier.padding(top = 8.dp))
             }
