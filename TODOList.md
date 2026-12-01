@@ -194,13 +194,13 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.28 | **Edit flashcards.** Tap a card in All cards; it opens in the same form above ("Change a card", Save changes, Cancel); no new page | CI green `46498060614` |
 | 46.29 | **Touch targets.** The syllabus status mark is a 48 dp target (the to-do delete already was; the row menu button keeps a 48 dp hit area) | CI green `46498060614` |
 | 46.30 | **Planner form survives rotation.** The open add or edit form, what was typed, the selected day, tab and filter are kept when the phone turns or the page is recreated; the last subject stays selected between saves | CI green `46499013626` |
-| 46.31 | **Planner Done saves.** Done on the keyboard in the title field saves the event or to-do like the Save button; titles start with a capital | CI pending |
-| 46.32 | **Home backup line.** A small quiet line at the bottom of Home shows when the last backup was made, or says there is none yet | CI pending |
-| 46.33 | **Recent searches.** The empty Search sheet offers the last words searched as chips (kept only while the app is open, never saved to the phone); Search on the keyboard remembers the word | CI pending |
-| 46.35 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI pending |
-| 46.36 | **Reminder times.** Notifications settings let the exam reminder (default 8:00) and the low-attendance alert (default 18:00) be moved to another hour; the chips show once that reminder is on and the alarm follows the choice | CI pending |
+| 46.31 | **Planner Done saves.** Done on the keyboard in the title field saves the event or to-do like the Save button; titles start with a capital | CI green `46501750902` |
+| 46.32 | **Home backup line.** A small quiet line at the bottom of Home shows when the last backup was made, or says there is none yet | CI green `46501984043` |
+| 46.33 | **Recent searches.** The empty Search sheet offers the last words searched as chips (kept only while the app is open, never saved to the phone); Search on the keyboard remembers the word | CI green `46502053192` |
+| 46.35 | **Syllabus remembers what was open.** Leaving a subject's syllabus and coming back finds the same units and chapters open (kept while the app runs, never saved to the phone) | CI green `46502461657` |
+| 46.36 | **Reminder times.** Notifications settings let the exam reminder (default 8:00) and the low-attendance alert (default 18:00) be moved to another hour; the chips show once that reminder is on and the alarm follows the choice | CI green `46502598065` |
 | 46.37 | **Trash preview and glass dialogs.** The preview opens once its files are known so it no longer grows after opening (it showed a square bottom edge); dialog corners stay round while a card resizes; the frosted dialog is a little denser and the preview text uses the full text colour so it reads on the glass | CI pending |
-| 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI pending |
+| 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI green `46502308997` |
 
 ## Next tasks
 

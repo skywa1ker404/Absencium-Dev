@@ -256,10 +256,10 @@ working on it
 - Changed (branch Absencium-ai, CI green `46498060614`, Batch 46.28): a flashcard can be changed by tapping it in the list.
 - Changed (branch Absencium-ai, CI green `46498060614`, Batch 46.29): the syllabus status mark is easier to tap.
 - Changed (branch Absencium-ai, CI green `46499013626`, Batch 46.30): the planner form keeps what was typed when the phone is turned.
-- Changed (branch Absencium-ai, CI pending, Batch 46.31): Done on the keyboard saves the planner form.
-- Changed (branch Absencium-ai, CI pending, Batch 46.32): Home shows a quiet line with the time of the last backup.
-- Changed (branch Absencium-ai, CI pending, Batch 46.33): Search offers the last words searched as chips, kept in memory only.
-- Changed (branch Absencium-ai, CI pending, Batch 46.34): the opened syllabus rows stay open when the phone is turned.
-- Changed (branch Absencium-ai, CI pending, Batch 46.35): the syllabus keeps its opened rows when leaving and coming back, in memory only.
-- Changed (branch Absencium-ai, CI pending, Batch 46.36): the exam reminder and the low-attendance alert can be set to another hour.
+- Changed (branch Absencium-ai, CI green `46501750902`, Batch 46.31): Done on the keyboard saves the planner form.
+- Changed (branch Absencium-ai, CI green `46501984043`, Batch 46.32): Home shows a quiet line with the time of the last backup.
+- Changed (branch Absencium-ai, CI green `46502053192`, Batch 46.33): Search offers the last words searched as chips, kept in memory only.
+- Changed (branch Absencium-ai, CI green `46502308997`, Batch 46.34): the opened syllabus rows stay open when the phone is turned.
+- Changed (branch Absencium-ai, CI green `46502461657`, Batch 46.35): the syllabus keeps its opened rows when leaving and coming back, in memory only.
+- Changed (branch Absencium-ai, CI green `46502598065`, Batch 46.36): the exam reminder and the low-attendance alert can be set to another hour.
 - Fixed (branch Absencium-ai, CI pending, Batch 46.37): the Trash preview showed a square bottom edge and faint text on Liquid Glass; dialogs keep round corners while resizing and the frosted dialog reads better.
