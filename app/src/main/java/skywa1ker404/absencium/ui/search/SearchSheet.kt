@@ -49,7 +49,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import skywa1ker404.absencium.data.calendar.CalendarData
 import skywa1ker404.absencium.data.db.ExamEntity
 import skywa1ker404.absencium.data.db.GuideEntity
+import skywa1ker404.absencium.data.db.FlashcardEntity
 import skywa1ker404.absencium.data.db.NoteEntity
+import skywa1ker404.absencium.data.db.SyllabusNodeEntity
 import skywa1ker404.absencium.domain.FuzzySearch
 import skywa1ker404.absencium.domain.pretty
 import skywa1ker404.absencium.ui.calendar.subjectColor
@@ -67,8 +69,10 @@ private data class SearchResults(
     val notes: List<NoteEntity> = emptyList(),
     val guides: List<GuideEntity> = emptyList(),
     val exams: List<ExamEntity> = emptyList(),
+    val topics: List<SyllabusNodeEntity> = emptyList(),
+    val cards: List<FlashcardEntity> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = notes.isEmpty() && guides.isEmpty() && exams.isEmpty()
+    val isEmpty: Boolean get() = notes.isEmpty() && guides.isEmpty() && exams.isEmpty() && topics.isEmpty() && cards.isEmpty()
 }
 
 /** Only the start of a very long note is scored, so one huge note cannot stall the search. */
@@ -89,6 +93,8 @@ fun SearchSheet(
     onOpenNote: (NoteEntity) -> Unit,
     onOpenGuide: (GuideEntity) -> Unit,
     onOpenExam: (ExamEntity) -> Unit,
+    onOpenTopic: (SyllabusNodeEntity) -> Unit = {},
+    onOpenFlashcards: () -> Unit = {},
 ) {
     val viewModel = containerViewModel { SearchViewModel(it) }
     val index by viewModel.index.collectAsStateWithLifecycle()
@@ -124,6 +130,10 @@ fun SearchSheet(
                         )
                     },
                     guides = index.guides.ranked { FuzzySearch.score(text, it.fileName) },
+                    topics = index.topics.ranked { node ->
+                        maxOf(FuzzySearch.score(text, node.title) * 2, FuzzySearch.score(text, node.details.orEmpty().take(MAX_SCORED_BODY)))
+                    },
+                    cards = index.cards.ranked { card -> maxOf(FuzzySearch.score(text, card.front) * 2, FuzzySearch.score(text, card.back)) },
                     exams = exams.ranked { exam ->
                         maxOf(
                             FuzzySearch.score(text, exam.title),
@@ -147,7 +157,7 @@ fun SearchSheet(
             AppTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search notes, PDFs, exams, tags", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                placeholder = { Text("Search notes, PDFs, exams, topics, cards", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -199,6 +209,35 @@ fun SearchSheet(
                             onClick = {
                                 onDismiss()
                                 onOpenGuide(guide)
+                            },
+                        )
+                    }
+                }
+                if (results.topics.isNotEmpty()) {
+                    SectionTitle("Syllabus")
+                    results.topics.forEach { node ->
+                        ResultCard(
+                            title = node.title,
+                            subtitle = subjectNames[node.subjectId] ?: "Unknown subject",
+                            dotColor = subjectColor(node.subjectId),
+                            snippet = node.details?.let { matchSnippet(it, query.trim()) },
+                            onClick = {
+                                onDismiss()
+                                onOpenTopic(node)
+                            },
+                        )
+                    }
+                }
+                if (results.cards.isNotEmpty()) {
+                    SectionTitle("Flashcards")
+                    results.cards.forEach { card ->
+                        ResultCard(
+                            title = card.front.lineSequence().firstOrNull().orEmpty().take(120),
+                            subtitle = card.back.lineSequence().firstOrNull().orEmpty().take(120),
+                            dotColor = subjectColor(card.subjectId ?: 0L),
+                            onClick = {
+                                onDismiss()
+                                onOpenFlashcards()
                             },
                         )
                     }

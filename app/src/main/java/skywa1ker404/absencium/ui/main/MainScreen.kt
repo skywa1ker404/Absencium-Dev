@@ -56,7 +56,9 @@ import skywa1ker404.absencium.ui.capture.ImportPopup
 import com.ramcosta.composedestinations.generated.destinations.NewEntryScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.NoteEditorScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.AiHubScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.FlashcardsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsHubScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SyllabusScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SubjectFolderScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SubjectsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SyllabusOverviewScreenDestination
@@ -602,6 +604,8 @@ fun MainScreen(navigator: DestinationsNavigator) {
                     },
                     onOpenGuide = { guide -> viewGuide = guide },
                     onOpenExam = { openExam = it },
+                    onOpenTopic = { node -> navigator.navigate(SyllabusScreenDestination(subjectId = node.subjectId)) },
+                    onOpenFlashcards = { navigator.navigate(FlashcardsScreenDestination) },
                 )
             }
 
