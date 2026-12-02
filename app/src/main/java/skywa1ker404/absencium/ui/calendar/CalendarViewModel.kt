@@ -125,6 +125,19 @@ class CalendarViewModel(container: AppContainer) : ViewModel() {
     fun addSlots(days: Collection<DayOfWeek>, subjectId: Long, start: LocalTime, end: LocalTime, room: String?, type: skywa1ker404.absencium.data.db.LectureType = skywa1ker404.absencium.data.db.LectureType.LECTURE, teacher: String? = null) =
         perform("add the lectures") { repository.addSlots(days, subjectId, start, end, room, type, teacher) }
 
+    /** Copies [slots] onto [to], skipping a lecture the day already has at the same time for the same subject, and says what happened. */
+    fun copySlots(slots: List<TimetableEntity>, to: DayOfWeek) = perform("copy the lectures") {
+        val have = data.value?.timetable.orEmpty().filter { it.dayOfWeek == to }.map { Triple(it.subjectId, it.startTime, it.endTime) }.toSet()
+        val fresh = slots.filter { Triple(it.subjectId, it.startTime, it.endTime) !in have }
+        fresh.forEach { repository.addSlot(to, it.subjectId, it.startTime, it.endTime, it.roomNumber, it.type, it.teacher) }
+        val dayName = to.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+        _message.value = when {
+            fresh.isEmpty() -> "Already on $dayName."
+            fresh.size == 1 -> "Copied 1 lecture to $dayName."
+            else -> "Copied ${fresh.size} lectures to $dayName."
+        }
+    }
+
     fun deleteSlot(slot: TimetableEntity) = perform("delete the lecture") {
         repository.deleteSlot(slot)
         undoBus.offer("Lecture moved to the Trash") { repository.restoreSlot(slot) }

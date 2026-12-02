@@ -264,3 +264,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46502598065`, Batch 46.36): the exam reminder and the low-attendance alert can be set to another hour.
 - Fixed (branch Absencium-ai, CI green `46696701357`, Batch 46.37): the Trash preview showed a square bottom edge and faint text on Liquid Glass; dialogs keep round corners while resizing and the frosted dialog reads better.
 - Changed (branch Absencium-ai, CI pending, Batch 46.38): Search also finds syllabus topics and flashcards.
+- Added (branch Absencium-ai, CI pending, Batch 46.39): the Timetable can copy a whole day, or one lecture, onto other weekdays.

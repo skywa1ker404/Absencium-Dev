@@ -4,6 +4,7 @@ import skywa1ker404.absencium.ui.components.AppSwitch
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -200,6 +201,9 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
         WeekStrip(days = weekDays, selected = day, today = today, onSelect = { day = it })
 
         SectionTitle(day.full() + if (day == today.dayOfWeek) " \u00b7 today" else "")
+        if (slots.isNotEmpty() && weekDays.size > 1) {
+            CopyToRow("Copy this day to", weekDays.filter { it != day }) { viewModel.copySlots(slots, it) }
+        }
         if (slots.isEmpty()) {
             HintText("No lectures on ${day.full()}.")
         }
@@ -445,11 +449,32 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
                             },
                             modifier = Modifier.padding(top = 12.dp),
                         )
+                        if (slotBeingEdited != null && weekDays.size > 1) {
+                            CopyToRow("Duplicate this lecture to", weekDays.filter { it != slotBeingEdited.dayOfWeek }, modifier = Modifier.padding(top = 12.dp)) {
+                                viewModel.copySlots(listOf(slotBeingEdited), it)
+                                // Back to the list on the day it went to, where the result is told.
+                                day = it
+                                resetForm()
+                            }
+                        }
                         if (slotBeingEdited != null) {
                             TextButton(onClick = { resetForm() }) { Text("Cancel editing") }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** A label and one chip per weekday; tapping a day copies onto it. Used to copy a whole day or one lecture, in the form the page already has. */
+@Composable
+private fun CopyToRow(label: String, days: List<DayOfWeek>, modifier: Modifier = Modifier, onPick: (DayOfWeek) -> Unit) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HintText(label)
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            days.forEach { d ->
+                ExpressiveChip(selected = false, onClick = { onPick(d) }, label = { Text(d.getDisplayName(TextStyle.SHORT, Locale.getDefault())) })
             }
         }
     }
