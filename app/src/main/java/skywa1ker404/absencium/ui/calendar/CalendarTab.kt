@@ -36,6 +36,7 @@ import skywa1ker404.absencium.ui.components.AttendanceToggle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -168,6 +169,10 @@ fun CalendarTab(
             onSelect = { selectedIso = it.toString() },
             onOpenMonth = { monthOffset = ChronoUnit.MONTHS.between(YearMonth.from(today), it).toInt() },
             onToday = { monthOffset = 0; selectedIso = today.toString() },
+            onMarkDay = { date, status ->
+                selectedIso = date.toString()
+                viewModel.markDay(data.lecturesOn(date).map { it.subject.id }.distinct(), date, status)
+            },
         )
 
         DayPanel(
@@ -243,6 +248,7 @@ private fun MonthCard(
     onSelect: (LocalDate) -> Unit,
     onOpenMonth: (YearMonth) -> Unit,
     onToday: () -> Unit,
+    onMarkDay: (LocalDate, AttendanceStatus) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
@@ -250,6 +256,7 @@ private fun MonthCard(
     // Looked up once per change instead of once per day cell on every frame.
     val holidaysByDate = remember(data.holidays) { data.holidays.associateBy { it.date } }
     val examsByDate = remember(data.exams) { data.exams.groupBy { it.date } }
+    val weekdaysWithLectures = remember(data.timetable) { data.timetable.map { it.dayOfWeek }.toSet() }
     // One status per day for the grid: Absent if any lecture that day was missed, else Present if one was attended.
     val statusByDate = remember(data.attendance) {
         data.attendance.groupBy { it.date }.mapNotNull { (date, rows) ->
@@ -355,6 +362,8 @@ private fun MonthCard(
                                 joinRight = status != null && column < 6 && statusByDate[date.plusDays(1)] == status && dayNumber < shown.lengthOfMonth(),
                                 exams = examsByDate[date].orEmpty(),
                                 onClick = { onSelect(date) },
+                                canMark = !date.isAfter(today) && date.dayOfWeek in weekdaysWithLectures,
+                                onMark = { status -> onMarkDay(date, status) },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -503,9 +512,13 @@ private fun DayCell(
     joinRight: Boolean,
     exams: List<ExamEntity>,
     onClick: () -> Unit,
+    canMark: Boolean,
+    onMark: (AttendanceStatus) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    var menuOpen by remember { mutableStateOf(false) }
     // A marked day is a solid circle (Present in the theme's main colour, Absent in its error colour); the
     // bar joining a run of days is the softer container tone. Unmarked days are plain.
     val fill = when (status) {
@@ -613,7 +626,17 @@ private fun DayCell(
                 }
             }
             .clip(pillShape())
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                // Holding a day with lectures marks all of them at once, without opening the day first.
+                onLongClickLabel = if (canMark) "Mark the whole day" else null,
+                onLongClick = if (canMark) {
+                    {
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        menuOpen = true
+                    }
+                } else null,
+            )
             // Read out as one thing ("Monday 12 October, today, absent, 2 exams") instead of a bare number.
             .semantics(mergeDescendants = true) {
                 contentDescription = spoken
@@ -628,6 +651,10 @@ private fun DayCell(
             color = textColor,
             modifier = Modifier.offset(y = if (dotColors.isEmpty()) 0.dp else (-2).dp),
         )
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(text = { Text("All present") }, onClick = { menuOpen = false; onMark(AttendanceStatus.PRESENT) })
+            DropdownMenuItem(text = { Text("All absent") }, onClick = { menuOpen = false; onMark(AttendanceStatus.ABSENT) })
+        }
     }
 }
 
