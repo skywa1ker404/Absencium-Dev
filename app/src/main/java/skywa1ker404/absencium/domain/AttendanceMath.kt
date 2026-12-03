@@ -77,3 +77,23 @@ fun attendanceChangeMessage(
     before == after -> "Mark cleared"
     else -> "Changed from ${attendanceWord(before)} to ${attendanceWord(after)}"
 }
+
+/** One month of a subject's attendance: [present] of [held] lectures (cancelled and excused days are not held). */
+data class MonthAttendance(val month: java.time.YearMonth, val present: Int, val held: Int) {
+    val percent: Double? get() = if (held == 0) null else present * 100.0 / held
+}
+
+/** The last [months] months up to and including [today]'s, oldest first, for a subject's history strip. */
+fun CalendarData.monthlyAttendance(subjectId: Long, today: java.time.LocalDate, months: Int = 6): List<MonthAttendance> {
+    val last = java.time.YearMonth.from(today)
+    val mine = attendance.filter { it.subjectId == subjectId && !it.date.isAfter(today) }.groupBy { java.time.YearMonth.from(it.date) }
+    return (months - 1 downTo 0).map { back ->
+        val month = last.minusMonths(back.toLong())
+        val rows = mine[month].orEmpty()
+        MonthAttendance(
+            month = month,
+            present = rows.count { it.status == AttendanceStatus.PRESENT },
+            held = rows.count { it.status == AttendanceStatus.PRESENT || it.status == AttendanceStatus.ABSENT },
+        )
+    }
+}
