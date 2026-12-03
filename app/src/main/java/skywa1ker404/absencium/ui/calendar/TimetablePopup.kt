@@ -86,6 +86,8 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
     // The saved lecture being changed, or null while adding a new one.
     var editing by remember { mutableStateOf<TimetableEntity?>(null) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
+    // What the last "Add and set another time" saved, told above the form while the next time is being set.
+    var justAdded by remember { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
 
     PopupShell(onDismissRequest = onDismiss, dismissOnOutsideTap = true) {
@@ -114,6 +116,7 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
             end = endFor(first, minutes).hm()
         }
         fun resetForm() {
+            justAdded = null
             editing = null
             chosenDays = emptySet()
             start = ""
@@ -255,6 +258,7 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
                             }
                         }
 
+                        justAdded?.let { HintText(it, modifier = Modifier.padding(top = 8.dp)) }
                         // Several days at once: tick every day the lecture is held at this time.
                         Text(
                             if (editing != null) "Day" else "Days",
@@ -449,6 +453,27 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
                             },
                             modifier = Modifier.padding(top = 12.dp),
                         )
+                        if (slotBeingEdited == null) {
+                            // One subject at different times on different days: save this time, keep the subject, room, teacher and
+                            // length, and move on to the next day.
+                            PillButton(
+                                text = "Add and set another time",
+                                tonal = true,
+                                enabled = chosen != null && startTime != null && endTime != null && !order,
+                                onClick = {
+                                    if (chosen != null && startTime != null && endTime != null) {
+                                        val roomText = room.trim().ifEmpty { null }
+                                        val teacherText = teacher.trim().ifEmpty { null }
+                                        viewModel.addSlots(formDays.sorted(), chosen, startTime, endTime, roomText, lectureType, teacherText)
+                                        val names = formDays.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
+                                        justAdded = "Added $names at ${startTime.format(timeFormat)}. Pick the days and time for the next one."
+                                        val last = formDays.maxOf { it.value }
+                                        chosenDays = setOf(weekDays.firstOrNull { it.value > last } ?: weekDays.first())
+                                    }
+                                },
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
                         if (slotBeingEdited != null && weekDays.size > 1) {
                             CopyToRow("Duplicate this lecture to", weekDays.filter { it != slotBeingEdited.dayOfWeek }, modifier = Modifier.padding(top = 12.dp)) {
                                 viewModel.copySlots(listOf(slotBeingEdited), it)

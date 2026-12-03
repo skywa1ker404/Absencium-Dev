@@ -267,3 +267,4 @@ working on it
 - Added (branch Absencium-ai, CI green `46933245619`, Batch 46.39): the Timetable can copy a whole day, or one lecture, onto other weekdays.
 - Added (branch Absencium-ai, CI pending, Batch 46.40): holding a day in the calendar grid offers All present and All absent for that day.
 - Added (branch Absencium-ai, CI pending, Batch 47.1, row 7.6): Past attendance popup in the Calendar tab fills earlier days from the timetable with a preview and Undo.
+- Added (branch Absencium-ai, CI pending, Batch 47.2, row 6.13): the Add a lecture page can save one time and carry on with the same subject for another day and time.
