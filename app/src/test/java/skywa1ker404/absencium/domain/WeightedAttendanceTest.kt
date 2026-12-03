@@ -61,3 +61,43 @@ class WeightedAttendanceTest {
         assertEquals(7, november.held)
     }
 }
+
+class SemesterOutlookTest {
+    @Test
+    fun saysHowManyMustBeAttended() {
+        // 30 of 40 so far, 20 to come, goal 75%: 75% of 60 is 45, so 15 of the 20 must be attended and 5 can be missed.
+        val outlook = semesterOutlook(present = 30, held = 40, left = 20, goal = 75)
+        assertEquals(15, outlook.mustAttend)
+        assertEquals(5, outlook.canMiss)
+        assertEquals(true, outlook.reachable)
+    }
+
+    @Test
+    fun saysWhenTheGoalCannotBeReached() {
+        val outlook = semesterOutlook(present = 10, held = 30, left = 10, goal = 75)
+        assertEquals(false, outlook.reachable)
+        assertEquals(10, outlook.mustAttend)
+    }
+
+    @Test
+    fun missingEverythingIsFineWhenAlreadyAboveTheGoal() {
+        val outlook = semesterOutlook(present = 90, held = 100, left = 5, goal = 75)
+        assertEquals(0, outlook.mustAttend)
+        assertEquals(5, outlook.canMiss)
+    }
+
+    @Test
+    fun recordsOutsideTheSemesterAreNotCounted() {
+        val data = CalendarData(
+            subjects = listOf(SubjectEntity(id = 1, name = "Anatomy")),
+            attendance = listOf(
+                AttendanceEntity(subjectId = 1, date = LocalDate.of(2026, 7, 1), status = AttendanceStatus.ABSENT),
+                AttendanceEntity(subjectId = 1, date = LocalDate.of(2026, 9, 1), status = AttendanceStatus.PRESENT),
+            ),
+            semesterStart = LocalDate.of(2026, 8, 1),
+        )
+        val item = data.subjectAttendance().single()
+        assertEquals(1, item.held)
+        assertEquals(1, item.present)
+    }
+}

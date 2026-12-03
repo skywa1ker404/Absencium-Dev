@@ -15,6 +15,7 @@ import skywa1ker404.absencium.ui.components.AppCard
 import skywa1ker404.absencium.ui.components.ExpressiveChip
 import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.NavCard
+import skywa1ker404.absencium.ui.components.PillButton
 import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.components.ScreenScaffold
 import skywa1ker404.absencium.ui.components.SectionTitle
@@ -44,6 +45,7 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
 fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
     AttendanceSections(settings, viewModel)
     LectureWeightSections(settings, viewModel)
+    SemesterSection(settings, viewModel)
     GeneralMoreSections(settings, viewModel)
 }
 
@@ -114,6 +116,53 @@ fun LectureWeightSections(settings: AppSettings, viewModel: SettingsViewModel) {
         HintText(
             "Off counts every class as one. A 90 minute class counts as 2 at \"Every hour\" or 3 at \"Every 30 min\". Both settings change the percentages everywhere.",
             modifier = androidx.compose.ui.Modifier.padding(top = 12.dp),
+        )
+    }
+}
+
+/**
+ * The semester's first and last day, both optional. With them set, attendance counts only lectures inside the semester and the
+ * Attendance insights say how many lectures are left and how many must be attended to finish at the goal.
+ */
+@Composable
+fun SemesterSection(settings: AppSettings, viewModel: SettingsViewModel) {
+    var picking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val start = runCatching { java.time.LocalDate.parse(settings.semesterStart) }.getOrNull()
+    val end = runCatching { java.time.LocalDate.parse(settings.semesterEnd) }.getOrNull()
+    val format = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")
+    SectionTitle("Semester")
+    AppCard(modifier = androidx.compose.ui.Modifier.fillMaxWidth()) {
+        androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            PillButton(
+                text = start?.format(format)?.let { "Starts $it" } ?: "Set the start",
+                tonal = true,
+                onClick = { picking = 1 },
+                modifier = androidx.compose.ui.Modifier.weight(1f),
+            )
+            PillButton(
+                text = end?.format(format)?.let { "Ends $it" } ?: "Set the end",
+                tonal = true,
+                onClick = { picking = 2 },
+                modifier = androidx.compose.ui.Modifier.weight(1f),
+            )
+        }
+        if (start != null || end != null) {
+            androidx.compose.material3.TextButton(onClick = { viewModel.setSemesterDates("", "") }) { androidx.compose.material3.Text("Clear the dates") }
+        }
+        HintText(
+            "Optional. With dates set, only lectures inside the semester count, and Attendance insights shows what is left until the end.",
+            modifier = androidx.compose.ui.Modifier.padding(top = 8.dp),
+        )
+    }
+    skywa1ker404.absencium.ui.components.AnimatedPopup(if (picking != 0) true else null) {
+        skywa1ker404.absencium.ui.components.DatePickerPopup(
+            initial = (if (picking == 2) end else start) ?: java.time.LocalDate.now(),
+            title = if (picking == 2) "Last day of the semester" else "First day of the semester",
+            onPicked = { date ->
+                val iso = date.toString()
+                if (picking == 2) viewModel.setSemesterDates(settings.semesterStart, iso) else viewModel.setSemesterDates(iso, settings.semesterEnd)
+            },
+            onDismiss = { picking = 0 },
         )
     }
 }

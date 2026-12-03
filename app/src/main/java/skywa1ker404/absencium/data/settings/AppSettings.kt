@@ -97,6 +97,9 @@ data class AppSettings(
     /** The hour of day (0 to 23) for the exam reminder and for the low-attendance alert. */
     val remindExamHour: Int = 8,
     /** How many lectures a practical or a lab counts as in the attendance percentage (1 means the same as a lecture). */
+    /** The semester's first and last day as ISO dates, or "" when not set. When set, attendance counts only lectures inside it. */
+    val semesterStart: String = "",
+    val semesterEnd: String = "",
     val practicalWeight: Int = 1,
     /** When above 0, a class counts as its length divided by this many minutes (rounded, at least 1); 0 counts every class as 1. */
     val attendanceUnitMinutes: Int = 0,

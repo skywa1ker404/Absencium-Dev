@@ -31,6 +31,8 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import skywa1ker404.absencium.appContainer
 import skywa1ker404.absencium.domain.MonthAttendance
 import skywa1ker404.absencium.domain.attendanceMargin
+import skywa1ker404.absencium.domain.lecturesLeft
+import skywa1ker404.absencium.domain.semesterOutlook
 import skywa1ker404.absencium.domain.monthlyAttendance
 import skywa1ker404.absencium.domain.subjectAttendance
 import skywa1ker404.absencium.ui.components.AppCard
@@ -102,6 +104,23 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                // Where the semester will end up, when its last day is set in Settings.
+                val left = remember(data, item.subject.id) { data?.lecturesLeft(item.subject.id, today) }
+                if (left != null && data != null) {
+                    val outlook = semesterOutlook(item.present, item.held, left, goal)
+                    val endText = data!!.semesterEnd!!.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))
+                    Text(
+                        text = when {
+                            left == 0 -> "No lectures left until $endText."
+                            !outlook.reachable -> "$left lectures left until $endText. Even attending all of them ends under $goal%."
+                            outlook.mustAttend == 0 -> "$left lectures left until $endText. You can miss all of them and still end at $goal%."
+                            else -> "$left lectures left until $endText. Attend at least ${outlook.mustAttend} to end at $goal%; you can miss ${outlook.canMiss}."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (!outlook.reachable) colors.error else colors.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
                 // How the last months went, so a slide shows before the total moves much.

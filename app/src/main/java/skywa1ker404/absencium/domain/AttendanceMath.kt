@@ -50,24 +50,55 @@ fun attendanceMargin(present: Int, held: Int, thresholdPercent: Int): Margin {
  * and labs of that subject count that many each, and with a unit length above 0 each class counts as its minutes divided by that
  * (rounded, at least 1). An extra class, which has no timetable slot that day, is 1.
  */
+internal fun CalendarData.slotWeight(slot: skywa1ker404.absencium.data.db.TimetableEntity): Int {
+    if (practicalWeight <= 1 && attendanceUnitMinutes <= 0) return 1
+    val minutes = java.time.Duration.between(slot.startTime, slot.endTime).toMinutes().toInt()
+    val units = if (attendanceUnitMinutes > 0) ((minutes + attendanceUnitMinutes / 2) / attendanceUnitMinutes).coerceAtLeast(1) else 1
+    val type = if (slot.type == LectureType.PRACTICAL || slot.type == LectureType.LAB) practicalWeight.coerceAtLeast(1) else 1
+    return units * type
+}
+
 internal fun CalendarData.recordWeights(): (AttendanceEntity) -> Int {
     if (practicalWeight <= 1 && attendanceUnitMinutes <= 0) return { 1 }
-    val perDay = timetable.groupBy { it.subjectId to it.dayOfWeek }.mapValues { (_, slots) ->
-        slots.sumOf { slot ->
-            val minutes = java.time.Duration.between(slot.startTime, slot.endTime).toMinutes().toInt()
-            val units = if (attendanceUnitMinutes > 0) ((minutes + attendanceUnitMinutes / 2) / attendanceUnitMinutes).coerceAtLeast(1) else 1
-            val type = if (slot.type == LectureType.PRACTICAL || slot.type == LectureType.LAB) practicalWeight.coerceAtLeast(1) else 1
-            units * type
-        }
-    }
+    val perDay = timetable.groupBy { it.subjectId to it.dayOfWeek }.mapValues { (_, slots) -> slots.sumOf { slotWeight(it) } }
     return { record -> perDay[record.subjectId to record.date.dayOfWeek] ?: 1 }
+}
+
+/** True when [date] is inside the semester set in Settings; with no dates set every date is. */
+fun CalendarData.inSemester(date: java.time.LocalDate): Boolean =
+    (semesterStart == null || !date.isBefore(semesterStart)) && (semesterEnd == null || !date.isAfter(semesterEnd))
+
+/** What is left of the semester for one subject: [left] counted lectures still to come, how many of them must be attended, how many can be missed. */
+data class SemesterOutlook(val left: Int, val mustAttend: Int, val canMiss: Int, val reachable: Boolean)
+
+/** Pure arithmetic of the outlook: to end at [goal] percent after [left] more counted lectures, how many must be attended. */
+fun semesterOutlook(present: Int, held: Int, left: Int, goal: Int): SemesterOutlook {
+    val need = ((goal.coerceIn(1, 100) * (held + left) + 99) / 100 - present).coerceAtLeast(0)
+    return if (need > left) SemesterOutlook(left, left, 0, reachable = false) else SemesterOutlook(left, need, left - need, reachable = true)
+}
+
+/**
+ * The counted lectures still to come for [subjectId] from [today] (when not yet marked) to the semester's last day, skipping holidays
+ * and weekends off; null when no end date is set or it has passed.
+ */
+fun CalendarData.lecturesLeft(subjectId: Long, today: java.time.LocalDate): Int? {
+    val end = semesterEnd ?: return null
+    if (end.isBefore(today)) return null
+    val markedToday = attendance.any { it.subjectId == subjectId && it.date == today }
+    var total = 0
+    var date = if (markedToday) today.plusDays(1) else today
+    while (!date.isAfter(end)) {
+        total += lecturesOn(date).filter { it.subject.id == subjectId }.sumOf { slotWeight(it.slot) }
+        date = date.plusDays(1)
+    }
+    return total
 }
 
 /** Attendance per active subject, counted from the logged records. */
 fun CalendarData.subjectAttendance(): List<SubjectAttendance> {
     // One pass over the records instead of three passes per subject.
     val weight = recordWeights()
-    val bySubject = attendance.groupBy { it.subjectId }
+    val bySubject = attendance.filter { inSemester(it.date) }.groupBy { it.subjectId }
     return subjects.filter { it.isActive }.map { subject ->
         val entries = bySubject[subject.id].orEmpty()
         SubjectAttendance(

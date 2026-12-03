@@ -130,6 +130,13 @@ class SettingsRepository(context: Context) {
 
     suspend fun setRemindLowAttendance(value: Boolean) = write(Keys.REMIND_LOW_ATTENDANCE, value)
 
+    suspend fun setSemesterDates(start: String, end: String) {
+        dataStore.edit {
+            it[Keys.SEMESTER_START] = start
+            it[Keys.SEMESTER_END] = end
+        }
+    }
+
     suspend fun setPracticalWeight(weight: Int) = write(Keys.PRACTICAL_WEIGHT, weight.coerceIn(1, 4))
 
     suspend fun setAttendanceUnitMinutes(minutes: Int) = write(Keys.ATTENDANCE_UNIT_MINUTES, minutes.coerceIn(0, 240))
@@ -266,6 +273,8 @@ class SettingsRepository(context: Context) {
         val REMIND_EXAM_DAYS = intPreferencesKey("remind_exam_days")
         val REMIND_LOW_ATTENDANCE = booleanPreferencesKey("remind_low_attendance")
         val REMIND_EXAM_HOUR = intPreferencesKey("remind_exam_hour")
+        val SEMESTER_START = stringPreferencesKey("semester_start")
+        val SEMESTER_END = stringPreferencesKey("semester_end")
         val PRACTICAL_WEIGHT = intPreferencesKey("practical_weight")
         val ATTENDANCE_UNIT_MINUTES = intPreferencesKey("attendance_unit_minutes")
         val REMIND_LOW_ATTENDANCE_HOUR = intPreferencesKey("remind_low_attendance_hour")
@@ -353,6 +362,8 @@ class SettingsRepository(context: Context) {
             remindExamDays = this[Keys.REMIND_EXAM_DAYS] ?: defaults.remindExamDays,
             remindLowAttendance = this[Keys.REMIND_LOW_ATTENDANCE] ?: defaults.remindLowAttendance,
             remindExamHour = this[Keys.REMIND_EXAM_HOUR] ?: defaults.remindExamHour,
+            semesterStart = this[Keys.SEMESTER_START] ?: defaults.semesterStart,
+            semesterEnd = this[Keys.SEMESTER_END] ?: defaults.semesterEnd,
             practicalWeight = this[Keys.PRACTICAL_WEIGHT] ?: defaults.practicalWeight,
             attendanceUnitMinutes = this[Keys.ATTENDANCE_UNIT_MINUTES] ?: defaults.attendanceUnitMinutes,
             remindLowAttendanceHour = this[Keys.REMIND_LOW_ATTENDANCE_HOUR] ?: defaults.remindLowAttendanceHour,

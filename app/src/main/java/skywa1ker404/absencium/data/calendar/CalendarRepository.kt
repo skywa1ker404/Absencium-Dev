@@ -32,6 +32,9 @@ data class CalendarData(
     /** From Settings: how much a practical or lab counts for, and the minutes one counted unit of a class lasts (0 is off). */
     val practicalWeight: Int = 1,
     val attendanceUnitMinutes: Int = 0,
+    /** From Settings, optional: when set, attendance counts only the lectures from [semesterStart] to [semesterEnd]. */
+    val semesterStart: LocalDate? = null,
+    val semesterEnd: LocalDate? = null,
 )
 
 /** Offline-first source of truth for the timetable, attendance, holidays and exams. Room is read as a Flow. */
@@ -46,7 +49,7 @@ class CalendarRepository(
         database.holidayDao().observeAll(),
         database.attendanceDao().observeAll(),
         database.examDao().observeAll(),
-        settings.map { listOf(it.saturdayHoliday, it.sundayHoliday, it.practicalWeight, it.attendanceUnitMinutes) }.distinctUntilChanged(),
+        settings.map { listOf(it.saturdayHoliday, it.sundayHoliday, it.practicalWeight, it.attendanceUnitMinutes, it.semesterStart, it.semesterEnd) }.distinctUntilChanged(),
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val rules = values[5] as List<Any>
@@ -60,6 +63,8 @@ class CalendarRepository(
             sundayHoliday = rules[1] as Boolean,
             practicalWeight = rules[2] as Int,
             attendanceUnitMinutes = rules[3] as Int,
+            semesterStart = runCatching { LocalDate.parse(rules[4] as String) }.getOrNull(),
+            semesterEnd = runCatching { LocalDate.parse(rules[5] as String) }.getOrNull(),
         )
     }
 
