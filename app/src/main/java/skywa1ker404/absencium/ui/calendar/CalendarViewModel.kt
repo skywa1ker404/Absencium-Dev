@@ -115,6 +115,16 @@ class CalendarViewModel(container: AppContainer) : ViewModel() {
         }
     }
 
+    /** Saves a previewed [plan] of earlier days; one Undo removes everything it added. */
+    fun fillPast(plan: skywa1ker404.absencium.domain.PastPlan) = perform("fill the past attendance") {
+        plan.days.forEach { repository.markDay(it.subjectIds, it.date, it.status) }
+        undoBus.offer("Filled ${plan.days.size} ${if (plan.days.size == 1) "day" else "days"}") {
+            plan.days.forEach { day ->
+                repository.restoreAttendance(day.date, day.subjectIds.associateWith { null as skywa1ker404.absencium.data.db.AttendanceEntity? })
+            }
+        }
+    }
+
     fun setAttendanceGoal(subjectId: Long, goal: Int?) = perform("save the goal") { repository.setAttendanceGoal(subjectId, goal) }
 
     fun updateSlot(slot: TimetableEntity) = perform("save the lecture") { repository.updateSlot(slot) }

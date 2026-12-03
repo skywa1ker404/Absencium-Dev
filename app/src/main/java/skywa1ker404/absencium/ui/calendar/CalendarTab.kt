@@ -128,6 +128,7 @@ fun CalendarTab(
     onOpenTimetable: () -> Unit,
     onOpenPlanner: () -> Unit = {},
     onOpenTimeline: () -> Unit = {},
+    onOpenPastAttendance: () -> Unit = {},
     onAddNotes: (subjectId: Long, date: LocalDate) -> Unit,
     onPickMonth: (MonthPickRequest) -> Unit,
     threshold: Int = 75,
@@ -205,6 +206,12 @@ fun CalendarTab(
             title = "Coming up",
             subtitle = "Lectures, exams and holidays, day by day",
             onClick = onOpenTimeline,
+        )
+        NavCard(
+            icon = AppIcons.History,
+            title = "Past attendance",
+            subtitle = "Fill earlier days from the timetable",
+            onClick = onOpenPastAttendance,
         )
         NavCard(
             icon = AppIcons.Check,

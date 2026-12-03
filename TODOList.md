@@ -160,6 +160,12 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 45.41 | **Many things still do not follow the theme** (owner 2026-11-16, 7 screenshots of Pixelated: Timetable popup, Attendance, Calendar, Appearance, onboarding, Profile, Vault). Done in this change (in CI): every `CircleShape` in the app goes through one style-aware circle (stair-step block in Pixelated, circle elsewhere) covering the search button, calendar day cells, close buttons, round buttons and dots; gauge arcs (attendance semicircle, ring gauges, focus timer) are blocky segments in Pixelated and dots in Dot matrix; the header fades into the page colour so scrolled content no longer collides with the wordmark. The screenshots still show the older build ("Target 75%" chip, avatar shape list, flower avatar), so each item must be re-checked on the newest build. Still to check on device: Timetable popup day chips and close button, Present/Absent/Total tiles, month bars, hatch overlays, onboarding page dots, Vault folder tiles, dialogs and bottom sheets from the Material library, the AI hub screens | done, CI green `43748700816`. Re-check 2026-11-24 by code search: only `StyledControls.kt` calls the Material switch, slider, progress and loading widgets, every other screen uses the styled wrappers; the Home quick-action tile now uses the style-aware rounded shape. Left on purpose: the theme preview tiles and the crop mask. The device re-check of the rest is the owner's |
 | 44.10 | **Still to do from this message:** the hub's tools page and the other hub pills (segmented choices, tab pills, chips) drawn like the app's pill, not only the buttons; the AI drawer's assistant row (it shows "Recovered" with an R; the picture and the name should be Absencium AI); check every popup open, collapse and resize on a device | open |
 
+### Batch 47: Specified items, one by one (owner 2026-12-03: "go ahead"; each row names its Step row)
+
+| # | Task | Status |
+|---|------|--------|
+| 47.1 | **Past attendance (7.6).** Pick a date and type the days you were present: the latest lecture days before today are filled Present and the earlier ones Absent using the weekly timetable (holidays and weekends off skipped, days already marked kept); preview first, one Undo; test `PastAttendanceTest` | CI pending |
+
 ### Batch 46: Quality of life across every feature (owner 2026-11-29: "quality of life upgrades all over the app on every feature"; found by reading the code, each gap checked before it was listed)
 
 | # | Task | Status |
@@ -557,7 +563,7 @@ These are the numbers students rely on, so they are fixed and tested before new 
 | 7.3 | Weighted lectures and practicals; optional attendance units (class duration divided by a chosen time increment) | pending |
 | 7.4 | Safe-absence projections and bunk buffer per subject, with per-subject history; cancelled and bunked counts in analytics | pending |
 | 7.5 | Semester dates (optional, track by semester), archive manager, historical comparison, semester-end projection | pending |
-| 7.6 | Past attendance: type how many days you were present since a date and it fills backwards from yesterday using the weekly timetable (with a preview before saving) | pending |
+| 7.6 | Past attendance: type how many days you were present since a date and it fills backwards from yesterday using the weekly timetable (with a preview before saving) | **Built (Batch 47.1), CI pending; to check on a device.** Calendar tab, Schedule section: "Past attendance" popup with a date, the days present, a preview of what will be saved, and one Undo |
 | 7.7 | Undo and historical corrections that keep old records; correct month/year boundaries and leap years | pending |
 | 7.8 | Cross-feature what-if planning (absences, extra classes, exams) built on the same calculator, not a second one | pending |
 | 7.9 | Profile and attendance logs: circular progress cards, Home cards and the clover button open the log popup; drag up about 85 % for full screen | pending |

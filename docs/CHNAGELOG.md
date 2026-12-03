@@ -266,3 +266,4 @@ working on it
 - Changed (branch Absencium-ai, CI green `46933176684`, Batch 46.38): Search also finds syllabus topics and flashcards.
 - Added (branch Absencium-ai, CI green `46933245619`, Batch 46.39): the Timetable can copy a whole day, or one lecture, onto other weekdays.
 - Added (branch Absencium-ai, CI pending, Batch 46.40): holding a day in the calendar grid offers All present and All absent for that day.
+- Added (branch Absencium-ai, CI pending, Batch 47.1, row 7.6): Past attendance popup in the Calendar tab fills earlier days from the timetable with a preview and Undo.

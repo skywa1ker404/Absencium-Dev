@@ -168,6 +168,7 @@ fun MainScreen(navigator: DestinationsNavigator) {
     var importKind by remember { mutableStateOf<ImportKind?>(null) }
     var showTimetable by rememberSaveable { mutableStateOf(false) }
     var showTimeline by rememberSaveable { mutableStateOf(false) }
+    var showPastAttendance by rememberSaveable { mutableStateOf(false) }
     var showAttendancePopup by rememberSaveable { mutableStateOf(false) }
     var monthPicker by remember { mutableStateOf<MonthPickRequest?>(null) }
     var showDrafts by rememberSaveable { mutableStateOf(false) }
@@ -311,6 +312,7 @@ fun MainScreen(navigator: DestinationsNavigator) {
                             onEditHoliday = { editHoliday = it },
                             onOpenTimetable = { showTimetable = true },
                             onOpenTimeline = { showTimeline = true },
+                            onOpenPastAttendance = { showPastAttendance = true },
                             onOpenPlanner = { navigator.navigate(com.ramcosta.composedestinations.generated.destinations.PlannerScreenDestination) },
                             threshold = settings.attendanceThresholdPercent,
                             onAddNotes = { subjectId, date -> addEntry = AddEntryRequest(subjectId, date) },
@@ -566,6 +568,15 @@ fun MainScreen(navigator: DestinationsNavigator) {
                     onOpenLecture = { d, l -> showTimeline = false; openLecture = d to l },
                     onOpenExam = { showTimeline = false; openExam = it },
                     onDismiss = { showTimeline = false },
+                )
+            }
+
+            AnimatedPopup(if (showPastAttendance && loaded != null) true else null) {
+                if (loaded != null) skywa1ker404.absencium.ui.calendar.PastAttendancePopup(
+                    data = loaded,
+                    today = now.toLocalDate(),
+                    viewModel = calendarViewModel,
+                    onDismiss = { showPastAttendance = false },
                 )
             }
 
