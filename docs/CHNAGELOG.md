@@ -265,6 +265,6 @@ working on it
 - Fixed (branch Absencium-ai, CI green `46696701357`, Batch 46.37): the Trash preview showed a square bottom edge and faint text on Liquid Glass; dialogs keep round corners while resizing and the frosted dialog reads better.
 - Changed (branch Absencium-ai, CI green `46933176684`, Batch 46.38): Search also finds syllabus topics and flashcards.
 - Added (branch Absencium-ai, CI green `46933245619`, Batch 46.39): the Timetable can copy a whole day, or one lecture, onto other weekdays.
-- Added (branch Absencium-ai, CI pending, Batch 46.40): holding a day in the calendar grid offers All present and All absent for that day.
-- Added (branch Absencium-ai, CI pending, Batch 47.1, row 7.6): Past attendance popup in the Calendar tab fills earlier days from the timetable with a preview and Undo.
-- Added (branch Absencium-ai, CI pending, Batch 47.2, row 6.13): the Add a lecture page can save one time and carry on with the same subject for another day and time.
+- Added (branch Absencium-ai, CI green `47035143557`, Batch 46.40): holding a day in the calendar grid offers All present and All absent for that day.
+- Added (branch Absencium-ai, CI green `47036613480`, Batch 47.1, row 7.6): Past attendance popup in the Calendar tab fills earlier days from the timetable with a preview and Undo.
+- Added (branch Absencium-ai, CI green `47036663090`, Batch 47.2, row 6.13): the Add a lecture page can save one time and carry on with the same subject for another day and time.
