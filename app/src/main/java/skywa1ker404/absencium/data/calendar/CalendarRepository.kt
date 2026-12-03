@@ -29,6 +29,9 @@ data class CalendarData(
     /** From Settings: Saturdays and Sundays that are always holidays. */
     val saturdayHoliday: Boolean = true,
     val sundayHoliday: Boolean = true,
+    /** From Settings: how much a practical or lab counts for, and the minutes one counted unit of a class lasts (0 is off). */
+    val practicalWeight: Int = 1,
+    val attendanceUnitMinutes: Int = 0,
 )
 
 /** Offline-first source of truth for the timetable, attendance, holidays and exams. Room is read as a Flow. */
@@ -43,18 +46,20 @@ class CalendarRepository(
         database.holidayDao().observeAll(),
         database.attendanceDao().observeAll(),
         database.examDao().observeAll(),
-        settings.map { it.saturdayHoliday to it.sundayHoliday }.distinctUntilChanged(),
+        settings.map { listOf(it.saturdayHoliday, it.sundayHoliday, it.practicalWeight, it.attendanceUnitMinutes) }.distinctUntilChanged(),
     ) { values ->
         @Suppress("UNCHECKED_CAST")
-        val weekend = values[5] as Pair<Boolean, Boolean>
+        val rules = values[5] as List<Any>
         CalendarData(
             subjects = values[0] as List<SubjectEntity>,
             timetable = values[1] as List<TimetableEntity>,
             holidays = values[2] as List<HolidayEntity>,
             attendance = values[3] as List<AttendanceEntity>,
             exams = values[4] as List<ExamEntity>,
-            saturdayHoliday = weekend.first,
-            sundayHoliday = weekend.second,
+            saturdayHoliday = rules[0] as Boolean,
+            sundayHoliday = rules[1] as Boolean,
+            practicalWeight = rules[2] as Int,
+            attendanceUnitMinutes = rules[3] as Int,
         )
     }
 

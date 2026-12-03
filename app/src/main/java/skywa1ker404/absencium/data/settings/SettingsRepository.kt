@@ -130,6 +130,10 @@ class SettingsRepository(context: Context) {
 
     suspend fun setRemindLowAttendance(value: Boolean) = write(Keys.REMIND_LOW_ATTENDANCE, value)
 
+    suspend fun setPracticalWeight(weight: Int) = write(Keys.PRACTICAL_WEIGHT, weight.coerceIn(1, 4))
+
+    suspend fun setAttendanceUnitMinutes(minutes: Int) = write(Keys.ATTENDANCE_UNIT_MINUTES, minutes.coerceIn(0, 240))
+
     suspend fun setRemindExamHour(hour: Int) = write(Keys.REMIND_EXAM_HOUR, hour.coerceIn(0, 23))
 
     suspend fun setRemindLowAttendanceHour(hour: Int) = write(Keys.REMIND_LOW_ATTENDANCE_HOUR, hour.coerceIn(0, 23))
@@ -262,6 +266,8 @@ class SettingsRepository(context: Context) {
         val REMIND_EXAM_DAYS = intPreferencesKey("remind_exam_days")
         val REMIND_LOW_ATTENDANCE = booleanPreferencesKey("remind_low_attendance")
         val REMIND_EXAM_HOUR = intPreferencesKey("remind_exam_hour")
+        val PRACTICAL_WEIGHT = intPreferencesKey("practical_weight")
+        val ATTENDANCE_UNIT_MINUTES = intPreferencesKey("attendance_unit_minutes")
         val REMIND_LOW_ATTENDANCE_HOUR = intPreferencesKey("remind_low_attendance_hour")
         val EXAM_MODE_AUTO_SILENCE = booleanPreferencesKey("exam_mode_auto_silence")
         val ASK_AI_ENABLED = booleanPreferencesKey("ask_ai_enabled")
@@ -289,7 +295,7 @@ class SettingsRepository(context: Context) {
             SEARCH_IMAGES_ENABLED, GENERATE_IMAGES_ENABLED,
             MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE,
         ).map { it.name }.toSet()
-        val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS, REMIND_EXAM_HOUR, REMIND_LOW_ATTENDANCE_HOUR).map { it.name }.toSet()
+        val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS, REMIND_EXAM_HOUR, REMIND_LOW_ATTENDANCE_HOUR, PRACTICAL_WEIGHT, ATTENDANCE_UNIT_MINUTES).map { it.name }.toSet()
         val STRINGS = setOf(
             DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE,
         ).map { it.name }.toSet()
@@ -347,6 +353,8 @@ class SettingsRepository(context: Context) {
             remindExamDays = this[Keys.REMIND_EXAM_DAYS] ?: defaults.remindExamDays,
             remindLowAttendance = this[Keys.REMIND_LOW_ATTENDANCE] ?: defaults.remindLowAttendance,
             remindExamHour = this[Keys.REMIND_EXAM_HOUR] ?: defaults.remindExamHour,
+            practicalWeight = this[Keys.PRACTICAL_WEIGHT] ?: defaults.practicalWeight,
+            attendanceUnitMinutes = this[Keys.ATTENDANCE_UNIT_MINUTES] ?: defaults.attendanceUnitMinutes,
             remindLowAttendanceHour = this[Keys.REMIND_LOW_ATTENDANCE_HOUR] ?: defaults.remindLowAttendanceHour,
             examModeAutoSilence = this[Keys.EXAM_MODE_AUTO_SILENCE] ?: defaults.examModeAutoSilence,
             askAiEnabled = this[Keys.ASK_AI_ENABLED] ?: defaults.askAiEnabled,

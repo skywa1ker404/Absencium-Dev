@@ -42,6 +42,10 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun setRemindLowAttendance(value: Boolean) = launch { repository.setRemindLowAttendance(value) }
 
+    fun setPracticalWeight(weight: Int) = launch { repository.setPracticalWeight(weight) }
+
+    fun setAttendanceUnitMinutes(minutes: Int) = launch { repository.setAttendanceUnitMinutes(minutes) }
+
     fun setRemindExamHour(hour: Int) = launch { repository.setRemindExamHour(hour) }
 
     fun setRemindLowAttendanceHour(hour: Int) = launch { repository.setRemindLowAttendanceHour(hour) }

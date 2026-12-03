@@ -1,7 +1,9 @@
 package skywa1ker404.absencium.domain
 
 import skywa1ker404.absencium.data.calendar.CalendarData
+import skywa1ker404.absencium.data.db.AttendanceEntity
 import skywa1ker404.absencium.data.db.AttendanceStatus
+import skywa1ker404.absencium.data.db.LectureType
 import skywa1ker404.absencium.data.db.SubjectEntity
 
 /** Attendance counts for one subject. Cancelled lectures are not counted as held. */
@@ -43,19 +45,38 @@ fun attendanceMargin(present: Int, held: Int, thresholdPercent: Int): Margin {
     }
 }
 
+/**
+ * How many lectures one logged record counts for. By default every record is 1. With a practical weight above 1 the day's practicals
+ * and labs of that subject count that many each, and with a unit length above 0 each class counts as its minutes divided by that
+ * (rounded, at least 1). An extra class, which has no timetable slot that day, is 1.
+ */
+internal fun CalendarData.recordWeights(): (AttendanceEntity) -> Int {
+    if (practicalWeight <= 1 && attendanceUnitMinutes <= 0) return { 1 }
+    val perDay = timetable.groupBy { it.subjectId to it.dayOfWeek }.mapValues { (_, slots) ->
+        slots.sumOf { slot ->
+            val minutes = java.time.Duration.between(slot.startTime, slot.endTime).toMinutes().toInt()
+            val units = if (attendanceUnitMinutes > 0) ((minutes + attendanceUnitMinutes / 2) / attendanceUnitMinutes).coerceAtLeast(1) else 1
+            val type = if (slot.type == LectureType.PRACTICAL || slot.type == LectureType.LAB) practicalWeight.coerceAtLeast(1) else 1
+            units * type
+        }
+    }
+    return { record -> perDay[record.subjectId to record.date.dayOfWeek] ?: 1 }
+}
+
 /** Attendance per active subject, counted from the logged records. */
 fun CalendarData.subjectAttendance(): List<SubjectAttendance> {
     // One pass over the records instead of three passes per subject.
+    val weight = recordWeights()
     val bySubject = attendance.groupBy { it.subjectId }
     return subjects.filter { it.isActive }.map { subject ->
         val entries = bySubject[subject.id].orEmpty()
         SubjectAttendance(
             subject = subject,
-            present = entries.count { it.status.countsPresent() },
-            absent = entries.count { it.status.countsAbsent() },
+            present = entries.filter { it.status.countsPresent() }.sumOf(weight),
+            absent = entries.filter { it.status.countsAbsent() }.sumOf(weight),
             cancelled = entries.count { it.status == AttendanceStatus.CANCELLED },
-            extra = entries.count { it.status == AttendanceStatus.EXTRA },
-            bunked = entries.count { it.status == AttendanceStatus.BUNKED },
+            extra = entries.filter { it.status == AttendanceStatus.EXTRA }.sumOf(weight),
+            bunked = entries.filter { it.status == AttendanceStatus.BUNKED }.sumOf(weight),
         )
     }
 }
@@ -99,14 +120,15 @@ data class MonthAttendance(val month: java.time.YearMonth, val present: Int, val
 /** The last [months] months up to and including [today]'s, oldest first, for a subject's history strip. */
 fun CalendarData.monthlyAttendance(subjectId: Long, today: java.time.LocalDate, months: Int = 6): List<MonthAttendance> {
     val last = java.time.YearMonth.from(today)
+    val weight = recordWeights()
     val mine = attendance.filter { it.subjectId == subjectId && !it.date.isAfter(today) }.groupBy { java.time.YearMonth.from(it.date) }
     return (months - 1 downTo 0).map { back ->
         val month = last.minusMonths(back.toLong())
         val rows = mine[month].orEmpty()
         MonthAttendance(
             month = month,
-            present = rows.count { it.status.countsPresent() },
-            held = rows.count { it.status.countsPresent() || it.status.countsAbsent() },
+            present = rows.filter { it.status.countsPresent() }.sumOf(weight),
+            held = rows.filter { it.status.countsPresent() || it.status.countsAbsent() }.sumOf(weight),
         )
     }
 }
