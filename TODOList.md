@@ -166,6 +166,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 |---|------|--------|
 | 47.1 | **Past attendance (7.6).** Pick a date and type the days you were present: the latest lecture days before today are filled Present and the earlier ones Absent using the weekly timetable (holidays and weekends off skipped, days already marked kept); preview first, one Undo; test `PastAttendanceTest` | CI green `47036613480` |
 | 47.2 | **Different times per day (6.13).** In the Add a lecture page, "Add and set another time" saves the lecture for the ticked days and keeps the subject, room, teacher, type and length, moving to the next day so each day's own time is set in one sitting | CI green `47036663090` |
+| 47.3 | **Hold-a-day menu readable.** The All present / All absent menu was see-through and the day numbers showed behind its words; it now uses the app's solid menu with icons | CI pending |
 
 ### Batch 46: Quality of life across every feature (owner 2026-11-29: "quality of life upgrades all over the app on every feature"; found by reading the code, each gap checked before it was listed)
 

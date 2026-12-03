@@ -4,8 +4,6 @@ import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import skywa1ker404.absencium.ui.components.hueFor
 import skywa1ker404.absencium.ui.components.bounceIn
 import skywa1ker404.absencium.ui.theme.LocalQuality
@@ -658,9 +656,10 @@ private fun DayCell(
             color = textColor,
             modifier = Modifier.offset(y = if (dotColors.isEmpty()) 0.dp else (-2).dp),
         )
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(text = { Text("All present") }, onClick = { menuOpen = false; onMark(AttendanceStatus.PRESENT) })
-            DropdownMenuItem(text = { Text("All absent") }, onClick = { menuOpen = false; onMark(AttendanceStatus.ABSENT) })
+        // The app's menu, fully solid: the day numbers under a see-through menu made its words hard to read.
+        skywa1ker404.absencium.ui.components.AppMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, solid = true) {
+            skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Check, "All present", { menuOpen = false; onMark(AttendanceStatus.PRESENT) })
+            skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Close, "All absent", { menuOpen = false; onMark(AttendanceStatus.ABSENT) })
         }
     }
 }
