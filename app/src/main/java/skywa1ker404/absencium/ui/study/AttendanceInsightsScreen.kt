@@ -33,6 +33,7 @@ import skywa1ker404.absencium.domain.MonthAttendance
 import skywa1ker404.absencium.domain.attendanceMargin
 import skywa1ker404.absencium.domain.lecturesLeft
 import skywa1ker404.absencium.domain.semesterOutlook
+import skywa1ker404.absencium.domain.whatIfPercent
 import skywa1ker404.absencium.domain.monthlyAttendance
 import skywa1ker404.absencium.domain.subjectAttendance
 import skywa1ker404.absencium.ui.components.AppCard
@@ -69,6 +70,7 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
             val goal = item.subject.attendanceGoal ?: settings.attendanceThresholdPercent
             val margin = attendanceMargin(item.present, item.held, goal)
             var skip by remember(item.subject.id) { mutableIntStateOf(1) }
+            var attendMore by remember(item.subject.id) { mutableIntStateOf(0) }
             SectionTitle(item.subject.name)
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 val p = item.percent
@@ -99,8 +101,13 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
                         PillButton(text = "+", onClick = { if (skip < 30) skip++ }, tonal = true, compact = true)
                     }
 
+                    Row(modifier = Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PillButton(text = "−", onClick = { if (attendMore > 0) attendMore-- }, tonal = true, compact = true)
+                        Text("Attend $attendMore more", style = MaterialTheme.typography.titleSmall)
+                        PillButton(text = "+", onClick = { if (attendMore < 30) attendMore++ }, tonal = true, compact = true)
+                    }
                     Text(
-                        text = "Attendance would be " + String.format(Locale.US, "%.1f%%", item.present * 100.0 / (item.held + skip)),
+                        text = "Attendance would be " + String.format(Locale.US, "%.1f%%", whatIfPercent(item.present, item.held, skip, attendMore) ?: 0.0),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),

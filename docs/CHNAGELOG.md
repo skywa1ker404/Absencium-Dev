@@ -274,3 +274,4 @@ working on it
 - Added (branch Absencium-ai, CI green `47081343011`, Batch 48.2, row 7.3): practicals and labs can count as several lectures, and a class can count by its length, in Settings, General.
 - Added (branch Absencium-ai, CI pending, Batch 48.3, row 7.5): optional semester dates in Settings, General; attendance counts only inside them, and the insights show what is left until the semester ends.
 - Fixed (branch Absencium-ai, CI pending, Batch 48.3): the first run failed to compile (`GeneralSettingsScreen.kt:129`, missing `setValue` import); added the import.
+- Added (branch Absencium-ai, CI pending, Batch 48.4, rows 7.2 and 7.8): an Attend-more what-if beside Miss-more on one shared calculator; a day made a holiday after marking no longer counts; duplicate holidays on one date are ignored.

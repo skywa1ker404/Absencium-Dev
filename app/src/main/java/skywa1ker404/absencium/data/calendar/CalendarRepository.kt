@@ -120,6 +120,8 @@ class CalendarRepository(
     }
 
     suspend fun addHoliday(date: LocalDate, title: String, autoSkip: Boolean, priority: Priority) {
+        // One holiday per day: a second one on the same date is ignored instead of doubling it.
+        if (database.holidayDao().getForDate(date) != null) return
         database.holidayDao().insert(HolidayEntity(date = date, title = title, autoSkip = autoSkip, priority = priority))
     }
 

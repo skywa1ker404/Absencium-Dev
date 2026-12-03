@@ -23,6 +23,12 @@ data class SubjectAttendance(
     val percent: Double? get() = if (held == 0) null else present * 100.0 / held
 }
 
+/** The one what-if calculator: attendance after missing [miss] more lectures and attending [attend] more, null if nothing is held. */
+fun whatIfPercent(present: Int, held: Int, miss: Int, attend: Int): Double? {
+    val total = held + miss + attend
+    return if (total <= 0) null else (present + attend) * 100.0 / total
+}
+
 /**
  * How far above or below the threshold attendance is.
  * [canSkip] is how many more lectures can be missed while staying at or above the threshold.
@@ -68,6 +74,17 @@ internal fun CalendarData.recordWeights(): (AttendanceEntity) -> Int {
 fun CalendarData.inSemester(date: java.time.LocalDate): Boolean =
     (semesterStart == null || !date.isBefore(semesterStart)) && (semesterEnd == null || !date.isAfter(semesterEnd))
 
+/**
+ * The logged records that count. A day that was later made a holiday (a closure nobody planned) no longer counts, so marking it
+ * does not have to be undone by hand; an extra class on such a day still does. With [onlyInSemester] the semester dates also apply.
+ */
+internal fun CalendarData.countedRecords(onlyInSemester: Boolean): List<AttendanceEntity> {
+    val closed = holidays.filter { it.autoSkip }.mapTo(HashSet()) { it.date }
+    return attendance.filter { record ->
+        (!onlyInSemester || inSemester(record.date)) && (record.status == AttendanceStatus.EXTRA || record.date !in closed)
+    }
+}
+
 /** What is left of the semester for one subject: [left] counted lectures still to come, how many of them must be attended, how many can be missed. */
 data class SemesterOutlook(val left: Int, val mustAttend: Int, val canMiss: Int, val reachable: Boolean)
 
@@ -98,7 +115,7 @@ fun CalendarData.lecturesLeft(subjectId: Long, today: java.time.LocalDate): Int?
 fun CalendarData.subjectAttendance(): List<SubjectAttendance> {
     // One pass over the records instead of three passes per subject.
     val weight = recordWeights()
-    val bySubject = attendance.filter { inSemester(it.date) }.groupBy { it.subjectId }
+    val bySubject = countedRecords(onlyInSemester = true).groupBy { it.subjectId }
     return subjects.filter { it.isActive }.map { subject ->
         val entries = bySubject[subject.id].orEmpty()
         SubjectAttendance(
@@ -152,7 +169,7 @@ data class MonthAttendance(val month: java.time.YearMonth, val present: Int, val
 fun CalendarData.monthlyAttendance(subjectId: Long, today: java.time.LocalDate, months: Int = 6): List<MonthAttendance> {
     val last = java.time.YearMonth.from(today)
     val weight = recordWeights()
-    val mine = attendance.filter { it.subjectId == subjectId && !it.date.isAfter(today) }.groupBy { java.time.YearMonth.from(it.date) }
+    val mine = countedRecords(onlyInSemester = false).filter { it.subjectId == subjectId && !it.date.isAfter(today) }.groupBy { java.time.YearMonth.from(it.date) }
     return (months - 1 downTo 0).map { back ->
         val month = last.minusMonths(back.toLong())
         val rows = mine[month].orEmpty()

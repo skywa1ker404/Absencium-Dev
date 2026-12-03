@@ -101,3 +101,31 @@ class SemesterOutlookTest {
         assertEquals(1, item.present)
     }
 }
+
+class WhatIfPercentTest {
+    @Test
+    fun missingAndAttendingMoveThePercent() {
+        assertEquals(60.0, whatIfPercent(present = 6, held = 9, miss = 1, attend = 0)!!, 0.001)
+        assertEquals(71.4, whatIfPercent(present = 6, held = 9, miss = 1, attend = 4)!!.let { Math.round(it * 10) / 10.0 }, 0.001)
+        assertEquals(null, whatIfPercent(present = 0, held = 0, miss = 0, attend = 0))
+    }
+}
+
+class ClosureAttendanceTest {
+    @Test
+    fun aDayMadeAHolidayNoLongerCountsExceptExtraClasses() {
+        val day = LocalDate.of(2026, 11, 4)
+        val data = CalendarData(
+            subjects = listOf(SubjectEntity(id = 1, name = "Anatomy")),
+            attendance = listOf(
+                AttendanceEntity(subjectId = 1, date = day, status = AttendanceStatus.ABSENT),
+                AttendanceEntity(subjectId = 1, date = LocalDate.of(2026, 11, 5), status = AttendanceStatus.PRESENT),
+                AttendanceEntity(subjectId = 1, date = day, status = AttendanceStatus.EXTRA),
+            ),
+            holidays = listOf(skywa1ker404.absencium.data.db.HolidayEntity(date = day, title = "Closed", autoSkip = true)),
+        )
+        val item = data.subjectAttendance().single()
+        assertEquals(2, item.present)
+        assertEquals(0, item.absent)
+    }
+}
