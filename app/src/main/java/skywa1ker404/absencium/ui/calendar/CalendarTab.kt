@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.calendar
 
+import skywa1ker404.absencium.domain.countsPresent
+import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.material3.ButtonGroupDefaults
@@ -266,8 +268,8 @@ private fun MonthCard(
     val statusByDate = remember(data.attendance) {
         data.attendance.groupBy { it.date }.mapNotNull { (date, rows) ->
             val status = when {
-                rows.any { it.status == AttendanceStatus.ABSENT } -> AttendanceStatus.ABSENT
-                rows.any { it.status == AttendanceStatus.PRESENT } -> AttendanceStatus.PRESENT
+                rows.any { it.status.countsAbsent() } -> AttendanceStatus.ABSENT
+                rows.any { it.status.countsPresent() } -> AttendanceStatus.PRESENT
                 else -> null
             }
             status?.let { date to it }
@@ -782,8 +784,8 @@ private fun DayPanel(
                         shown.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                     }
-                    // Absent stays one button; Excused is a chip beside "Notes collected" once Absent is chosen.
-                    val absentLike = status == AttendanceStatus.ABSENT && (logged == AttendanceStatus.ABSENT || logged == AttendanceStatus.EXCUSED)
+                    // Absent stays one button; Excused and Bunked are chips beside "Notes collected" once Absent is chosen.
+                    val absentLike = status == AttendanceStatus.ABSENT && logged != null && (logged.countsAbsent() || logged == AttendanceStatus.EXCUSED)
                     ToggleButton(
                         checked = logged == status || absentLike,
                         onCheckedChange = { onSetStatus(lecture.subject.id, if (absentLike) logged!! else status) },
@@ -795,7 +797,7 @@ private fun DayPanel(
                     }
                 }
             }
-            if (record != null && (record.status == AttendanceStatus.ABSENT || record.status == AttendanceStatus.EXCUSED)) {
+            if (record != null && (record.status.countsAbsent() || record.status == AttendanceStatus.EXCUSED)) {
                 androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -816,6 +818,17 @@ private fun DayPanel(
                         },
                         label = { Text("Excused") },
                     )
+                    // Skipped on purpose: counts as absent, and is told apart in the insights.
+                    ExpressiveChip(
+                        selected = record.status == AttendanceStatus.BUNKED,
+                        onClick = {
+                            onSetStatus(
+                                lecture.subject.id,
+                                if (record.status == AttendanceStatus.BUNKED) AttendanceStatus.ABSENT else AttendanceStatus.BUNKED,
+                            )
+                        },
+                        label = { Text("Bunked") },
+                    )
                 }
             }
             if (isFuture) {
@@ -823,7 +836,42 @@ private fun DayPanel(
             }
         }
     }
-    if (lectures.map { it.subject.id }.distinct().size < lectures.size) {
+    if (!isFuture) ExtraClasses(date, data, onSetStatus)
+}
+
+/**
+ * Extra classes attended on a day that are not in the timetable: each one listed with Remove, and one pill that opens the app's
+ * menu of the subjects not yet marked that day. An extra class counts as present.
+ */
+@Composable
+private fun ExtraClasses(date: LocalDate, data: CalendarData, onSetStatus: (Long, AttendanceStatus) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val subjectNames = data.subjects.associate { it.id to it.name }
+    val extras = data.attendance.filter { it.date == date && it.status == AttendanceStatus.EXTRA }
+    val marked = data.attendance.filter { it.date == date }.map { it.subjectId }.toSet()
+    val choices = data.subjects.filter { it.isActive && it.id !in marked }
+    var menuOpen by remember { mutableStateOf(false) }
+    extras.forEach { record ->
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(modifier = Modifier.size(14.dp).pillBackground(subjectColor(record.subjectId)))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(subjectNames[record.subjectId] ?: "Unknown subject", style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                    Text("Extra class, counted as present", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                TextButton(onClick = { onSetStatus(record.subjectId, AttendanceStatus.EXTRA) }) { Text("Remove") }
+            }
+        }
+    }
+    if (choices.isNotEmpty()) {
+        Box {
+            PillButton(text = "Add an extra class", tonal = true, onClick = { menuOpen = true }, modifier = Modifier.fillMaxWidth())
+            skywa1ker404.absencium.ui.components.AppMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, solid = true) {
+                choices.forEach { subject ->
+                    skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Check, subject.name, { menuOpen = false; onSetStatus(subject.id, AttendanceStatus.EXTRA) })
+                }
+            }
+        }
     }
 }
 
@@ -832,6 +880,8 @@ private fun AttendanceStatus.chipLabel(): String = when (this) {
     AttendanceStatus.ABSENT -> "Absent"
     AttendanceStatus.CANCELLED -> "Cancelled"
     AttendanceStatus.EXCUSED -> "Excused"
+    AttendanceStatus.EXTRA -> "Extra class"
+    AttendanceStatus.BUNKED -> "Bunked"
 }
 
 /**

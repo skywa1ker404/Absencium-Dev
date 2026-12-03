@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.domain.countsPresent
+import skywa1ker404.absencium.domain.countsAbsent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -287,7 +289,7 @@ internal fun AcademicTab(nav: DestinationsNavigator, container: AppContainer, d:
                         Text(
                             entry.status.name.lowercase().replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.labelLarge,
-                            color = when (entry.status) { AttendanceStatus.ABSENT -> colors.error; AttendanceStatus.PRESENT -> colors.primary; else -> colors.onSurfaceVariant },
+                            color = when { entry.status.countsAbsent() -> colors.error; entry.status.countsPresent() -> colors.primary; else -> colors.onSurfaceVariant },
                         )
                     },
                 )
@@ -361,8 +363,8 @@ internal fun InsightsTab(nav: DestinationsNavigator, d: ProfileTabData) {
 
     // Weekly recap.
     val thisWeek = attendance.filter { !it.date.isBefore(weekStart) && !it.date.isAfter(d.today) }
-    val weekPresent = thisWeek.count { it.status == AttendanceStatus.PRESENT }
-    val weekAbsent = thisWeek.count { it.status == AttendanceStatus.ABSENT }
+    val weekPresent = thisWeek.count { it.status.countsPresent() }
+    val weekAbsent = thisWeek.count { it.status.countsAbsent() }
     val weekMinutes = d.stats.filter { !it.date.isBefore(weekStart) && !it.date.isAfter(d.today) }.sumOf { it.studyDurationMinutes }
     val weekNotes = d.vault?.notes.orEmpty().count { it.deletedAt == null && java.time.Instant.ofEpochMilli(maxOf(it.updatedAt, it.createdDate)).atZone(java.time.ZoneId.systemDefault()).toLocalDate() >= weekStart }
     SectionLink("This week") { nav.navigate(AttendanceInsightsScreenDestination) }
@@ -378,8 +380,8 @@ internal fun InsightsTab(nav: DestinationsNavigator, d: ProfileTabData) {
     val weeks = (7 downTo 0).map { weekStart.minusWeeks(it.toLong()) }
     val trend = weeks.map { start ->
         val list = attendance.filter { !it.date.isBefore(start) && it.date.isBefore(start.plusWeeks(1)) }
-        val p = list.count { it.status == AttendanceStatus.PRESENT }
-        val a = list.count { it.status == AttendanceStatus.ABSENT }
+        val p = list.count { it.status.countsPresent() }
+        val a = list.count { it.status.countsAbsent() }
         if (p + a == 0) null else p * 100f / (p + a)
     }
     SectionLink("Attendance trend") { nav.navigate(AttendanceInsightsScreenDestination) }

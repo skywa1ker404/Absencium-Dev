@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.domain.countsPresent
+import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import skywa1ker404.absencium.ui.components.AppLinearProgress
@@ -298,8 +300,8 @@ internal fun HeatMap(records: List<skywa1ker404.absencium.data.db.AttendanceEnti
     val colors = MaterialTheme.colorScheme
     val byDate = remember(records) {
         records.groupBy { it.date }.mapValues { (_, list) ->
-            val absent = list.count { it.status == skywa1ker404.absencium.data.db.AttendanceStatus.ABSENT }
-            val present = list.count { it.status == skywa1ker404.absencium.data.db.AttendanceStatus.PRESENT }
+            val absent = list.count { it.status.countsAbsent() }
+            val present = list.count { it.status.countsPresent() }
             when {
                 absent > 0 -> 2
                 present > 0 -> 1

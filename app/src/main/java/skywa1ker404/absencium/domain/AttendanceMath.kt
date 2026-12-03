@@ -10,6 +10,10 @@ data class SubjectAttendance(
     val present: Int,
     val absent: Int,
     val cancelled: Int,
+    /** Already inside [present]: extra classes attended. */
+    val extra: Int = 0,
+    /** Already inside [absent]: lectures skipped on purpose. */
+    val bunked: Int = 0,
 ) {
     val held: Int get() = present + absent
 
@@ -47,9 +51,11 @@ fun CalendarData.subjectAttendance(): List<SubjectAttendance> {
         val entries = bySubject[subject.id].orEmpty()
         SubjectAttendance(
             subject = subject,
-            present = entries.count { it.status == AttendanceStatus.PRESENT },
-            absent = entries.count { it.status == AttendanceStatus.ABSENT },
+            present = entries.count { it.status.countsPresent() },
+            absent = entries.count { it.status.countsAbsent() },
             cancelled = entries.count { it.status == AttendanceStatus.CANCELLED },
+            extra = entries.count { it.status == AttendanceStatus.EXTRA },
+            bunked = entries.count { it.status == AttendanceStatus.BUNKED },
         )
     }
 }
@@ -63,7 +69,14 @@ fun List<SubjectAttendance>.overall(): OverallAttendance =
     OverallAttendance(present = sumOf { it.present }, held = sumOf { it.held })
 
 /** The word for a status in a sentence: "present", "absent", "cancelled" or "excused". */
-fun attendanceWord(status: skywa1ker404.absencium.data.db.AttendanceStatus): String = status.name.lowercase()
+fun attendanceWord(status: skywa1ker404.absencium.data.db.AttendanceStatus): String =
+    if (status == AttendanceStatus.EXTRA) "extra class" else status.name.lowercase()
+
+/** Attended, so it is in the percentage as present: Present and an extra class. */
+fun AttendanceStatus.countsPresent(): Boolean = this == AttendanceStatus.PRESENT || this == AttendanceStatus.EXTRA
+
+/** Missed, so it is in the percentage as absent: Absent and a lecture skipped on purpose. Excused and Cancelled are not counted. */
+fun AttendanceStatus.countsAbsent(): Boolean = this == AttendanceStatus.ABSENT || this == AttendanceStatus.BUNKED
 
 /**
  * What the Undo offer says after one lecture's mark was set to [after] while [before] was logged: null when nothing was logged
@@ -92,8 +105,8 @@ fun CalendarData.monthlyAttendance(subjectId: Long, today: java.time.LocalDate, 
         val rows = mine[month].orEmpty()
         MonthAttendance(
             month = month,
-            present = rows.count { it.status == AttendanceStatus.PRESENT },
-            held = rows.count { it.status == AttendanceStatus.PRESENT || it.status == AttendanceStatus.ABSENT },
+            present = rows.count { it.status.countsPresent() },
+            held = rows.count { it.status.countsPresent() || it.status.countsAbsent() },
         )
     }
 }

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.domain.countsAbsent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import skywa1ker404.absencium.AppContainer
@@ -116,7 +117,7 @@ class AddEntryViewModel(private val container: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val absences: StateFlow<List<AttendanceEntity>> = container.database.attendanceDao().observeAll()
-        .map { list -> list.filter { it.status == AttendanceStatus.ABSENT } }
+        .map { list -> list.filter { it.status.countsAbsent() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _state = MutableStateFlow(AddEntryState())

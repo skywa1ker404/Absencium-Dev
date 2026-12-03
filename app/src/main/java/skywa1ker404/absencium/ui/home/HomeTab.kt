@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.home
 
+import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.components.emptyCard
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
@@ -227,7 +228,7 @@ fun HomeTab(
 
         // Days missed whose notes have not been collected yet; one tap goes to the Attendance tab, where each day can be filled in.
         val missingNotes = remember(data.attendance) {
-            data.attendance.count { it.status == skywa1ker404.absencium.data.db.AttendanceStatus.ABSENT && !it.notesCollected }
+            data.attendance.count { it.status.countsAbsent() && !it.notesCollected }
         }
         if (missingNotes > 0) {
             AppCard(modifier = Modifier.fillMaxWidth(), container = colors.tertiaryContainer, onClick = onOpenAttendance) {

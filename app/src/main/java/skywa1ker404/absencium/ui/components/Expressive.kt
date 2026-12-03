@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.components
 
+import skywa1ker404.absencium.domain.countsPresent
+import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.LocalQuality
 import androidx.compose.animation.animateColorAsState
@@ -102,7 +104,7 @@ fun AttendanceToggle(
     val q = LocalQuality.current
     val colors = MaterialTheme.colorScheme
     val position by animateFloatAsState(
-        targetValue = if (selected == AttendanceStatus.ABSENT) 1f else 0f,
+        targetValue = if (selected?.countsAbsent() == true) 1f else 0f,
         animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "toggleSlide",
     )
@@ -112,16 +114,16 @@ fun AttendanceToggle(
         label = "toggleAlpha",
     )
     val highlightColor by animateColorAsState(
-        targetValue = if (selected == AttendanceStatus.ABSENT) colors.errorContainer else colors.primaryContainer,
+        targetValue = if (selected?.countsAbsent() == true) colors.errorContainer else colors.primaryContainer,
         animationSpec = q.spring(stiffness = Spring.StiffnessMedium),
         label = "toggleColor",
     )
     val presentTint by animateColorAsState(
-        targetValue = if (selected == AttendanceStatus.PRESENT) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        targetValue = if (selected?.countsPresent() == true) colors.onPrimaryContainer else colors.onSurfaceVariant,
         label = "presentTint",
     )
     val absentTint by animateColorAsState(
-        targetValue = if (selected == AttendanceStatus.ABSENT) colors.onErrorContainer else colors.onSurfaceVariant,
+        targetValue = if (selected?.countsAbsent() == true) colors.onErrorContainer else colors.onSurfaceVariant,
         label = "absentTint",
     )
     // A double tap on the same half would log the status and then clear it again, so the second tap is ignored.

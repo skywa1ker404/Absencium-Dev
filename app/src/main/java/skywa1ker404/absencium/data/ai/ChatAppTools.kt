@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.countsPresent
+import skywa1ker404.absencium.domain.countsAbsent
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -357,7 +359,7 @@ ${NotePrompts.EDITOR}
             }
             if (removed == 0) fail("No holiday on that day.") else ok(if (removed == 1) "Moved the holiday to the Trash." else "Moved $removed holiday days to the Trash.")
         },
-        write("set_attendance", "Marks a subject PRESENT, ABSENT, CANCELLED or EXCUSED (a medical or approved absence, left out of the percentage like CANCELLED) on a date that is today or earlier. Marking the same status again does nothing.", mapOf("subject" to text("Subject name"), "date" to text("YYYY-MM-DD"), "status" to text("PRESENT, ABSENT or CANCELLED"), "weekday" to text("Weekday of that date, to double-check it")), required = listOf("subject", "date", "status")) { a ->
+        write("set_attendance", "Marks a subject PRESENT, ABSENT, CANCELLED, EXCUSED (a medical or approved absence, left out of the percentage like CANCELLED), BUNKED (skipped on purpose, counts as absent) or EXTRA (an extra class attended, counts as present) on a date that is today or earlier. Marking the same status again does nothing.", mapOf("subject" to text("Subject name"), "date" to text("YYYY-MM-DD"), "status" to text("PRESENT, ABSENT or CANCELLED"), "weekday" to text("Weekday of that date, to double-check it")), required = listOf("subject", "date", "status")) { a ->
             val s = subject(a.req("subject")) ?: return@write missing(a.req("subject"))
             val status = runCatching { AttendanceStatus.valueOf(a.req("status").trim().uppercase()) }.getOrNull() ?: return@write fail("Status must be PRESENT, ABSENT, CANCELLED or EXCUSED.")
             val d = date(a.req("date")) ?: return@write fail("Date must look like 2026-12-05.")
@@ -682,8 +684,8 @@ ${NotePrompts.EDITOR}
         val target = container.settingsState.value?.attendanceThresholdPercent ?: 75
         data.subjects.mapNotNull { s ->
             val rows = data.attendance.filter { it.subjectId == s.id }
-            val present = rows.count { it.status == AttendanceStatus.PRESENT }
-            val counted = present + rows.count { it.status == AttendanceStatus.ABSENT }
+            val present = rows.count { it.status.countsPresent() }
+            val counted = present + rows.count { it.status.countsAbsent() }
             if (counted >= 3 && present * 100.0 / counted < target) s.name to present * 100.0 / counted else null
         }.minByOrNull { it.second }?.let { (name, _) -> out += "How many lectures can I miss in $name?" }
         if (data.timetable.any { it.dayOfWeek == today.dayOfWeek }) out += "What lectures do I have today?"
@@ -981,8 +983,8 @@ ${NotePrompts.EDITOR}
         name?.trim()?.uppercase()?.let { n -> Priority.entries.firstOrNull { it.name == n } } ?: fallback
 
     private fun attendanceJson(s: SubjectEntity, rows: List<skywa1ker404.absencium.data.db.AttendanceEntity>, general: Int): JsonObject {
-        val present = rows.count { it.status == AttendanceStatus.PRESENT }
-        val absent = rows.count { it.status == AttendanceStatus.ABSENT }
+        val present = rows.count { it.status.countsPresent() }
+        val absent = rows.count { it.status.countsAbsent() }
         val cancelled = rows.count { it.status == AttendanceStatus.CANCELLED }
         val excused = rows.count { it.status == AttendanceStatus.EXCUSED }
         val counted = present + absent

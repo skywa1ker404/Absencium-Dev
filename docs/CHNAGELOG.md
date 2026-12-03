@@ -270,3 +270,4 @@ working on it
 - Added (branch Absencium-ai, CI green `47036663090`, Batch 47.2, row 6.13): the Add a lecture page can save one time and carry on with the same subject for another day and time.
 - Fixed (branch Absencium-ai, CI pending, Batch 47.3): the hold-a-day menu in the calendar is solid and readable, using the app's menu.
 - Added (branch Absencium-ai, CI pending, Batch 47.4, row 7.4): Attendance insights shows each subject's last six months as small bars and counts excused days.
+- Added (branch Absencium-ai, CI pending, Batch 48.1, rows 7.2 and 7.4): Bunked and Extra class attendance statuses, counted in every percentage and shown in the insights.

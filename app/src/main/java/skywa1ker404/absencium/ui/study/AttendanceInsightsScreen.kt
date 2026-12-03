@@ -77,7 +77,8 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
                 )
                 val excused = data?.attendance.orEmpty().count { it.subjectId == item.subject.id && it.status == skywa1ker404.absencium.data.db.AttendanceStatus.EXCUSED }
                 Text(
-                    text = "Goal $goal% · ${item.present} present, ${item.absent} absent, ${item.cancelled} cancelled" + if (excused > 0) ", $excused excused" else "",
+                    text = "Goal $goal% · ${item.present} present, ${item.absent} absent, ${item.cancelled} cancelled" + (if (excused > 0) ", $excused excused" else "") +
+                        (if (item.bunked > 0) ", ${item.bunked} bunked" else "") + (if (item.extra > 0) ", ${item.extra} extra" else ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )

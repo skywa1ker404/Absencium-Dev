@@ -17,7 +17,12 @@ import java.util.UUID
 /** What kind of session a timetable slot is. Practicals, labs and tutorials show their own label. */
 enum class LectureType { LECTURE, PRACTICAL, LAB, TUTORIAL }
 
-enum class AttendanceStatus { PRESENT, ABSENT, CANCELLED, EXCUSED }
+/**
+ * EXTRA is an extra class that was attended (not in the timetable); it counts like Present.
+ * BUNKED is a lecture skipped on purpose; it counts like Absent but is told apart in the analytics.
+ * Excused and Cancelled are left out of the percentage.
+ */
+enum class AttendanceStatus { PRESENT, ABSENT, CANCELLED, EXCUSED, EXTRA, BUNKED }
 
 /** DRAFT is a note that was saved from the Create New Entry screen but is not filed in its folder yet. */
 enum class NoteStatus { ACTIVE, FINISHED, DRAFT }
