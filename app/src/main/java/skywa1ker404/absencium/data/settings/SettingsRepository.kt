@@ -141,6 +141,8 @@ class SettingsRepository(context: Context) {
 
     suspend fun setAttendanceUnitMinutes(minutes: Int) = write(Keys.ATTENDANCE_UNIT_MINUTES, minutes.coerceIn(0, 240))
 
+    suspend fun setExactReminders(value: Boolean) = write(Keys.EXACT_REMINDERS, value)
+
     suspend fun setRemindExamHour(hour: Int) = write(Keys.REMIND_EXAM_HOUR, hour.coerceIn(0, 23))
 
     suspend fun setRemindLowAttendanceHour(hour: Int) = write(Keys.REMIND_LOW_ATTENDANCE_HOUR, hour.coerceIn(0, 23))
@@ -272,6 +274,7 @@ class SettingsRepository(context: Context) {
         val REMIND_LECTURE_MINUTES = intPreferencesKey("remind_lecture_minutes")
         val REMIND_EXAM_DAYS = intPreferencesKey("remind_exam_days")
         val REMIND_LOW_ATTENDANCE = booleanPreferencesKey("remind_low_attendance")
+        val EXACT_REMINDERS = booleanPreferencesKey("exact_reminders")
         val REMIND_EXAM_HOUR = intPreferencesKey("remind_exam_hour")
         val SEMESTER_START = stringPreferencesKey("semester_start")
         val SEMESTER_END = stringPreferencesKey("semester_end")
@@ -302,11 +305,11 @@ class SettingsRepository(context: Context) {
         val BOOLEANS = setOf(
             ONBOARDING_COMPLETE, INTRO_SEEN, LIQUID_GLASS, FROSTED_OVERLAYS, PURE_BLACK, AVATAR_FRAME, HAPTICS_ENABLED, BOTTOM_BAR_ANCHORED, BOTTOM_BAR_LABELS, EXAM_MODE_AUTO_SILENCE, ASK_AI_ENABLED,
             SEARCH_IMAGES_ENABLED, GENERATE_IMAGES_ENABLED,
-            MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE,
+            MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE, EXACT_REMINDERS,
         ).map { it.name }.toSet()
         val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS, REMIND_EXAM_HOUR, REMIND_LOW_ATTENDANCE_HOUR, PRACTICAL_WEIGHT, ATTENDANCE_UNIT_MINUTES).map { it.name }.toSet()
         val STRINGS = setOf(
-            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE,
+            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE, SEMESTER_START, SEMESTER_END,
         ).map { it.name }.toSet()
     }
 
@@ -361,6 +364,7 @@ class SettingsRepository(context: Context) {
             remindLectureMinutes = this[Keys.REMIND_LECTURE_MINUTES] ?: defaults.remindLectureMinutes,
             remindExamDays = this[Keys.REMIND_EXAM_DAYS] ?: defaults.remindExamDays,
             remindLowAttendance = this[Keys.REMIND_LOW_ATTENDANCE] ?: defaults.remindLowAttendance,
+            exactReminders = this[Keys.EXACT_REMINDERS] ?: defaults.exactReminders,
             remindExamHour = this[Keys.REMIND_EXAM_HOUR] ?: defaults.remindExamHour,
             semesterStart = this[Keys.SEMESTER_START] ?: defaults.semesterStart,
             semesterEnd = this[Keys.SEMESTER_END] ?: defaults.semesterEnd,

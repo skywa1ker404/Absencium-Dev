@@ -33,7 +33,6 @@ import java.time.ZoneId
  * exact-alarm permission is needed and the battery is spared; a reminder can arrive a little late, never early.
  */
 object ReminderScheduler {
-    private const val CHANNEL = "reminders"
     private const val ACTION = "skywa1ker404.absencium.REMINDER"
 
     /** Works out the next reminder from the current settings and records, and sets (or cancels) the alarm. */
@@ -51,7 +50,10 @@ object ReminderScheduler {
             return
         }
         val at = next.at.atZone(AppClock.zone()).toInstant().toEpochMilli()
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, next))
+        // Inexact unless the student chose exact reminders and Android allows them; then it quietly falls back to inexact.
+        val exact = settings.exactReminders && (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
+        if (exact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, next))
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, next))
         DebugLogger.i("Reminders", "Next ${next.kind} reminder at ${next.at}")
     }
 
@@ -76,9 +78,9 @@ object ReminderScheduler {
             body = lowAttendanceText(container.calendarRepository.data.first(), container.settingsRepository.settings.first()) ?: return
         }
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
+        NotificationChannels.ensure(context)
         val open = PendingIntent.getActivity(context, 1, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val notification = NotificationCompat.Builder(context, NotificationChannels.forKind(kind))
             .setSmallIcon(R.drawable.ic_logo_a)
             .setContentTitle(title)
             .setContentText(body)

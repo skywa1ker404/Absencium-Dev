@@ -93,13 +93,33 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
                 label = { Text("Tell me when an answer is ready") },
             )
         }
+        SectionTitle("Timing")
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExpressiveChip(selected = !settings.exactReminders, onClick = { viewModel.setExactReminders(false) }, label = { Text("Saves battery") })
+            ExpressiveChip(
+                selected = settings.exactReminders,
+                onClick = {
+                    viewModel.setExactReminders(true)
+                    // Android 12 and newer ask the student to allow exact alarms on a settings page of their own.
+                    val alarms = context.getSystemService(android.app.AlarmManager::class.java)
+                    if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) {
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + context.packageName)),
+                            )
+                        }
+                    }
+                },
+                label = { Text("On the minute") },
+            )
+        }
         if (denied) {
             AppCard(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), container = MaterialTheme.colorScheme.errorContainer) {
                 Text("Notifications are blocked for Absencium. Allow them in the phone's app settings to get reminders.", color = MaterialTheme.colorScheme.onErrorContainer)
             }
         }
         HintText(
-            "Reminders use one low-battery alarm and may arrive a few minutes late on some phones. They are set again after a restart, a time change or an update. Nothing is sent anywhere.",
+            "\"Saves battery\" uses one low-battery alarm, so a reminder may arrive a few minutes late. \"On the minute\" needs Android's permission for exact alarms and falls back to the battery-saving alarm until it is allowed. They are set again after a restart, a time change or an update. Nothing is sent anywhere.",
             modifier = Modifier.padding(top = 12.dp),
         )
     }

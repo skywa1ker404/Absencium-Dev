@@ -96,6 +96,8 @@ data class AppSettings(
     val remindLowAttendance: Boolean = false,
     /** The hour of day (0 to 23) for the exam reminder and for the low-attendance alert. */
     val remindExamHour: Int = 8,
+    /** Off by default: reminders use an inexact, battery-friendly alarm. On asks Android to allow exact alarms. */
+    val exactReminders: Boolean = false,
     /** How many lectures a practical or a lab counts as in the attendance percentage (1 means the same as a lecture). */
     /** The semester's first and last day as ISO dates, or "" when not set. When set, attendance counts only lectures inside it. */
     val semesterStart: String = "",
