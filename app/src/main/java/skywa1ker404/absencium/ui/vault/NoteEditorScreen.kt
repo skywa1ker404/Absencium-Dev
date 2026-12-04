@@ -399,9 +399,11 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
             delay(200)
         }
     }
+    var micBlocked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.startRecording() else viewModel.micDenied()
+        if (granted) viewModel.startRecording() else micBlocked = true
     }
+    if (micBlocked) skywa1ker404.absencium.ui.components.PermissionDeniedDialog("The microphone is blocked for Absencium, so it cannot record. Allow it in the phone's app settings.") { micBlocked = false }
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
     fun startRecord() {

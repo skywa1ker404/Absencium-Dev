@@ -68,6 +68,18 @@ fun StorageLocationSection(viewModel: StorageViewModel) {
     val path = state.path
     if (path != null) {
         HintText("Current location: $path")
+    } else if (state.mode == NotesStorageMode.CUSTOM_FOLDER) {
+        // The chosen folder was moved or deleted, or Android took its access back (a cleared app, a restored phone, another file manager).
+        AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), container = MaterialTheme.colorScheme.errorContainer) {
+            Text(
+                "Absencium can no longer open the notes folder you chose. It may have been moved or deleted, or Android removed the access. Nothing was deleted; choose the folder again, or use the app folder.",
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Row(modifier = Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton(text = "Choose again", tonal = true, compact = true, onClick = { folderPicker.launch(null) })
+                PillButton(text = "Use the app folder", tonal = true, compact = true, onClick = { viewModel.useAppFiles() })
+            }
+        }
     }
     val message = state.message
     if (message != null) MessageCard(message)

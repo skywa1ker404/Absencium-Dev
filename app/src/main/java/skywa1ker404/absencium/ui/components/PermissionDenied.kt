@@ -37,3 +37,16 @@ fun PermissionDeniedCard(message: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The same explanation as [PermissionDeniedCard], as a dialog, for screens with no room for a card. */
+@Composable
+fun PermissionDeniedDialog(message: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Permission needed") },
+        text = { Text(message) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { openAppSettings(context); onDismiss() }) { Text("Open app settings") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Not now") } },
+    )
+}
