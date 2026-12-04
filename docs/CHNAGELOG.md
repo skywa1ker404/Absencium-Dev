@@ -282,13 +282,13 @@ working on it
 - Added (branch Absencium-ai, CI green `47270312055`, Batch 49.5, row 5.7): one permission explainer with a button to the app's settings, used for blocked notifications and the microphone.
 - Added (branch Absencium-ai, CI green `47270354867`, Batch 49.6, rows 5.7 and 5.9): motion calms itself in Battery Saver and when the phone is hot; the microphone has the permission card.
 - Added (branch Absencium-ai, CI green `47274588597`, Batch 49.7, rows 7.9 and 5.6): the Home attendance card opens the Log attendance popup, which can be dragged up to about 85 % of the screen to show the latest marked days; `docs/ROADMAP.md` lists the Android-version features.
-- Added (branch Absencium-ai, CI pending, Batch 49.8, row 7.5): the Semester archive saves a snapshot of the attendance counts and compares past semesters, with the change in points since the one before; in Settings, General.
-- Added (branch Absencium-ai, CI pending, Batch 49.9, row 5.8): Custom colours in Settings, Appearance: pick a theme from hex codes with a live preview.
-- Added (branch Absencium-ai, CI pending, Batch 49.10, rows 7.1 and 7.7): tests for the leap day, month ends, the new year and rounding in attendance.
-- Fixed (branch Absencium-ai, CI pending, Batch 49.11, row 5.5): text typed in the subject, timetable, exam, flashcard, syllabus and profile forms is kept when Android closes the app in the background.
-- Added (branch Absencium-ai, CI pending, Batch 49.12, row 7.9): the Profile attendance cards open an attendance log popup that can be dragged up to about 85 % of the screen.
-- Added (branch Absencium-ai, CI pending, Batch 49.13, row 5.9): a Subtle haptics switch that keeps only the lightest tick.
-- Changed (branch Absencium-ai, CI pending, Batch 49.14, rows 5.9 and 5.4): short transitions are quick when motion is calmed; Edit profile asks before discarding typed changes.
-- Added (branch Absencium-ai, CI pending, Batch 49.15, row 5.1): choose the first day of the week in Settings, General; the calendar and weekly figures follow it.
-- Added (branch Absencium-ai, CI pending, Batch 49.16, row 7.8): Attendance insights can skip the lectures that fall on exam days in the what-if.
+- Added (branch Absencium-ai, CI green `47316068615`, Batch 49.8, row 7.5): the Semester archive saves a snapshot of the attendance counts and compares past semesters, with the change in points since the one before; in Settings, General.
+- Added (branch Absencium-ai, CI green `47316231597`, Batch 49.9, row 5.8): Custom colours in Settings, Appearance: pick a theme from hex codes with a live preview.
+- Added (branch Absencium-ai, CI green `47316547765`, Batch 49.10, rows 7.1 and 7.7): tests for the leap day, month ends, the new year and rounding in attendance.
+- Fixed (branch Absencium-ai, CI green `47316611217`, Batch 49.11, row 5.5): text typed in the subject, timetable, exam, flashcard, syllabus and profile forms is kept when Android closes the app in the background.
+- Added (branch Absencium-ai, CI green `47316898812`, Batch 49.12, row 7.9): the Profile attendance cards open an attendance log popup that can be dragged up to about 85 % of the screen.
+- Added (branch Absencium-ai, CI green `47316986752`, Batch 49.13, row 5.9): a Subtle haptics switch that keeps only the lightest tick.
+- Changed (branch Absencium-ai, CI green `47317136422`, Batch 49.14, rows 5.9 and 5.4): short transitions are quick when motion is calmed; Edit profile asks before discarding typed changes.
+- Added (branch Absencium-ai, CI green `47317234877`, Batch 49.15, row 5.1): choose the first day of the week in Settings, General; the calendar and weekly figures follow it.
+- Added (branch Absencium-ai, CI green `47317330502`, Batch 49.16, row 7.8): Attendance insights can skip the lectures that fall on exam days in the what-if.
 - Added (branch Absencium-ai, CI pending, Batch 49.17, row 5.7): Settings, Storage explains a notes folder that can no longer be opened and offers to choose it again; a blocked microphone in the note editor explains itself.
