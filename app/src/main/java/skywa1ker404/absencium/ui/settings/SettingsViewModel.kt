@@ -43,6 +43,7 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setRemindLowAttendance(value: Boolean) = launch { repository.setRemindLowAttendance(value) }
 
     fun setSemesterDates(start: String, end: String) = launch { repository.setSemesterDates(start, end) }
+    fun setSemesterArchive(value: String) = launch { repository.setSemesterArchive(value) }
 
     fun setPracticalWeight(weight: Int) = launch { repository.setPracticalWeight(weight) }
 

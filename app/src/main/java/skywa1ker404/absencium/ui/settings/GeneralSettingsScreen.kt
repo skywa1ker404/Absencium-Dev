@@ -48,6 +48,7 @@ fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
     AttendanceSections(settings, viewModel)
     LectureWeightSections(settings, viewModel)
     SemesterSection(settings, viewModel)
+    if (settings.semesterManagerEnabled) SemesterArchiveSection(settings, viewModel)
     GeneralMoreSections(settings, viewModel)
 }
 
