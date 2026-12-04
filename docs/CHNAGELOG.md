@@ -275,8 +275,9 @@ working on it
 - Added (branch Absencium-ai, CI green `47134173181`, Batch 48.3, row 7.5): optional semester dates in Settings, General; attendance counts only inside them, and the insights show what is left until the semester ends.
 - Fixed (branch Absencium-ai, CI green `47134173181`, Batch 48.3): the first run failed to compile (`GeneralSettingsScreen.kt:129`, missing `setValue` import); added the import.
 - Added (branch Absencium-ai, CI green `47134332398`, Batch 48.4, rows 7.2 and 7.8): an Attend-more what-if beside Miss-more on one shared calculator; a day made a holiday after marking no longer counts; duplicate holidays on one date are ignored.
-- Changed (branch Absencium-ai, CI pending, Batch 49.1, row 5.3): one app clock (`AppClock`) for today, now and the time zone across the app.
-- Fixed (branch Absencium-ai, CI pending, Batch 49.2, row 5.5): the study timers keep running by the clock and survive rotation and the app being closed in the background.
-- Added (branch Absencium-ai, CI pending, Batch 49.3, row 5.6): a notification channel for each kind of reminder, and an opt-in exact-alarm setting; semester dates now travel in backups.
-- Added (branch Absencium-ai, CI pending, Batch 49.4, row 5.9): a Reduce motion switch in Settings, General that also follows Android's "Remove animations", Battery Saver and a hot phone; no bounce and no looping animations.
-- Added (branch Absencium-ai, CI pending, Batch 49.5, row 5.7): one permission explainer with a button to the app's settings, used for blocked notifications and the microphone.
+- Changed (branch Absencium-ai, CI green `47269896693`, Batch 49.1, row 5.3): one app clock (`AppClock`) for today, now and the time zone across the app.
+- Fixed (branch Absencium-ai, CI green `47269971722`, Batch 49.2, row 5.5): the study timers keep running by the clock and survive rotation and the app being closed in the background.
+- Added (branch Absencium-ai, CI green `47270053895`, Batch 49.3, row 5.6): a notification channel for each kind of reminder, and an opt-in exact-alarm setting; semester dates now travel in backups.
+- Added (branch Absencium-ai, CI green `47270312055`, Batch 49.4, row 5.9): a Reduce motion switch in Settings, General that also follows Android's "Remove animations", Battery Saver and a hot phone; no bounce and no looping animations.
+- Added (branch Absencium-ai, CI green `47270312055`, Batch 49.5, row 5.7): one permission explainer with a button to the app's settings, used for blocked notifications and the microphone.
+- Added (branch Absencium-ai, CI green `47270354867`, Batch 49.6, rows 5.7 and 5.9): motion calms itself in Battery Saver and when the phone is hot; the microphone has the permission card.
