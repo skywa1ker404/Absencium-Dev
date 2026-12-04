@@ -131,6 +131,14 @@ class SettingsRepository(context: Context) {
 
     suspend fun setRemindLowAttendance(value: Boolean) = write(Keys.REMIND_LOW_ATTENDANCE, value)
 
+    /** Saves the colours and switches the engine to Custom in one write, so the theme changes at once. */
+    suspend fun setCustomColors(value: String) {
+        dataStore.edit {
+            it[Keys.CUSTOM_COLORS] = value
+            it[Keys.COLOR_ENGINE] = ColorEngine.CUSTOM.name
+        }
+    }
+
     suspend fun setSemesterArchive(value: String) = write(Keys.SEMESTER_ARCHIVE, value)
 
     suspend fun setSemesterDates(start: String, end: String) {
@@ -283,6 +291,7 @@ class SettingsRepository(context: Context) {
         val SEMESTER_START = stringPreferencesKey("semester_start")
         val SEMESTER_END = stringPreferencesKey("semester_end")
         val SEMESTER_ARCHIVE = stringPreferencesKey("semester_archive")
+        val CUSTOM_COLORS = stringPreferencesKey("custom_colors")
         val PRACTICAL_WEIGHT = intPreferencesKey("practical_weight")
         val ATTENDANCE_UNIT_MINUTES = intPreferencesKey("attendance_unit_minutes")
         val REMIND_LOW_ATTENDANCE_HOUR = intPreferencesKey("remind_low_attendance_hour")
@@ -314,7 +323,7 @@ class SettingsRepository(context: Context) {
         ).map { it.name }.toSet()
         val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS, REMIND_EXAM_HOUR, REMIND_LOW_ATTENDANCE_HOUR, PRACTICAL_WEIGHT, ATTENDANCE_UNIT_MINUTES).map { it.name }.toSet()
         val STRINGS = setOf(
-            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE, SEMESTER_START, SEMESTER_END, SEMESTER_ARCHIVE,
+            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE, SEMESTER_START, SEMESTER_END, SEMESTER_ARCHIVE, CUSTOM_COLORS,
         ).map { it.name }.toSet()
     }
 
@@ -375,6 +384,7 @@ class SettingsRepository(context: Context) {
             semesterStart = this[Keys.SEMESTER_START] ?: defaults.semesterStart,
             semesterEnd = this[Keys.SEMESTER_END] ?: defaults.semesterEnd,
             semesterArchive = this[Keys.SEMESTER_ARCHIVE] ?: defaults.semesterArchive,
+            customColors = this[Keys.CUSTOM_COLORS] ?: defaults.customColors,
             practicalWeight = this[Keys.PRACTICAL_WEIGHT] ?: defaults.practicalWeight,
             attendanceUnitMinutes = this[Keys.ATTENDANCE_UNIT_MINUTES] ?: defaults.attendanceUnitMinutes,
             remindLowAttendanceHour = this[Keys.REMIND_LOW_ATTENDANCE_HOUR] ?: defaults.remindLowAttendanceHour,

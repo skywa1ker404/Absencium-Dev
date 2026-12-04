@@ -236,11 +236,12 @@ fun AbsenciumTheme(
     // Liquid Glass is a layer on top of the active theme; it needs Android 12 for the blur and Quality mode for the cost.
     val glassActive = settings.liquidGlass && quality.blurEnabled && isMonetAndBlurSupported
 
-    val colorScheme: ColorScheme = remember(engine, isDark, settings.themePreset, settings.themeMode, settings.pureBlack, settings.appStyle, glassActive, context, LocalConfiguration.current) {
+    val colorScheme: ColorScheme = remember(engine, isDark, settings.customColors, settings.themePreset, settings.themeMode, settings.pureBlack, settings.appStyle, glassActive, context, LocalConfiguration.current) {
         val generated = if (settings.appStyle == AppStyle.DOT_MATRIX) dotMatrixScheme(isDark) else when (engine) {
             // The system's own scheme: the wallpaper colour picked in Wallpaper & style, light or dark.
             ColorEngine.MONET_WALLPAPER -> if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             ColorEngine.DEFAULT_PALETTE -> (if (isDark) DefaultPalette.dark else DefaultPalette.light).toColorScheme(isDark)
+            ColorEngine.CUSTOM -> (parseCustomColors(settings.customColors)?.variant(isDark) ?: (if (isDark) DefaultPalette.dark else DefaultPalette.light)).toColorScheme(isDark)
             ColorEngine.PRESET -> {
                 val (variantIsDark, variant) = settings.themePreset.palette().variantFor(isDark)
                 variant.toColorScheme(variantIsDark)

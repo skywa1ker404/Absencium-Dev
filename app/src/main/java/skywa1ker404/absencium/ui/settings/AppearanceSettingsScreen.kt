@@ -46,6 +46,9 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import skywa1ker404.absencium.data.settings.AppSettings
 import skywa1ker404.absencium.data.settings.ColorEngine
+import skywa1ker404.absencium.ui.theme.variant
+import skywa1ker404.absencium.ui.theme.toHex
+import skywa1ker404.absencium.ui.theme.parseCustomColors
 import skywa1ker404.absencium.data.settings.ThemeMode
 import skywa1ker404.absencium.data.settings.ThemePreset
 import skywa1ker404.absencium.data.settings.VisualQuality
@@ -111,6 +114,7 @@ fun AppearanceSections(settings: AppSettings, viewModel: SettingsViewModel) {
             onGlassToggle = viewModel::setLiquidGlass,
             onFrostedToggle = viewModel::setFrostedOverlays,
             showGlass = false,
+            onCustomColors = viewModel::setCustomColors,
         )
     }
 
@@ -477,7 +481,9 @@ fun ColorEngineChoices(
     onGlassToggle: (Boolean) -> Unit,
     onFrostedToggle: (Boolean) -> Unit,
     showGlass: Boolean = true,
+    onCustomColors: ((String) -> Unit)? = null,
 ) {
+    var showCustom by remember { mutableStateOf(false) }
     var showPresets by remember { mutableStateOf(false) }
     val isDark = isDarkTheme(settings)
     val monet = monetPreview(isDark)
@@ -509,8 +515,30 @@ fun ColorEngineChoices(
             ColorEngine.MONET_WALLPAPER ->
                 if (isMonetAndBlurSupported) ColorEngine.MONET_WALLPAPER.description() else REQUIRES_ANDROID_12
             ColorEngine.PRESET -> "${settings.themePreset.palette().name}. Tap Presets to change."
+            ColorEngine.CUSTOM -> ColorEngine.CUSTOM.description()
         },
     )
+    if (onCustomColors != null) {
+        val custom = parseCustomColors(settings.customColors)
+        AppCard(modifier = Modifier.fillMaxWidth(), onClick = { showCustom = true }, highlighted = settings.colorEngine == ColorEngine.CUSTOM) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(60.dp).clip(RoundedCornerShape(18.dp))) {
+                    MiniScreen((custom?.variant(isDark) ?: (if (isDark) DefaultPalette.dark else DefaultPalette.light)).previewColors())
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Custom colours", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(
+                        if (custom == null) "Pick your own colours with hex codes" else "#" + custom.primary.toHex(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+    if (showCustom && onCustomColors != null) {
+        CustomColorsPopup(stored = settings.customColors, isDark = isDark, onApply = { onCustomColors(it); showCustom = false }, onDismiss = { showCustom = false })
+    }
     if (showGlass) {
         val glassHelper = when {
             !isMonetAndBlurSupported -> "Needs Android 12 or newer"

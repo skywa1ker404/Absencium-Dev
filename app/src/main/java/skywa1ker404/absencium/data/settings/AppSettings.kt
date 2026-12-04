@@ -35,6 +35,9 @@ enum class ColorEngine {
 
     /** One of the schemes on the Presets page, see [AppSettings.themePreset]. */
     PRESET,
+
+    /** The student's own hex colours, see [AppSettings.customColors]. */
+    CUSTOM,
 }
 
 /** Every user setting that is not stored in the database. */
@@ -105,6 +108,8 @@ data class AppSettings(
     val semesterEnd: String = "",
     /** Archived semesters, one per line (see `domain/SemesterArchive.kt`). */
     val semesterArchive: String = "",
+    /** "primary,secondary,tertiary" as hex digits for the Custom colour engine; the last two may be empty. */
+    val customColors: String = "",
     val practicalWeight: Int = 1,
     /** When above 0, a class counts as its length divided by this many minutes (rounded, at least 1); 0 counts every class as 1. */
     val attendanceUnitMinutes: Int = 0,

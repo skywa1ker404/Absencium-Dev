@@ -22,12 +22,14 @@ fun ColorEngine.label(): String = when (this) {
     ColorEngine.DEFAULT_PALETTE -> "Default Theme"
     ColorEngine.MONET_WALLPAPER -> "Monet"
     ColorEngine.PRESET -> "Presets"
+    ColorEngine.CUSTOM -> "Custom colours"
 }
 
 fun ColorEngine.description(): String = when (this) {
     ColorEngine.DEFAULT_PALETTE -> "Calm greens and earth tones"
     ColorEngine.MONET_WALLPAPER -> "Colours from your wallpaper (Material You)"
     ColorEngine.PRESET -> "Catppuccin, Dracula, Nord and more"
+    ColorEngine.CUSTOM -> "Your own hex colours"
 }
 
 const val REQUIRES_ANDROID_12 = "Not supported by your Android version (needs Android 12 or newer)"
