@@ -1,6 +1,6 @@
 Absencium: plan and status
 
-**What we are building.** Absencium is an offline-first Android study companion (Kotlin, Jetpack Compose, Material 3 Expressive, Room, minSdk 28 on branch `Absencium-ai`, 26 on `main` until it is merged). It tracks attendance, timetable, exams, holidays, tasks and reminders, and keeps notes and study material in a Vault of subject folders. A block-based note editor and a per-subject syllabus tree link notes, past papers and guides to topics. Optional AI (your own API keys) helps with extraction, notes and chat. Everything works without a network. There is no sync; sharing comes after 1.0. Built only by GitHub Actions in `skywa1ker404/Absencium-Dev`; the stable `Absencium` repo stays empty until you approve 1.0.0. GPL-3.0.
+**What we are building.** Absencium is an offline-first Android study companion (Kotlin, Jetpack Compose, Material 3 Expressive, Room, minSdk 28). It tracks attendance, timetable, exams, holidays, tasks and reminders, and keeps notes and study material in a Vault of subject folders. A block-based note editor and a per-subject syllabus tree link notes, past papers and guides to topics. Optional AI (your own API keys) helps with extraction, notes and chat. Everything works without a network. There is no sync; sharing comes after 1.0. Built only by GitHub Actions in `skywa1ker404/Absencium-Dev`; the stable `Absencium` repo stays empty until you approve 1.0.0. GPL-3.0.
 
 # Absencium TODO list
 
@@ -819,13 +819,13 @@ The consistency sweep that needs most features in place.
 | # | Task | Status |
 | - | --- | --- |
 | 16.1 | Regression tests and the full device test list: fresh install, upgrade with data, permission denial, force-stop, reboot, backup and restore, airplane mode, language and theme switching, font and display size, 12/24 h, create/edit/save/discard/delete/restore, midnight, month/year and leap day, rapid taps, nearly full storage, interrupted backup or import, migrations | pending |
-| 16.2 | Dev CI green on both jobs and the APK report checked | pending |
+| 16.2 | Dev CI green on both jobs and the APK report checked | CI green on the release commit (see 16.8) |
 | 16.3 | Signing: stable key and the four secrets are set (reported by Anakin); the stable certificate SHA-256 is in `release/stable/release-notes/v1.0.0.md`. Not verifiable from here | owner reports done |
-| 16.4 | Dev README, stable README and `release-notes/v1.0.0.md` reviewed by Anakin (drafted) | drafted |
-| 16.5 | Run `scripts/export_stable.sh` into a temporary folder and check every link and asset (passed once, repeat before release) | pending |
+| 16.4 | Dev README, stable README and `release-notes/v1.0.0.md` reviewed by Anakin | rewritten 051226 to match the app (Android 9+, reminders, permissions, features); minSdk 28 |
+| 16.5 | Run `scripts/export_stable.sh` into a temporary folder and check every link and asset (passed once, repeat before release) | DONE 051226: all links resolve, no keystore |
 | 16.6 | Licence audit: ScanCode run by Anakin, licence assets inside the APK checked by Anakin, remaining items in `docs/LICENSE_AUDIT.md` cleared | pending |
 | 16.7 | ~~Add the GPL-3.0 LICENSE (needs approval)~~ added by Anakin (commit 3adf0bb); its SHA-256 matches gnu.org's gpl-3.0.txt | done by owner |
-| 16.8 | On approval only: publish to `Absencium`, run the stable workflow, publish the verified release, update `data/projects.json` in `skywa1ker404.github.io` (text only) | pending |
+| 16.8 | On approval only: publish to `Absencium`, run the stable workflow, publish the verified release, update `data/projects.json` in `skywa1ker404.github.io` (text only) | approved by Anakin 051226; in progress |
 | 16.9 | After approval: clear files that are no longer used (see "Cleanup proposal" below) | needs approval |
 
 **Tests:** The release checklist above, on a real phone, from the signed APK. · **Effort:** M · **Gate:** Anakin's explicit approval

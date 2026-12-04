@@ -4,7 +4,7 @@
 
 <p><strong>Your student companion.</strong></p>
 
-<p>Attendance · Missed-class notes · Calendar · Exam countdown</p>
+<p>Attendance · Notes · Calendar · Exams · Reminders</p>
 
 <img src=".github/hero.png" alt="Illustration for Absencium, a student companion app" width="100%">
 
@@ -13,7 +13,7 @@
 <p>
   <a href="https://github.com/skywa1ker404/Absencium/releases/latest"><img src="https://img.shields.io/github/v/release/skywa1ker404/Absencium?style=flat&logo=github&label=Latest%20Release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-GPL--3.0-blue?style=flat" alt="GPL-3.0 licence"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 8.0 and newer">
+  <img src="https://img.shields.io/badge/Android-9.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 9.0 and newer">
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat&logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
 </p>
 
@@ -25,7 +25,7 @@ Absencium is a student-focused Android app built to make academic life a little 
 > Absencium is an independent project and is not affiliated with any educational institution. The pictures in this README are illustrations drawn for the project, not screenshots.
 
 > [!WARNING]
-> **This is the first release and it is a young app.** Do not rely on it as the only record of your attendance. Use **Settings → Storage & Data → Backup** regularly, and read the release notes before installing an update.
+> **This is the first stable release and it is a young app.** Do not rely on it as the only record of your attendance. Use **Settings → Storage & Data → Backup** regularly, and read the release notes before installing an update.
 
 ---
 
@@ -40,16 +40,19 @@ Absencium is a student-focused Android app built to make academic life a little 
 ## What it does today
 
 - **Home**: a summary with the subjects to watch, what is next, and an exam countdown.
-- **Attendance and calendar**: mark lectures present or absent, see your attendance percentage, manage a timetable, holidays (including Saturday and Sunday switches) and exams.
-- **Vault**: notes organised by subject. Write notes, attach photos, save unfinished entries as drafts, and store guide or answer PDFs. A notes-collected tracker covers days you were absent.
-- **Search** across notes, PDFs and exams.
-- **Optional AI help** (off until you set it up): connect your own provider and key to turn photos, text and YouTube videos into notes (Gemini reads a video link directly; other providers take a pasted transcript). Providers listed in the app: OpenAI, Anthropic Claude, Google Gemini, OpenRouter, Groq, Ollama (your own server) and a custom endpoint.
-- **Look and feel**: Material 3 Expressive design, a floating pill navigation bar, light and dark modes, Monet colours on Android 12 and newer, many colour schemes, and an optional frosted "Liquid Glass" style with a Performance mode for slower phones.
-- **Backup and restore** of your data to a file you choose.
+- **Attendance and calendar**: mark lectures present, absent, excused, extra or bunked, see your percentage per subject and overall, and work from a timetable with holidays (including Saturday and Sunday switches), exams and a choice of the first day of the week. "What if" planning shows how many lectures you can miss or must attend, including the lectures that fall on exam days. Fill in earlier attendance in one step, and keep a snapshot of each finished semester to compare them.
+- **Reminders** (off until you choose): before a lecture, before an exam, and when attendance falls under your goal. They use one battery-friendly alarm, or exact alarms if you allow them.
+- **Vault**: notes organised by subject with a block editor, photos, sketches, recordings, drafts, guide and answer PDFs, a syllabus tree, flashcards, a focus timer and a planner. Deleted items go to a trash you can restore from.
+- **Search** across notes, PDFs, topics, flashcards and exams.
+- **Optional AI help** (off until you turn on AI Features and set up a provider with your own key): chat, and turning photos, text and PDFs into notes. Nothing is sent until you press an AI button.
+- **Look and feel**: Material 3 Expressive design, light and dark modes, Monet colours on Android 12 and newer, many colour presets or your own hex colours, and an optional frosted "Liquid Glass" style with a Performance mode for slower phones. A Reduce motion switch calms animations, and Battery Saver does the same automatically.
+- **Backup and restore** of your data to a file you choose, with the parts you pick and an optional password.
 
 ### Not in this release
 
-Reminders and notifications, home-screen widgets and several API keys per AI provider do not exist yet.
+Home-screen widgets and sharing between students do not exist yet.
+
+---
 
 ---
 
@@ -70,14 +73,14 @@ Or add the repository to Obtainium:
 > [!WARNING]
 > Download APKs only from this repository. A copy from anywhere else may be modified. Updates install over the app only if they are signed with the same key.
 
-Requires **Android 8.0 (API 26)** or newer. Monet colours and Liquid Glass need Android 12 or newer; the lens effect of the navigation bar needs Android 13.
+Requires **Android 9.0 (API 28)** or newer. Monet colours and Liquid Glass need Android 12 or newer; the lens effect of the navigation bar needs Android 13.
 
 ---
 
 ## Privacy
 
 - Your notes, attendance, subjects and settings are stored **on your device**. There is no Absencium account and no server of ours.
-- The app has no advertising and no analytics. Its only permission is `INTERNET`, which is used by the optional AI features and by nothing else.
+- The app has no advertising and no analytics. Its permissions are `INTERNET` (only for the optional AI features), `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (reminders, and setting them again after a restart), `SCHEDULE_EXACT_ALARM` on Android 12 only (the optional "on the minute" reminders) and `RECORD_AUDIO` (asked only when you make a recording).
 - If you turn on AI, the text, images or transcripts you choose to send go to the provider you picked, under that provider's terms. Your API key is stored encrypted on the device and is not written to the debug log.
 - Plain `http://` is allowed so you can use a server on your own network (for example Ollama); the app warns you when you use it.
 - Android's own app backup is switched off for Absencium (`allowBackup="false"`); use the in-app backup instead.
