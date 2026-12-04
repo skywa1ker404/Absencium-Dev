@@ -205,7 +205,7 @@ fun HomeTab(
                     present = overall.present,
                     held = overall.held,
                     threshold = threshold,
-                    onClick = onOpenAttendance,
+                    onClick = onLogAttendance,
                     hasWatch = watch.isNotEmpty(),
                     watchOpen = watchOpen,
                     onToggleWatch = { watchOpen = !watchOpen },
