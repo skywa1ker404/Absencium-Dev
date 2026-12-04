@@ -111,6 +111,14 @@ fun CalendarData.lecturesLeft(subjectId: Long, today: java.time.LocalDate): Int?
     return total
 }
 
+/**
+ * How many of a subject's lectures (practicals and labs by their weight) fall on the days of exams from [today] on, so the what-if
+ * can ask "what if I skip those?". Holidays and holiday weekends have no lectures, and with semester dates set only exams inside them count.
+ */
+fun CalendarData.lecturesOnExamDays(subjectId: Long, today: java.time.LocalDate): Int =
+    exams.map { it.date }.distinct().filter { !it.isBefore(today) && inSemester(it) }
+        .sumOf { date -> lecturesOn(date).filter { it.subject.id == subjectId }.sumOf { slotWeight(it.slot) } }
+
 /** Attendance per active subject, counted from the logged records. */
 fun CalendarData.subjectAttendance(): List<SubjectAttendance> {
     // One pass over the records instead of three passes per subject.

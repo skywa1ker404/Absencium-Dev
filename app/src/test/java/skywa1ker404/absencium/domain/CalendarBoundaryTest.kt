@@ -78,3 +78,28 @@ class CalendarBoundaryTest {
         assertEquals(66.6667, overall.percent!!, 0.001)
     }
 }
+
+class ExamDayLecturesTest {
+    private fun d(text: String) = LocalDate.parse(text)
+    private val maths = SubjectEntity(id = 1, name = "Maths")
+    private val slot = TimetableEntity(dayOfWeek = DayOfWeek.MONDAY, subjectId = 1, startTime = LocalTime.of(9, 0), endTime = LocalTime.of(10, 0))
+
+    private fun exam(date: String) = skywa1ker404.absencium.data.db.ExamEntity(subjectId = 1, title = "Test", date = d(date))
+
+    @Test fun onlyUpcomingExamDaysWithALectureCount() {
+        // Mondays: 2026-12-07, 2026-12-14. Tuesday 2026-12-08 has no lecture.
+        val data = CalendarData(
+            subjects = listOf(maths), timetable = listOf(slot),
+            exams = listOf(exam("2026-11-30"), exam("2026-12-07"), exam("2026-12-08"), exam("2026-12-07")),
+        )
+        assertEquals(1, data.lecturesOnExamDays(1, d("2026-12-04")))
+    }
+
+    @Test fun aHolidayExamDayHasNoLectures() {
+        val data = CalendarData(
+            subjects = listOf(maths), timetable = listOf(slot), exams = listOf(exam("2026-12-14")),
+            holidays = listOf(HolidayEntity(date = d("2026-12-14"), title = "Closed")),
+        )
+        assertEquals(0, data.lecturesOnExamDays(1, d("2026-12-04")))
+    }
+}

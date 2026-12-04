@@ -35,6 +35,7 @@ import skywa1ker404.absencium.domain.attendanceMargin
 import skywa1ker404.absencium.domain.lecturesLeft
 import skywa1ker404.absencium.domain.semesterOutlook
 import skywa1ker404.absencium.domain.whatIfPercent
+import skywa1ker404.absencium.domain.lecturesOnExamDays
 import skywa1ker404.absencium.domain.monthlyAttendance
 import skywa1ker404.absencium.domain.subjectAttendance
 import skywa1ker404.absencium.ui.components.AppCard
@@ -100,6 +101,17 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
                         PillButton(text = "−", onClick = { if (skip > 1) skip-- }, tonal = true, compact = true)
                         Text("Miss $skip more", style = MaterialTheme.typography.titleSmall)
                         PillButton(text = "+", onClick = { if (skip < 30) skip++ }, tonal = true, compact = true)
+                    }
+                    // Lectures that clash with exam days: one tap sets "Miss more" to that number.
+                    val onExamDays = remember(data, item.subject.id) { data?.lecturesOnExamDays(item.subject.id, today) ?: 0 }
+                    if (onExamDays > 0) {
+                        PillButton(
+                            text = "Skip the $onExamDays on exam days",
+                            onClick = { skip = onExamDays.coerceIn(1, 30) },
+                            tonal = true,
+                            compact = true,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
                     }
 
                     Row(modifier = Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
