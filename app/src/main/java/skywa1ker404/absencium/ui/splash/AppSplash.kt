@@ -1,7 +1,7 @@
 package skywa1ker404.absencium.ui.splash
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import skywa1ker404.absencium.ui.theme.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable

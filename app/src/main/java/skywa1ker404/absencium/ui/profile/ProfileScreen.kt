@@ -227,7 +227,7 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
         val tabData = ProfileTabData(loaded, rows, overall, data, vault, syllabus, stats, goals, events, today, onOpenLog = { showLog = true })
         AnimatedContent(
             targetState = tab,
-            transitionSpec = { fadeIn(androidx.compose.animation.core.tween(160)) togetherWith fadeOut(androidx.compose.animation.core.tween(100)) },
+            transitionSpec = { fadeIn(skywa1ker404.absencium.ui.theme.tween(160)) togetherWith fadeOut(skywa1ker404.absencium.ui.theme.tween(100)) },
             label = "profileTab",
         ) { page ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

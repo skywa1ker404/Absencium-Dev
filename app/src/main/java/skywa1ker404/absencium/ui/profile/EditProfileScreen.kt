@@ -143,6 +143,23 @@ fun ProfileEditor(autoSave: Boolean, onDone: () -> Unit = {}) {
         settingsViewModel.setProfileDetails(joined, "", college)
         settingsViewModel.setProfileDepartment(department)
     }
+
+    // The Edit profile page asks before throwing away typed changes; the setup flow saves as it goes and never asks.
+    val dirty = !autoSave && (
+        name.trim() != loaded.displayName.trim() || course.trim() != initial.first.trim() || year.trim() != initial.second.trim() ||
+            college.trim() != loaded.profileCollege.trim() || department.trim() != loaded.profileDepartment.trim()
+        )
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = dirty) { confirmLeave = true }
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text("Discard your changes?") },
+            text = { Text("What you typed on this page has not been saved.") },
+            confirmButton = { TextButton(onClick = { confirmLeave = false; onDone() }) { Text("Discard") } },
+            dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Keep editing") } },
+        )
+    }
     if (autoSave) {
         val fields = listOf(name, course, year, college, department)
         val first = remember { fields }
@@ -202,7 +219,7 @@ fun ProfileEditor(autoSave: Boolean, onDone: () -> Unit = {}) {
                             save()
                             onDone()
                         })
-                        PillButton(text = "Cancel", tonal = true, onClick = onDone)
+                        PillButton(text = "Cancel", tonal = true, onClick = { if (dirty) confirmLeave = true else onDone() })
                     }
                 }
             }

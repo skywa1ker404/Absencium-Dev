@@ -231,6 +231,7 @@ fun AbsenciumTheme(
     val systemHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val deviceStrained = rememberDeviceStrained()
     val calmMotion = settings.reduceMotion || systemAnimationsOff || deviceStrained
+    MotionPrefs.calm = calmMotion
     val baseQuality = QualityProfile.of(settings.visualQuality)
     val quality = if (calmMotion) baseQuality.calm() else baseQuality
     // The Liquid Glass colours stay; only the blur itself is switched off when the quality level asks for it.

@@ -288,3 +288,4 @@ working on it
 - Fixed (branch Absencium-ai, CI pending, Batch 49.11, row 5.5): text typed in the subject, timetable, exam, flashcard, syllabus and profile forms is kept when Android closes the app in the background.
 - Added (branch Absencium-ai, CI pending, Batch 49.12, row 7.9): the Profile attendance cards open an attendance log popup that can be dragged up to about 85 % of the screen.
 - Added (branch Absencium-ai, CI pending, Batch 49.13, row 5.9): a Subtle haptics switch that keeps only the lightest tick.
+- Changed (branch Absencium-ai, CI pending, Batch 49.14, rows 5.9 and 5.4): short transitions are quick when motion is calmed; Edit profile asks before discarding typed changes.

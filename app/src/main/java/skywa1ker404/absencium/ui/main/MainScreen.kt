@@ -8,7 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import skywa1ker404.absencium.ui.theme.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import skywa1ker404.absencium.ui.vault.entry.AddEntryPopup
