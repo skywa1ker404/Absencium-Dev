@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.components.pageHeaderGlass
 import skywa1ker404.absencium.ui.components.AppMenu
 import skywa1ker404.absencium.ui.components.AppMenuDivider
@@ -271,7 +272,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
     /** Replaces the note text. Typing records history (bursts merge); a toolbar action always starts a new step. */
     fun commit(next: String, start: Int = selStart, end: Int = selEnd, force: Boolean = true) {
         if (next != text) {
-            history.record(Edited(text, selStart, selEnd), System.currentTimeMillis(), force)
+            history.record(Edited(text, selStart, selEnd), AppClock.millis(), force)
             historyVersion++
         }
         text = next
@@ -417,7 +418,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
         SaveState.FAILED -> "Could not save. Tap to try again"
     }
     val dateText = remember(note.createdDate) {
-        DateTimeFormatter.ofPattern("d MMM yyyy").format(Instant.ofEpochMilli(note.createdDate).atZone(ZoneId.systemDefault()))
+        DateTimeFormatter.ofPattern("d MMM yyyy").format(Instant.ofEpochMilli(note.createdDate).atZone(AppClock.zone()))
     }
     // ---- AI panel ----
     var aiState by remember(note.id) { mutableStateOf(AiPanelState()) }
@@ -852,7 +853,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
                                     MarkerHeal.keepStylesWhole(oldPart, incoming.text)?.let { nv = TextFieldValue(it.text, TextRange(it.cursor)) }
                                     val before = Edited(text, selStart, selEnd)
                                     text = NoteDoc.replacePart(text, nowParts, i, nv.text)
-                                    history.record(before, System.currentTimeMillis(), false)
+                                    history.record(before, AppClock.millis(), false)
                                     historyVersion++
                                 }
                                 focusPart = i
@@ -1224,7 +1225,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
                             versions.forEach { v ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(stamp.format(Instant.ofEpochMilli(v.savedAt).atZone(ZoneId.systemDefault())), style = MaterialTheme.typography.titleSmall)
+                                        Text(stamp.format(Instant.ofEpochMilli(v.savedAt).atZone(AppClock.zone())), style = MaterialTheme.typography.titleSmall)
                                         Text(v.bodyText.trim().replace("\n", " ").take(80).ifBlank { "(empty)" }, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                                     }
                                     TextButton(onClick = {
@@ -1248,7 +1249,7 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
         if (showInfo) {
             val subjectName = vault?.subjects.orEmpty().firstOrNull { it.id == note.subjectId }?.name ?: "Unknown"
             val words = text.split(Regex("\\s+")).count { it.isNotEmpty() }
-            val edited = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm").format(Instant.ofEpochMilli(maxOf(note.updatedAt, note.createdDate)).atZone(ZoneId.systemDefault()))
+            val edited = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm").format(Instant.ofEpochMilli(maxOf(note.updatedAt, note.createdDate)).atZone(AppClock.zone()))
             AlertDialog(
                 onDismissRequest = { showInfo = false },
                 shape = RoundedCornerShape(28.dp),

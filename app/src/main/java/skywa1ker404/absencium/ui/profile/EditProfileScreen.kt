@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.components.AppSlider
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -302,7 +303,7 @@ fun ProfileEditor(autoSave: Boolean, onDone: () -> Unit = {}) {
     cropPath?.let { path ->
         PhotoCropDialog(
             path = path,
-            newFile = { File(context.filesDir, "profile-${System.currentTimeMillis()}.jpg") },
+            newFile = { File(context.filesDir, "profile-${AppClock.millis()}.jpg") },
             onCancel = { cropPath = null },
             onDone = { file ->
                 if (loaded.profileAvatar.isNotBlank() && !loaded.profileAvatar.startsWith(EMOJI_PREFIX)) File(context.filesDir, loaded.profileAvatar).delete()

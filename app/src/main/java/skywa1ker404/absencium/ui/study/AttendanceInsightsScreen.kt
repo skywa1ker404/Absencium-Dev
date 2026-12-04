@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.study
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,7 @@ fun AttendanceInsightsScreen(navigator: DestinationsNavigator) {
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val data by container.calendarRepository.data.collectAsStateWithLifecycle(initialValue = null)
     val rows = remember(data) { data?.subjectAttendance().orEmpty() }
-    val today = remember { java.time.LocalDate.now() }
+    val today = remember { AppClock.today() }
     val colors = MaterialTheme.colorScheme
     ScreenScaffold(title = "Attendance insights", onBack = { navigator.navigateUp() }, largeTitle = true) {
         val held = rows.sumOf { it.held }

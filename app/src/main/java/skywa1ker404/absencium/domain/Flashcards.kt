@@ -11,7 +11,7 @@ enum class CardGrade { AGAIN, HARD, GOOD, EASY }
  * The card after one review: the better it is known, the longer until it returns. "Again" keeps the card due today so it
  * comes back in the same session; the others set the next day from the interval and the card's ease.
  */
-fun FlashcardEntity.reviewed(grade: CardGrade, today: LocalDate = LocalDate.now()): FlashcardEntity = when (grade) {
+fun FlashcardEntity.reviewed(grade: CardGrade, today: LocalDate = AppClock.today()): FlashcardEntity = when (grade) {
     CardGrade.AGAIN -> copy(reps = 0, lapses = lapses + 1, ease = max(1.3, ease - 0.2), intervalDays = 0, dueDate = today)
     CardGrade.HARD -> {
         val days = max(1, (max(intervalDays, 1) * 1.2).roundToInt())

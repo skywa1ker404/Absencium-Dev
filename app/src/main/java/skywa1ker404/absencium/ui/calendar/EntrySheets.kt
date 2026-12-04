@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.calendar
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import skywa1ker404.absencium.ui.components.AppLinearProgress
@@ -202,7 +203,7 @@ fun AddEntrySheet(
                 }
             }
 
-            val todayDate = remember { LocalDate.now() }
+            val todayDate = remember { AppClock.today() }
             fun dayText(d: LocalDate) = "${d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())}, ${d.pretty()} ${d.year}"
             if (type == EntryType.HOLIDAY && !editing) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

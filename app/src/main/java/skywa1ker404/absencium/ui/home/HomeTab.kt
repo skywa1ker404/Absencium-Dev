@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.home
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.components.emptyCard
 import skywa1ker404.absencium.ui.theme.pillShape
@@ -277,10 +278,10 @@ fun HomeTab(
                         )
                         if (date == today) {
                             // A lecture today says how soon it starts; the clock is read again every half minute.
-                            val clock by androidx.compose.runtime.produceState(LocalDateTime.now()) {
+                            val clock by androidx.compose.runtime.produceState(AppClock.now()) {
                                 while (true) {
                                     kotlinx.coroutines.delay(30_000)
-                                    value = LocalDateTime.now()
+                                    value = AppClock.now()
                                 }
                             }
                             val minutes = Duration.between(clock, date.atTime(lecture.slot.startTime)).toMinutes()
@@ -359,7 +360,7 @@ fun HomeTab(
         // A quiet reminder, not a card: when the data was last copied out of the phone.
         Text(
             text = if (settings.lastBackupAt > 0L) {
-                "Last backup ${java.time.Instant.ofEpochMilli(settings.lastBackupAt).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm"))}"
+                "Last backup ${java.time.Instant.ofEpochMilli(settings.lastBackupAt).atZone(AppClock.zone()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm"))}"
             } else {
                 "No backup yet. Settings, Storage."
             },

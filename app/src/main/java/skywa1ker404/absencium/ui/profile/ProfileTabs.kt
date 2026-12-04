@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.countsAbsent
 import androidx.compose.foundation.background
@@ -366,7 +367,7 @@ internal fun InsightsTab(nav: DestinationsNavigator, d: ProfileTabData) {
     val weekPresent = thisWeek.count { it.status.countsPresent() }
     val weekAbsent = thisWeek.count { it.status.countsAbsent() }
     val weekMinutes = d.stats.filter { !it.date.isBefore(weekStart) && !it.date.isAfter(d.today) }.sumOf { it.studyDurationMinutes }
-    val weekNotes = d.vault?.notes.orEmpty().count { it.deletedAt == null && java.time.Instant.ofEpochMilli(maxOf(it.updatedAt, it.createdDate)).atZone(java.time.ZoneId.systemDefault()).toLocalDate() >= weekStart }
+    val weekNotes = d.vault?.notes.orEmpty().count { it.deletedAt == null && java.time.Instant.ofEpochMilli(maxOf(it.updatedAt, it.createdDate)).atZone(AppClock.zone()).toLocalDate() >= weekStart }
     SectionLink("This week") { nav.navigate(AttendanceInsightsScreenDestination) }
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +58,7 @@ class AiActionLog(context: Context) {
         targetId: Long = 0,
         chatId: String? = null,
     ) {
-        val now = System.currentTimeMillis()
+        val now = AppClock.millis()
         synchronized(lock) {
             // Ids are the time in milliseconds, nudged forward so two actions in the same millisecond stay distinct.
             val id = maxOf(now, (_entries.value.firstOrNull()?.id ?: 0L) + 1)

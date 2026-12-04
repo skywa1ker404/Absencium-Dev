@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.settings
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import skywa1ker404.absencium.data.backup.BackupPart
@@ -49,7 +50,7 @@ private val RestoreMimeTypes = arrayOf("application/zip", "application/x-zip-com
 private val dateTime = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
 
 private fun whenText(epochMs: Long): String =
-    java.time.Instant.ofEpochMilli(epochMs).atZone(java.time.ZoneId.systemDefault()).format(dateTime)
+    java.time.Instant.ofEpochMilli(epochMs).atZone(AppClock.zone()).format(dateTime)
 
 @Destination<RootGraph>
 @Composable
@@ -166,7 +167,7 @@ fun StorageSettingsScreen(navigator: DestinationsNavigator) {
             ) {
                 PillButton(
                     text = "Back up",
-                    onClick = { backupLauncher.launch("Absencium-backup-${LocalDate.now()}.${if (encrypted) "absbak" else "zip"}") },
+                    onClick = { backupLauncher.launch("Absencium-backup-${AppClock.today()}.${if (encrypted) "absbak" else "zip"}") },
                     loading = storage.busy,
                 )
                 PillButton(

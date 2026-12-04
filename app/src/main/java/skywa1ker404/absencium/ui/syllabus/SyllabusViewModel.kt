@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.syllabus
 
+import skywa1ker404.absencium.domain.AppClock
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -142,14 +143,14 @@ class SyllabusViewModel(private val container: AppContainer, private val subject
             val all = nodes.value
             val node = all.firstOrNull { it.id == id } ?: return@launch
             val next = SyllabusTree.nextStatus(node.status)
-            val now = System.currentTimeMillis()
+            val now = AppClock.millis()
             val before = SyllabusTree.withDescendants(all, id).mapNotNull { target -> all.firstOrNull { it.id == target } }
             before.forEach { dao.update(it.copy(status = next, updatedAt = now)) }
             // A tap on a unit overwrites what was set below it (5 of 10 chapters done); Undo puts every node back as it was.
             val overwritten = before.count { it.id != id && it.status != next }
             if (overwritten > 0) {
                 container.undoBus.offer("Changed $overwritten ${if (overwritten == 1) "item" else "items"} below") {
-                    val restored = System.currentTimeMillis()
+                    val restored = AppClock.millis()
                     before.forEach { dao.update(it.copy(updatedAt = restored)) }
                 }
             }
@@ -168,7 +169,7 @@ class SyllabusViewModel(private val container: AppContainer, private val subject
             val target = if (up) index - 1 else index + 1
             if (index < 0 || target !in siblings.indices) return@launch
             siblings.add(target, siblings.removeAt(index))
-            val now = System.currentTimeMillis()
+            val now = AppClock.millis()
             // Positions are rewritten 0..n so imported rows that all started at 0 stay in the order shown.
             siblings.forEachIndexed { position, s -> if (s.position != position) dao.update(s.copy(position = position, updatedAt = now)) }
         }
@@ -187,7 +188,7 @@ class SyllabusViewModel(private val container: AppContainer, private val subject
     private fun update(id: Long, change: (SyllabusNodeEntity) -> SyllabusNodeEntity) {
         viewModelScope.launch {
             val node = nodes.value.firstOrNull { it.id == id } ?: dao.getById(id) ?: return@launch
-            dao.update(change(node).copy(updatedAt = System.currentTimeMillis()))
+            dao.update(change(node).copy(updatedAt = AppClock.millis()))
         }
     }
 

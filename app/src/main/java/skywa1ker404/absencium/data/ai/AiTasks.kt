@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import android.app.Application
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.AiApp
@@ -18,7 +19,7 @@ class AiTasks(private val application: Application) {
     suspend fun run(title: String, instruction: String, images: List<String> = emptyList(), tools: Set<String> = setOf("add_note")): AiHost.TaskResult {
         // A short brief instead of the whole app guide, today's date so nothing has to be looked up, and only the tools the action needs.
         // Everything before the mark is for the assistant only; the chat shows just the short title after it.
-        val text = "Today is ${java.time.LocalDate.now()}, ${java.time.LocalDate.now().dayOfWeek}.\n" + TASK_RULES + "\n" + instruction.trim() + AiHost.TASK_MARK + title
+        val text = "Today is ${AppClock.today()}, ${AppClock.today().dayOfWeek}.\n" + TASK_RULES + "\n" + instruction.trim() + AiHost.TASK_MARK + title
         return send(title, text, images, tools)
     }
 

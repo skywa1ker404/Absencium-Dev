@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.security
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -94,20 +95,20 @@ class ApiKeyVault(context: Context) {
     /** Remembers that [apiKey] hit its limit, so it is skipped for [millis] while other keys are tried. */
     @Synchronized
     fun markLimited(apiKey: String, millis: Long = LIMIT_COOLDOWN_MS) {
-        limitedUntil[apiKey] = System.currentTimeMillis() + millis
+        limitedUntil[apiKey] = AppClock.millis() + millis
     }
 
     /** For each key of [provider] in order of [lastFours]: true while it rests after hitting a limit. */
     @Synchronized
     fun resting(provider: AiProvider): List<Boolean> {
-        val now = System.currentTimeMillis()
+        val now = AppClock.millis()
         return keys(provider).map { (limitedUntil[it] ?: 0L) > now }
     }
 
     /** The keys of [provider] that are not resting after hitting a limit, the main one first. */
     @Synchronized
     fun usableKeys(provider: AiProvider): List<String> {
-        val now = System.currentTimeMillis()
+        val now = AppClock.millis()
         return keys(provider).filter { (limitedUntil[it] ?: 0L) <= now }
     }
 

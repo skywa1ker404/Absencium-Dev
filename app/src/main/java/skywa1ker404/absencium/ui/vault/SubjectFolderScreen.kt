@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.components.emptyCard
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
@@ -809,7 +810,7 @@ private val FolderTabs = listOf(
 /** Renames one note and changes the date it is filed under. The time of day it was made at is kept. */
 @Composable
 private fun EditNoteDialog(note: NoteEntity, onSave: (title: String, createdMillis: Long) -> Unit, onDismiss: () -> Unit) {
-    val zone = remember { java.time.ZoneId.systemDefault() }
+    val zone = remember { AppClock.zone() }
     var title by remember(note.id) { mutableStateOf(note.title) }
     var date by remember(note.id) { mutableStateOf(java.time.Instant.ofEpochMilli(note.createdDate).atZone(zone).toLocalDate()) }
     var picking by remember { mutableStateOf(false) }

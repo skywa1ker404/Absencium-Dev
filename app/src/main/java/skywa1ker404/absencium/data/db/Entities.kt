@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.db
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -60,7 +61,7 @@ data class SubjectEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
 )
 
 @Entity(
@@ -86,7 +87,7 @@ data class AttendanceEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
 )
 
 @Entity(
@@ -102,7 +103,7 @@ data class HolidayEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
     /** Epoch milliseconds when the row was moved to the Trash, or null while it is live. */
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
 )
@@ -134,7 +135,7 @@ data class ExamEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
     /** Epoch milliseconds when the row was moved to the Trash, or null while it is live. */
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
 )
@@ -165,7 +166,7 @@ data class TimetableEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
     /** Epoch milliseconds when the row was moved to the Trash, or null while it is live. */
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
 )
@@ -189,7 +190,7 @@ data class NoteEntity(
     @ColumnInfo(name = "body_text") val bodyText: String,
     val status: NoteStatus = NoteStatus.ACTIVE,
     /** Epoch milliseconds. */
-    @ColumnInfo(name = "created_date") val createdDate: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "created_date") val createdDate: Long = AppClock.millis(),
     @ColumnInfo(defaultValue = "'TEXT'") val kind: NoteKind = NoteKind.TEXT,
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
     /** Comma separated tags. */
@@ -236,11 +237,11 @@ data class AttachmentEntity(
     /** Length of a recording in milliseconds; 0 for everything else. */
     @ColumnInfo(name = "duration_ms", defaultValue = "0") val durationMs: Long = 0L,
     /** Epoch milliseconds. */
-    @ColumnInfo(name = "created_at", defaultValue = "0") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "created_at", defaultValue = "0") val createdAt: Long = AppClock.millis(),
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
 )
 
 @Entity(
@@ -264,7 +265,7 @@ data class GuideEntity(
     /** Stable identity that survives export and import; the numeric id is local to one database. */
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
     /** Epoch milliseconds of the last change; kept current by a database trigger (see AbsenciumDatabase). */
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
     /** The syllabus unit, chapter or topic this material belongs to, or null while it is "Uncategorized". */
     @ColumnInfo(name = "syllabus_node_id") val syllabusNodeId: Long? = null,
 )
@@ -303,7 +304,7 @@ data class SyllabusNodeEntity(
     /** Order among its siblings. */
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
     @ColumnInfo(defaultValue = "''") val uuid: String = UUID.randomUUID().toString(),
-    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
 )
 
 @Entity(
@@ -370,7 +371,7 @@ data class AiHistoryEntity(
     @ColumnInfo(name = "selected_text") val selectedText: String,
     @ColumnInfo(name = "ai_response") val aiResponse: String,
     /** Epoch milliseconds. */
-    val timestamp: Long = System.currentTimeMillis(),
+    val timestamp: Long = AppClock.millis(),
 )
 
 /**
@@ -409,7 +410,7 @@ data class RecallAttemptEntity(
     @ColumnInfo(name = "prompt_text") val promptText: String,
     val correct: Boolean,
     /** Epoch milliseconds. */
-    @ColumnInfo(name = "answered_at") val answeredAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "answered_at") val answeredAt: Long = AppClock.millis(),
 )
 
 /** An earlier text of a note, kept so an edit can be undone. The newest [VERSIONS_KEPT] per note are kept. */
@@ -430,7 +431,7 @@ data class NoteVersionEntity(
     @ColumnInfo(name = "note_id") val noteId: Long,
     val title: String,
     @ColumnInfo(name = "body_text") val bodyText: String,
-    @ColumnInfo(name = "saved_at") val savedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "saved_at") val savedAt: Long = AppClock.millis(),
 ) {
     companion object {
         const val VERSIONS_KEPT = 20
@@ -448,12 +449,12 @@ data class FlashcardEntity(
     @ColumnInfo(name = "subject_id") val subjectId: Long? = null,
     val front: String,
     val back: String,
-    @ColumnInfo(name = "due_date") val dueDate: LocalDate = LocalDate.now(),
+    @ColumnInfo(name = "due_date") val dueDate: LocalDate = AppClock.today(),
     @ColumnInfo(name = "interval_days", defaultValue = "0") val intervalDays: Int = 0,
     @ColumnInfo(defaultValue = "2.5") val ease: Double = 2.5,
     @ColumnInfo(defaultValue = "0") val reps: Int = 0,
     @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
-    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "created_at") val createdAt: Long = AppClock.millis(),
 )
 
 /** One thing the student plans to do, optionally for a subject and by a day. */
@@ -468,7 +469,7 @@ data class StudyGoalEntity(
     @ColumnInfo(name = "target_date") val targetDate: LocalDate? = null,
     @ColumnInfo(defaultValue = "0") val done: Boolean = false,
     @ColumnInfo(defaultValue = "'NORMAL'") val priority: Priority = Priority.NORMAL,
-    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "created_at") val createdAt: Long = AppClock.millis(),
 )
 
 /** What repeats an event has. */
@@ -493,5 +494,5 @@ data class EventEntity(
     @ColumnInfo(defaultValue = "'NONE'") val repeat: EventRepeat = EventRepeat.NONE,
     /** Minutes before the start (or before 8:00 for an all-day event) to remind; null for no reminder. */
     @ColumnInfo(name = "remind_minutes") val remindMinutes: Int? = null,
-    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "created_at") val createdAt: Long = AppClock.millis(),
 )

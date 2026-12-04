@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.study
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +42,7 @@ fun StudyToolsScreen(navigator: DestinationsNavigator) {
     val cards by container.database.flashcardDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val goals by container.database.studyGoalDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val colors = MaterialTheme.colorScheme
-    val today = LocalDate.now()
+    val today = AppClock.today()
     val average = data?.subjectGrades()?.overallPercent()
     val due = cards.count { !it.dueDate.isAfter(today) }
     val open = goals.count { !it.done }

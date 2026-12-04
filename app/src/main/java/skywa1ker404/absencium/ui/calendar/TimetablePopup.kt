@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.calendar
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.components.AppSwitch
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
@@ -62,12 +63,12 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
     val message by viewModel.message.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
 
-    val today = remember { java.time.LocalDate.now() }
+    val today = remember { AppClock.today() }
     // The time of day, refreshed every half minute so the lecture in progress moves on while the popup is open.
-    val clock by androidx.compose.runtime.produceState(java.time.LocalTime.now()) {
+    val clock by androidx.compose.runtime.produceState(AppClock.now().toLocalTime()) {
         while (true) {
             kotlinx.coroutines.delay(30_000)
-            value = java.time.LocalTime.now()
+            value = AppClock.now().toLocalTime()
         }
     }
     var day by remember { mutableStateOf(today.dayOfWeek) }

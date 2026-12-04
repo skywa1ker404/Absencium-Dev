@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -276,7 +277,7 @@ fun NoteRow(
     val colors = MaterialTheme.colorScheme
     val hue = hueFor(note.syllabusNodeId ?: note.id)
     val date = remember(note.createdDate) {
-        java.time.Instant.ofEpochMilli(note.createdDate).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        java.time.Instant.ofEpochMilli(note.createdDate).atZone(AppClock.zone()).toLocalDate()
             .format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy"))
     }
     AppCard(

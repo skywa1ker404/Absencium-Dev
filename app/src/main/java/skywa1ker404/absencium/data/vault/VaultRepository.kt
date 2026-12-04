@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.vault
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.data.db.AttachmentEntity
 import skywa1ker404.absencium.data.db.GuideEntity
 import skywa1ker404.absencium.data.db.GuideType
@@ -63,7 +64,7 @@ class VaultRepository(private val database: AbsenciumDatabase) {
                     bodyText = body,
                     status = status,
                     tags = tags.orEmpty(),
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = AppClock.millis(),
                 ),
             )
         } else {
@@ -79,7 +80,7 @@ class VaultRepository(private val database: AbsenciumDatabase) {
                     bodyText = body,
                     status = status,
                     tags = tags ?: existing.tags,
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = AppClock.millis(),
                 ),
             )
             existing.id
@@ -95,9 +96,9 @@ class VaultRepository(private val database: AbsenciumDatabase) {
         absentDate: LocalDate?,
         attachments: List<AttachmentEntity>,
     ): Long {
-        val now = System.currentTimeMillis()
+        val now = AppClock.millis()
         // Notes made for a chosen day are filed under that day (at the time of day they were made), so the choice shows in the list too.
-        val filedAt = absentDate?.atTime(java.time.LocalTime.now())?.atZone(java.time.ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: now
+        val filedAt = absentDate?.atTime(AppClock.now().toLocalTime())?.atZone(AppClock.zone())?.toInstant()?.toEpochMilli() ?: now
         return database.entryDao().createWithAttachments(
             NoteEntity(
                 subjectId = subjectId,
@@ -138,7 +139,7 @@ class VaultRepository(private val database: AbsenciumDatabase) {
             database.noteDao().delete(note)
             return true
         }
-        database.noteDao().softDelete(note.id, System.currentTimeMillis())
+        database.noteDao().softDelete(note.id, AppClock.millis())
         return false
     }
 

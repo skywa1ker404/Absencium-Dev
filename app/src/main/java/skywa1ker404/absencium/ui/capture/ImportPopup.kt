@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.capture
 
+import skywa1ker404.absencium.domain.AppClock
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -263,7 +264,7 @@ class ImportViewModel(private val container: AppContainer) : ViewModel() {
         try {
             _state.update { it.copy(stage = ImportStage.WORKING) }
             if (current.kind == ImportKind.HOLIDAYS) {
-                val found = holidayImporter.extract(conn, current.text, current.attachments, LocalDate.now())
+                val found = holidayImporter.extract(conn, current.text, current.attachments, AppClock.today())
                 _state.update {
                     if (found.isEmpty()) {
                         it.copy(stage = ImportStage.SOURCE, message = "The AI did not find any holidays in that.")
@@ -273,7 +274,7 @@ class ImportViewModel(private val container: AppContainer) : ViewModel() {
                 }
             } else {
                 val names = subjects.value.map { it.name }
-                val found = examImporter.extract(conn, current.text, current.attachments, LocalDate.now(), names)
+                val found = examImporter.extract(conn, current.text, current.attachments, AppClock.today(), names)
                 _state.update {
                     if (found.isEmpty()) {
                         it.copy(stage = ImportStage.SOURCE, message = "The AI did not find any exams in that.")

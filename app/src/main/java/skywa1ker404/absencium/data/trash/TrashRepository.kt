@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.trash
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.data.db.AbsenciumDatabase
 import skywa1ker404.absencium.data.storage.AttachmentStore
 import skywa1ker404.absencium.logging.DebugLogger
@@ -50,7 +51,7 @@ class TrashRepository(
             val facts = buildList {
                 add("Folder" to (names[it.subjectId] ?: ""))
                 add("Type" to it.kind.name.lowercase().replace('_', ' ').replaceFirstChar { c -> c.uppercase() })
-                add("Created" to java.time.Instant.ofEpochMilli(it.createdDate).atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(dateFormat))
+                add("Created" to java.time.Instant.ofEpochMilli(it.createdDate).atZone(AppClock.zone()).toLocalDate().format(dateFormat))
                 if (it.tags.isNotBlank()) add("Tags" to it.tags.split(',').map { t -> t.trim() }.filter { t -> t.isNotEmpty() }.joinToString(", "))
             }.filter { f -> f.second.isNotBlank() }
             out += TrashItem(TrashKind.NOTE, it.id, it.title.ifBlank { "Untitled" }, names[it.subjectId] ?: "", it.deletedAt ?: 0L, facts, it.bodyText.take(PREVIEW_CHARS))
@@ -117,7 +118,7 @@ class TrashRepository(
     }
 
     /** Removes everything that has been in the Trash longer than [RETENTION_DAYS]. Returns how many rows went. */
-    suspend fun purgeExpired(now: Long = System.currentTimeMillis()): Int {
+    suspend fun purgeExpired(now: Long = AppClock.millis()): Int {
         val before = now - RETENTION_DAYS * DAY_MS
         var count = 0
         val noteIds = database.noteDao().trashedIdsBefore(before)
@@ -145,7 +146,7 @@ class TrashRepository(
         private const val TAG = "Trash"
 
         /** Whole days left before an item deleted at [deletedAt] is removed for good (never below 0). */
-        fun daysLeft(deletedAt: Long, now: Long = System.currentTimeMillis()): Int =
+        fun daysLeft(deletedAt: Long, now: Long = AppClock.millis()): Int =
             (RETENTION_DAYS - ((now - deletedAt) / DAY_MS).toInt()).coerceAtLeast(0)
     }
 }

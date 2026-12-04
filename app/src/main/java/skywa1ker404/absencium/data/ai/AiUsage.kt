@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,7 @@ class AiUsage(context: Context) {
     val rows: StateFlow<List<ProviderUsage>> = _rows.asStateFlow()
 
     @Synchronized
-    fun record(provider: AiProvider, tokensIn: Long, tokensOut: Long, today: LocalDate = LocalDate.now()) {
+    fun record(provider: AiProvider, tokensIn: Long, tokensOut: Long, today: LocalDate = AppClock.today()) {
         val name = provider.name
         val sameDay = prefs.getString("${name}_day", "") == today.toString()
         prefs.edit {
@@ -40,7 +41,7 @@ class AiUsage(context: Context) {
         _rows.value = read()
     }
 
-    private fun read(today: LocalDate = LocalDate.now()): List<ProviderUsage> = AiProvider.entries.mapNotNull { p ->
+    private fun read(today: LocalDate = AppClock.today()): List<ProviderUsage> = AiProvider.entries.mapNotNull { p ->
         val requests = prefs.getLong("${p.name}_req", 0)
         if (requests == 0L) null else ProviderUsage(
             p, requests, prefs.getLong("${p.name}_in", 0), prefs.getLong("${p.name}_out", 0),

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.main
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.lecturesAfter
 import skywa1ker404.absencium.domain.subjectAttendance
 import skywa1ker404.absencium.ui.theme.LocalQuality
@@ -212,10 +213,10 @@ fun MainScreen(navigator: DestinationsNavigator) {
     }
 
     // Truncated to the minute, so the screen is only recomposed when the visible time can change.
-    val now by produceState(initialValue = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)) {
+    val now by produceState(initialValue = AppClock.now().truncatedTo(ChronoUnit.MINUTES)) {
         while (true) {
             delay(30_000)
-            value = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
+            value = AppClock.now().truncatedTo(ChronoUnit.MINUTES)
         }
     }
 

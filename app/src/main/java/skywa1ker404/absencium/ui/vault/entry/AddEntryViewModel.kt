@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsAbsent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -312,7 +313,7 @@ class AddEntryViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 val title = current.title.trim().ifEmpty { "$subjectName photos" }
-                val now = System.currentTimeMillis()
+                val now = AppClock.millis()
                 val attachments = current.pictures.mapIndexed { index, picture ->
                     AttachmentEntity(
                         noteId = 0L,
@@ -515,7 +516,7 @@ class AddEntryViewModel(private val container: AppContainer) : ViewModel() {
         val copied = ArrayList<String>()
         docsJob = viewModelScope.launch {
             try {
-                val now = System.currentTimeMillis()
+                val now = AppClock.millis()
                 val attachments = ArrayList<AttachmentEntity>()
                 for ((index, uri) in uris.withIndex()) {
                     val stored = store.import(uri) ?: continue

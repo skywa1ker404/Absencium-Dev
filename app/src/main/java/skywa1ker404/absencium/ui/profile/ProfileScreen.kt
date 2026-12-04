@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.theme.pillShape
@@ -207,7 +208,7 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
             }
         }
 
-        val today = LocalDate.now()
+        val today = AppClock.today()
         val stats by container.database.userStatsDao().observeBetween(today.minusDays(120), today).collectAsStateWithLifecycle(initialValue = emptyList())
         val goals by container.database.studyGoalDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
         val events by container.database.eventDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())

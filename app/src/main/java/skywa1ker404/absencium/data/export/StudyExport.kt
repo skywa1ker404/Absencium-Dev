@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.export
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -34,7 +35,7 @@ enum class StudyExportKind(val label: String, val extension: String, val mime: S
  */
 class StudyExport(private val context: Context) {
 
-    suspend fun prepare(kind: StudyExportKind, data: CalendarData, thresholdPercent: Int, events: List<skywa1ker404.absencium.data.db.EventEntity> = emptyList(), today: LocalDate = LocalDate.now()): Result<PreparedShare> =
+    suspend fun prepare(kind: StudyExportKind, data: CalendarData, thresholdPercent: Int, events: List<skywa1ker404.absencium.data.db.EventEntity> = emptyList(), today: LocalDate = AppClock.today()): Result<PreparedShare> =
         withContext(Dispatchers.IO) {
             try {
                 val dir = File(context.cacheDir, "share_exports").apply { if (!exists() && !mkdirs()) throw IOException("Could not create a folder for the export.") }
@@ -62,7 +63,7 @@ class StudyExport(private val context: Context) {
 
     internal fun ics(data: CalendarData, events: List<skywa1ker404.absencium.data.db.EventEntity>, today: LocalDate): String {
         val names = data.subjects.associate { it.id to it.name }
-        val stamp = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'"))
+        val stamp = java.time.LocalDateTime.ofInstant(AppClock.instant(), java.time.ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'"))
         val day = DateTimeFormatter.BASIC_ISO_DATE
         val dateTime = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss")
         val out = StringBuilder()

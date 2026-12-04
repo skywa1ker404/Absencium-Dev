@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.study
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -57,7 +58,7 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
     val data by container.calendarRepository.data.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
-    val today = LocalDate.now()
+    val today = AppClock.today()
     val due = cards.filter { !it.dueDate.isAfter(today) }
 
     val queue = remember { mutableStateListOf<FlashcardEntity>() }

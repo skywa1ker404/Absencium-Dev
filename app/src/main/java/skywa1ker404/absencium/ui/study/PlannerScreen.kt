@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.study
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.animation.animateColorAsState
@@ -112,7 +113,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val today = AppClock.today()
     val subjects = data?.subjects?.filter { it.isActive }.orEmpty()
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
 
@@ -344,7 +345,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     }
                 }
             }
-            val now = LocalTime.now()
+            val now = AppClock.now().toLocalTime()
             val showNow = selected == today && entries.any { it.start != null }
             val nowIndex = if (showNow) (entries.indexOfFirst { it.start != null && it.start.isAfter(now) }.takeIf { it >= 0 } ?: entries.size) else -1
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {

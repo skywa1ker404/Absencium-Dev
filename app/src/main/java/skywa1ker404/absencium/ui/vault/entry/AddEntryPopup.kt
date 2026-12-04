@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.components.AppLinearWavy
 import skywa1ker404.absencium.ui.components.AppLoading
@@ -238,7 +239,7 @@ fun AddEntryPopup(
 
     AnimatedPopup(if (pickingDate) true else null) {
         DatePickerPopup(
-            initial = state.date ?: java.time.LocalDate.now(),
+            initial = state.date ?: AppClock.today(),
             onPicked = viewModel::chooseDate,
             onDismiss = { pickingDate = false },
         )

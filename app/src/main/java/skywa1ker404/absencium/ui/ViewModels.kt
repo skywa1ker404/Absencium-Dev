@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui
 
+import skywa1ker404.absencium.domain.AppClock
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -128,7 +129,7 @@ class StorageViewModel(private val container: AppContainer) : ViewModel() {
                     append(if (result.encrypted) ", password-protected" else ", not encrypted")
                 }
                 container.settingsRepository.setBackupParts(selection)
-                container.settingsRepository.setLastBackup(System.currentTimeMillis(), note)
+                container.settingsRepository.setLastBackup(AppClock.millis(), note)
                 "Backup saved ($note)."
             }
         }

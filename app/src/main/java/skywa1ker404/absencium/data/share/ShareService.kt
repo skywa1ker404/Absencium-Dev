@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.share
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
@@ -182,7 +183,7 @@ class ShareService(private val context: Context) {
 
     /** Removes exports from earlier shares; the receiving app has had its chance to read them. */
     private fun clean(dir: File) {
-        val cutoff = System.currentTimeMillis() - 60L * 60 * 1000
+        val cutoff = AppClock.millis() - 60L * 60 * 1000
         dir.listFiles()?.forEach { if (it.isFile && it.lastModified() < cutoff) it.delete() }
     }
 

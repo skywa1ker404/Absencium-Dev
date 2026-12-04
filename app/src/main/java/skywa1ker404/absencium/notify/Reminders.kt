@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.notify
 
+import skywa1ker404.absencium.domain.AppClock
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -44,12 +45,12 @@ object ReminderScheduler {
         val settings = container.settingsRepository.settings.first()
         // Events carry their own reminders, so they count even when every general reminder is off.
         val events = container.database.eventDao().observeAll().first()
-        val next = nextReminder(container.calendarRepository.data.first(), settings, LocalDateTime.now(), events)
+        val next = nextReminder(container.calendarRepository.data.first(), settings, AppClock.now(), events)
         if (next == null) {
             alarms.cancel(pending)
             return
         }
-        val at = next.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val at = next.at.atZone(AppClock.zone()).toInstant().toEpochMilli()
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, next))
         DebugLogger.i("Reminders", "Next ${next.kind} reminder at ${next.at}")
     }

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.backup
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import skywa1ker404.absencium.data.db.AbsenciumDatabase
@@ -109,7 +110,7 @@ class BackupManager(context: Context) {
                     formatVersion = ManifestRules.FORMAT_VERSION,
                     appVersion = appVersion(),
                     schemaVersion = schemaVersion,
-                    createdAt = System.currentTimeMillis(),
+                    createdAt = AppClock.millis(),
                     includesAttachments = includeAttachments,
                     encrypted = password != null,
                     counts = counts,

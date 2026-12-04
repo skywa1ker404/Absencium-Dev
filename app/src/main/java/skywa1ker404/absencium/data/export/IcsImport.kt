@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.export
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.data.db.EventEntity
 import skywa1ker404.absencium.data.db.EventRepeat
 import java.time.LocalDate
@@ -27,7 +28,7 @@ object IcsImport {
     const val MAX_BYTES = 2_000_000
     const val MAX_EVENTS = 500
 
-    fun parse(text: String, zone: ZoneId = ZoneId.systemDefault()): List<IcsEvent> {
+    fun parse(text: String, zone: ZoneId = AppClock.zone()): List<IcsEvent> {
         val out = ArrayList<IcsEvent>()
         var props: MutableMap<String, Pair<Map<String, String>, String>>? = null
         for (line in unfold(text)) {

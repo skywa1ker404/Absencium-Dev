@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.countsAbsent
 import kotlinx.coroutines.flow.first
@@ -364,7 +365,7 @@ ${NotePrompts.EDITOR}
             val status = runCatching { AttendanceStatus.valueOf(a.req("status").trim().uppercase()) }.getOrNull() ?: return@write fail("Status must be PRESENT, ABSENT, CANCELLED or EXCUSED.")
             val d = date(a.req("date")) ?: return@write fail("Date must look like 2026-12-05.")
             dateProblem(d, a.str("weekday"), future = false)?.let { return@write fail(it) }
-            if (d.isAfter(LocalDate.now())) return@write fail("Attendance can only be marked for today or an earlier day.")
+            if (d.isAfter(AppClock.today())) return@write fail("Attendance can only be marked for today or an earlier day.")
             if (container.database.holidayDao().getForDate(d) != null) return@write fail("That day is a holiday.")
             if (container.database.timetableDao().observeAll().first().none { it.subjectId == s.id && it.dayOfWeek == d.dayOfWeek }) return@write fail("${s.name} has no lecture on ${d.dayOfWeek.name} in the timetable.")
             val current = container.database.attendanceDao().getFor(s.id, d)
@@ -451,7 +452,7 @@ ${NotePrompts.EDITOR}
         read("list_flashcards", "Lists how many flashcards there are and how many are due today, by subject, and the first questions so you can avoid duplicates.", emptyMap()) { _ ->
             val cards = container.database.flashcardDao().observeAll().first()
             val names = container.database.subjectDao().observeAll().first().associate { it.id to it.name }
-            val today = LocalDate.now()
+            val today = AppClock.today()
             buildJsonObject {
                 put("total", cards.size)
                 put("due_today", cards.count { !it.dueDate.isAfter(today) })
@@ -519,7 +520,7 @@ ${NotePrompts.EDITOR}
             if (to.isBefore(from)) return@write fail("to is before from.")
             if (java.time.temporal.ChronoUnit.DAYS.between(from, to) > 120) return@write fail("Mark at most 120 days at a time.")
             val lectureDays = container.database.timetableDao().observeAll().first().filter { it.subjectId == s.id }.map { it.dayOfWeek }.toSet()
-            val today = LocalDate.now()
+            val today = AppClock.today()
             val holidays = container.database.holidayDao().observeAll().first().map { it.date }.toSet()
             var marked = 0
             var d = from
@@ -552,7 +553,7 @@ ${NotePrompts.EDITOR}
             val topic = a.req("topic").trim()
             val matches = nodes.filter { it.title.equals(topic, true) }.ifEmpty { nodes.filter { it.title.contains(topic, true) } }
             val node = matches.singleOrNull() ?: return@write fail(if (matches.isEmpty()) "No syllabus topic matches \"$topic\"." else "Several topics match \"$topic\".")
-            container.database.syllabusDao().update(node.copy(status = status, updatedAt = System.currentTimeMillis()))
+            container.database.syllabusDao().update(node.copy(status = status, updatedAt = AppClock.millis()))
             ok("Syllabus updated.")
         },
         write("edit_syllabus_topic", "Changes the title and/or the details (what it covers) of one syllabus topic.", mapOf("subject" to text("Subject name"), "topic" to text("Current topic title"), "new_title" to text("New title, optional"), "details" to text("New details, optional")), required = listOf("subject", "topic")) { a ->
@@ -561,7 +562,7 @@ ${NotePrompts.EDITOR}
             val title = a.str("new_title")?.trim()?.takeIf { it.isNotEmpty() }
             val details = a.str("details")
             if (title == null && details == null) return@write fail("Give a new title or new details.")
-            container.database.syllabusDao().update(node.copy(title = (title ?: node.title).take(120), details = if (details == null) node.details else details.trim().ifEmpty { null }, updatedAt = System.currentTimeMillis()))
+            container.database.syllabusDao().update(node.copy(title = (title ?: node.title).take(120), details = if (details == null) node.details else details.trim().ifEmpty { null }, updatedAt = AppClock.millis()))
             ok("Syllabus topic updated.")
         },
         write("move_syllabus_topic", "Moves a syllabus topic under a different parent topic (or to the top level), and/or changes its place among its siblings.", mapOf("subject" to text("Subject name"), "topic" to text("Topic title"), "under" to text("New parent topic title, or TOP for the top level; leave out to keep the parent"), "position" to num("New place among its siblings, 1 is first; leave out to put it last when the parent changes")), required = listOf("subject", "topic")) { a ->
@@ -579,7 +580,7 @@ ${NotePrompts.EDITOR}
             val siblings = all.filter { it.parentId == newParent && it.id != node.id }.sortedWith(compareBy({ it.position }, { it.id })).toMutableList()
             val place = a.long("position")?.let { (it.toInt() - 1).coerceIn(0, siblings.size) } ?: if (newParent != node.parentId) siblings.size else all.filter { it.parentId == node.parentId }.sortedWith(compareBy({ it.position }, { it.id })).indexOfFirst { it.id == node.id }.coerceIn(0, siblings.size)
             siblings.add(place, node.copy(parentId = newParent))
-            val now = System.currentTimeMillis()
+            val now = AppClock.millis()
             siblings.forEachIndexed { index, n -> if (n.id == node.id || n.position != index) dao.update(n.copy(position = index, updatedAt = now)) }
             ok("Moved \"${node.title}\".")
         },
@@ -625,7 +626,7 @@ ${NotePrompts.EDITOR}
 
     private suspend fun overview(): JsonElement {
         val data = container.calendarRepository.data.first()
-        val today = LocalDate.now()
+        val today = AppClock.today()
         val names = data.subjects.associate { it.id to it.name }
         return buildJsonObject {
             put("today", today.toString())
@@ -675,7 +676,7 @@ ${NotePrompts.EDITOR}
     suspend fun suggestions(): List<String> {
         val data = container.calendarRepository.data.first()
         val names = data.subjects.associate { it.id to it.name }
-        val today = LocalDate.now()
+        val today = AppClock.today()
         val out = ArrayList<String>()
         data.exams.filter { !it.date.isBefore(today) && it.date.isBefore(today.plusDays(15)) }.minByOrNull { it.date }?.let { e ->
             val days = java.time.temporal.ChronoUnit.DAYS.between(today, e.date)
@@ -698,7 +699,7 @@ ${NotePrompts.EDITOR}
     private suspend fun exams(upcomingOnly: Boolean): JsonElement {
         val data = container.calendarRepository.data.first()
         val names = data.subjects.associate { it.id to it.name }
-        val today = LocalDate.now()
+        val today = AppClock.today()
         return buildJsonObject {
             put("exams", buildJsonArray {
                 data.exams.filter { !upcomingOnly || !it.date.isBefore(today) }.sortedBy { it.date }.forEach { add(examJson(it, names)) }
@@ -707,7 +708,7 @@ ${NotePrompts.EDITOR}
     }
 
     private suspend fun holidays(all: Boolean): JsonElement {
-        val today = LocalDate.now()
+        val today = AppClock.today()
         val rows = container.calendarRepository.data.first().holidays.filter { all || !it.date.isBefore(today) }.sortedBy { it.date }
         // Days next to each other with the same name are one break, listed once with its first and last day.
         val breaks = mutableListOf<Triple<String, LocalDate, LocalDate>>()
@@ -1055,7 +1056,7 @@ ${NotePrompts.EDITOR}
     }
 
     private suspend fun calendarView(month: String?): JsonElement {
-        val ym = runCatching { month?.trim()?.takeIf { it.isNotEmpty() }?.let { java.time.YearMonth.parse(it) } }.getOrNull() ?: if (month.isNullOrBlank()) java.time.YearMonth.now() else return fail("month must look like 2026-12.")
+        val ym = runCatching { month?.trim()?.takeIf { it.isNotEmpty() }?.let { java.time.YearMonth.parse(it) } }.getOrNull() ?: if (month.isNullOrBlank()) java.time.YearMonth.from(AppClock.today()) else return fail("month must look like 2026-12.")
         val data = container.calendarRepository.data.first()
         val names = data.subjects.associate { it.id to it.name }
         return buildJsonObject {
@@ -1089,7 +1090,7 @@ ${NotePrompts.EDITOR}
         e.weightage?.let { put("weightage", it) }
         e.syllabusNotes?.takeIf { it.isNotBlank() }?.let { put("notes", it) }
         put("priority", e.priority.name)
-        put("days_left", java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), e.date))
+        put("days_left", java.time.temporal.ChronoUnit.DAYS.between(AppClock.today(), e.date))
         e.marksObtained?.let { put("marks_obtained", it) }
         e.maxMarks?.let { put("max_marks", it) }
     }
@@ -1116,7 +1117,7 @@ ${NotePrompts.EDITOR}
 
     /** Catches a date the model worked out wrongly: its weekday must match when one is given, and it must be a sensible distance from today. */
     private fun dateProblem(d: LocalDate, weekday: String?, future: Boolean): String? {
-        val today = LocalDate.now()
+        val today = AppClock.today()
         weekday?.takeIf { it.isNotBlank() }?.let { w ->
             val given = day(w) ?: return "Unknown weekday \"$w\"."
             if (given != d.dayOfWeek) return "$d is a ${d.dayOfWeek.name}, not ${given.name}. Today is $today (${today.dayOfWeek.name}); work the date out again."

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.calendar
 
+import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.data.db.AttendanceEntity
 import skywa1ker404.absencium.data.db.AttendanceStatus
 import skywa1ker404.absencium.data.db.ExamEntity
@@ -153,7 +154,7 @@ class CalendarRepository(
     }
 
     /** Moves the holiday to the Trash. */
-    suspend fun deleteHoliday(holiday: HolidayEntity) = database.holidayDao().softDelete(holiday.id, System.currentTimeMillis())
+    suspend fun deleteHoliday(holiday: HolidayEntity) = database.holidayDao().softDelete(holiday.id, AppClock.millis())
 
     suspend fun restoreHoliday(holiday: HolidayEntity) = database.holidayDao().restore(holiday.id)
 
@@ -180,7 +181,7 @@ class CalendarRepository(
     }
 
     /** Moves the exam to the Trash. */
-    suspend fun deleteExam(exam: ExamEntity) = database.examDao().softDelete(exam.id, System.currentTimeMillis())
+    suspend fun deleteExam(exam: ExamEntity) = database.examDao().softDelete(exam.id, AppClock.millis())
 
     suspend fun restoreExam(exam: ExamEntity) = database.examDao().restore(exam.id)
 
@@ -227,7 +228,7 @@ class CalendarRepository(
     }
 
     /** Moves the lecture to the Trash. */
-    suspend fun deleteSlot(slot: TimetableEntity) = database.timetableDao().softDelete(slot.id, System.currentTimeMillis())
+    suspend fun deleteSlot(slot: TimetableEntity) = database.timetableDao().softDelete(slot.id, AppClock.millis())
 
     suspend fun restoreSlot(slot: TimetableEntity) = database.timetableDao().restore(slot.id)
 }

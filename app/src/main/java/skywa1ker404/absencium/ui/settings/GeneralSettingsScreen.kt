@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.settings
 
+import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -157,7 +158,7 @@ fun SemesterSection(settings: AppSettings, viewModel: SettingsViewModel) {
     }
     skywa1ker404.absencium.ui.components.AnimatedPopup(if (picking != 0) true else null) {
         skywa1ker404.absencium.ui.components.DatePickerPopup(
-            initial = (if (picking == 2) end else start) ?: java.time.LocalDate.now(),
+            initial = (if (picking == 2) end else start) ?: AppClock.today(),
             title = if (picking == 2) "Last day of the semester" else "First day of the semester",
             onPicked = { date ->
                 val iso = date.toString()

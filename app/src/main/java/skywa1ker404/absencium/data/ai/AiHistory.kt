@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,7 @@ class AiHistory(context: Context) {
     val entries: StateFlow<List<AiHistoryEntry>> = _entries.asStateFlow()
 
     fun add(model: String, prompt: String, result: String?, error: String?, attachments: Int) {
-        val entry = AiHistoryEntry(System.currentTimeMillis(), model, prompt.take(MAX_PROMPT), result?.take(MAX_RESULT), error?.take(500), attachments)
+        val entry = AiHistoryEntry(AppClock.millis(), model, prompt.take(MAX_PROMPT), result?.take(MAX_RESULT), error?.take(500), attachments)
         synchronized(lock) {
             _entries.value = (listOf(entry) + _entries.value).take(MAX_ENTRIES)
             save(_entries.value)

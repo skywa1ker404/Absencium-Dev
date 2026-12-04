@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.data.ai
 
+import skywa1ker404.absencium.domain.AppClock
 import kotlinx.coroutines.flow.first
 import skywa1ker404.absencium.data.calendar.CalendarRepository
 import skywa1ker404.absencium.data.db.AbsenciumDatabase
@@ -109,7 +110,7 @@ class AiActionRunner(
                     .ifEmpty { nodes.filter { it.title.contains(action.topic.trim(), ignoreCase = true) } }
                 val node = matches.singleOrNull()
                     ?: return ActionResult(false, if (matches.isEmpty()) "No syllabus topic matches \"${action.topic}\"." else "Several topics match \"${action.topic}\".")
-                database.syllabusDao().update(node.copy(status = action.status, updatedAt = System.currentTimeMillis()))
+                database.syllabusDao().update(node.copy(status = action.status, updatedAt = AppClock.millis()))
                 ActionResult(true, "Syllabus updated.")
             }
 
