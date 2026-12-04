@@ -79,6 +79,8 @@ internal class ProfileTabData(
     val goals: List<StudyGoalEntity>,
     val events: List<EventEntity>,
     val today: LocalDate,
+    /** Opens the attendance log popup that the Profile screen hosts. */
+    val onOpenLog: () -> Unit = {},
 )
 
 /** Goes back to the main screen on [tab] (1 is Attendance, 2 is Vault). */
@@ -113,7 +115,7 @@ internal fun OverviewTab(nav: DestinationsNavigator, d: ProfileTabData) {
     val colors = MaterialTheme.colorScheme
     val threshold = d.settings.attendanceThresholdPercent
     val percent = d.overall.percent
-    AppCard(modifier = Modifier.fillMaxWidth(), onClick = { nav.navigate(AttendanceInsightsScreenDestination) }) {
+    AppCard(modifier = Modifier.fillMaxWidth(), onClick = d.onOpenLog) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 text = percent?.let { "${it.roundToInt()}%" } ?: "–",
@@ -276,7 +278,7 @@ internal fun AcademicTab(nav: DestinationsNavigator, container: AppContainer, d:
 
     // Attendance history: the latest entries.
     val history = d.calendar?.attendance.orEmpty().sortedWith(compareByDescending<skywa1ker404.absencium.data.db.AttendanceEntity> { it.date }.thenByDescending { it.id }).take(6)
-    SectionLink("Attendance history") { nav.navigate(AttendanceInsightsScreenDestination) }
+    SectionLink("Attendance history") { d.onOpenLog() }
     if (history.isEmpty()) {
         AppCard(modifier = Modifier.fillMaxWidth()) { Text("No lectures logged yet", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant) }
     } else {

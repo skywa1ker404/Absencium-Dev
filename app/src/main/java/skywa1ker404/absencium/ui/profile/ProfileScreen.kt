@@ -108,6 +108,7 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
     val loaded = settings
     val threshold = loaded.attendanceThresholdPercent
 
+    var showLog by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val rows = remember(data) { data?.subjectAttendance().orEmpty() }
     val overall = remember(rows) { rows.overall() }
     val details = listOfNotNull(loaded.profileCourse.takeIf { it.isNotBlank() }, loaded.profileYear.takeIf { it.isNotBlank() }).joinToString(", ")
@@ -128,6 +129,17 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
                 Spacer(Modifier.weight(1f))
                 RoundIcon(AppIcons.AutoAwesome, "Absencium AI") { navigator.navigate(AiSettingsScreenDestination) }
                 RoundIcon(AppIcons.Settings, "Settings") { navigator.navigate(SettingsHubScreenDestination) }
+            }
+        },
+        overlay = {
+            skywa1ker404.absencium.ui.components.AnimatedPopup(if (showLog && data != null) true else null) {
+                data?.let { calendar ->
+                    skywa1ker404.absencium.ui.calendar.AttendanceLogPopup(
+                        data = calendar,
+                        onOpenInsights = { showLog = false; navigator.navigate(AttendanceInsightsScreenDestination) },
+                        onDismiss = { showLog = false },
+                    )
+                }
             }
         },
     ) {
@@ -212,7 +224,7 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
         val stats by container.database.userStatsDao().observeBetween(today.minusDays(120), today).collectAsStateWithLifecycle(initialValue = emptyList())
         val goals by container.database.studyGoalDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
         val events by container.database.eventDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
-        val tabData = ProfileTabData(loaded, rows, overall, data, vault, syllabus, stats, goals, events, today)
+        val tabData = ProfileTabData(loaded, rows, overall, data, vault, syllabus, stats, goals, events, today, onOpenLog = { showLog = true })
         AnimatedContent(
             targetState = tab,
             transitionSpec = { fadeIn(androidx.compose.animation.core.tween(160)) togetherWith fadeOut(androidx.compose.animation.core.tween(100)) },

@@ -66,6 +66,36 @@ fun AttendancePopup(
     }
 }
 
+/**
+ * The attendance log on its own, for the Profile: the overall figure and the latest marked days. Drag the handle up (or tap
+ * "Show more") to grow it to about 85 % of the screen; "Open insights" goes to the full Attendance insights page.
+ */
+@Composable
+fun AttendanceLogPopup(data: CalendarData, onOpenInsights: () -> Unit, onDismiss: () -> Unit) {
+    val overall = remember(data) { data.subjectAttendance().overall() }
+    var full by rememberSaveable { mutableStateOf(false) }
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val colors = MaterialTheme.colorScheme
+    PopupShell(onDismissRequest = onDismiss, dismissOnOutsideTap = true) {
+        PopupBody(title = "Attendance log", onClose = onDismiss) {
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = if (full) screenHeight * 0.85f - 140.dp else 0.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DragHandle(full = full, onChange = { full = it })
+                    val percent = overall.percent
+                    Text(
+                        if (percent == null) "Nothing marked yet" else String.format(java.util.Locale.US, "%.1f%% overall, %d of %d lectures attended", percent, overall.present, overall.held),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.onSurface,
+                    )
+                    AttendanceLog(data, limit = if (full) 40 else 8)
+                    if (!full) PillButton(text = "Show more", tonal = true, onClick = { full = true })
+                    PillButton(text = "Open insights", tonal = true, onClick = onOpenInsights)
+                }
+            }
+        }
+    }
+}
+
 /** A grabber that opens the log when dragged up and folds it back when dragged down. */
 @Composable
 private fun DragHandle(full: Boolean, onChange: (Boolean) -> Unit) {
@@ -91,9 +121,9 @@ private val logDate: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM"
 
 /** The latest marked days, newest first, with the subject and what was recorded. */
 @Composable
-private fun AttendanceLog(data: CalendarData) {
+private fun AttendanceLog(data: CalendarData, limit: Int = 40) {
     val names = remember(data.subjects) { data.subjects.associate { it.id to it.name } }
-    val latest = remember(data.attendance) { data.attendance.sortedWith(compareByDescending<skywa1ker404.absencium.data.db.AttendanceEntity> { it.date }.thenByDescending { it.updatedAt }).take(40) }
+    val latest = remember(data.attendance, limit) { data.attendance.sortedWith(compareByDescending<skywa1ker404.absencium.data.db.AttendanceEntity> { it.date }.thenByDescending { it.updatedAt }).take(limit) }
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Latest marked days", style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
