@@ -284,3 +284,4 @@ working on it
 - Added (branch Absencium-ai, CI green `47274588597`, Batch 49.7, rows 7.9 and 5.6): the Home attendance card opens the Log attendance popup, which can be dragged up to about 85 % of the screen to show the latest marked days; `docs/ROADMAP.md` lists the Android-version features.
 - Added (branch Absencium-ai, CI pending, Batch 49.8, row 7.5): the Semester archive saves a snapshot of the attendance counts and compares past semesters, with the change in points since the one before; in Settings, General.
 - Added (branch Absencium-ai, CI pending, Batch 49.9, row 5.8): Custom colours in Settings, Appearance: pick a theme from hex codes with a live preview.
+- Added (branch Absencium-ai, CI pending, Batch 49.10, rows 7.1 and 7.7): tests for the leap day, month ends, the new year and rounding in attendance.
