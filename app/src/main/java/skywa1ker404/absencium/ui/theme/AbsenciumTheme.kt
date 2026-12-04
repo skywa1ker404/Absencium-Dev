@@ -224,7 +224,13 @@ fun AbsenciumTheme(
     // Read by the app's shape functions (AppShapes.kt) before anything below is composed.
     StyleFlags.pixelated = settings.appStyle == AppStyle.PIXELATED
 
-    val quality = QualityProfile.of(settings.visualQuality)
+    // Reduced motion follows the app setting or Android's "Remove animations" (animator scale 0).
+    val systemAnimationsOff = remember(context) {
+        runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
+    }
+    val calmMotion = settings.reduceMotion || systemAnimationsOff
+    val baseQuality = QualityProfile.of(settings.visualQuality)
+    val quality = if (calmMotion) baseQuality.calm() else baseQuality
     // The Liquid Glass colours stay; only the blur itself is switched off when the quality level asks for it.
     // Liquid Glass is a layer on top of the active theme; it needs Android 12 for the blur and Quality mode for the cost.
     val glassActive = settings.liquidGlass && quality.blurEnabled && isMonetAndBlurSupported
@@ -245,7 +251,7 @@ fun AbsenciumTheme(
     // Material 3 Expressive: the springy, bouncy motion scheme drives every Material component (switches, sliders, toggle buttons).
     androidx.compose.material3.MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        motionScheme = androidx.compose.material3.MotionScheme.expressive(),
+        motionScheme = if (calmMotion) androidx.compose.material3.MotionScheme.standard() else androidx.compose.material3.MotionScheme.expressive(),
         shapes = if (settings.appStyle == AppStyle.PIXELATED) PixelShapes else shapesFor(settings.cornerRadiusDp),
         typography = when (settings.appStyle) {
             AppStyle.DOT_MATRIX -> DotTypography

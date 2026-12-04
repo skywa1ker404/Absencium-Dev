@@ -115,7 +115,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val context = LocalContext.current
     val today = AppClock.today()
     val subjects = data?.subjects?.filter { it.isActive }.orEmpty()
-    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+    var notificationsBlocked by rememberSaveable { mutableStateOf(false) }
+    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> notificationsBlocked = !granted }
 
     var selected by rememberSaveable { mutableStateOf(today) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -359,6 +360,9 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     }
                 }
                 if (nowIndex == entries.size && showNow) NowMarker()
+            }
+            if (notificationsBlocked) {
+                skywa1ker404.absencium.ui.components.PermissionDeniedCard("Notifications are blocked, so event reminders cannot show. Allow them in the phone's app settings.", modifier = Modifier.padding(top = 8.dp))
             }
             if (entries.any { it.kind == AgendaKind.EVENT }) HintText("Tap an event to change or delete it.")
         } else {

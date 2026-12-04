@@ -74,6 +74,7 @@ data class AppSettings(
     val bottomBarLabels: Boolean = true,
     /** One switch for every vibration in the app and in the AI hub. Off silences them all. */
     val hapticsEnabled: Boolean = true,
+    val reduceMotion: Boolean = false,
     /** How long finished AI actions stay in the AI actions folder: 0 keeps them for ever, otherwise the number of days. */
     val aiActionsKeepDays: Int = 0,
     /** With Liquid Glass on: also frost the profile, search, Add Entry, import and other overlays. Off keeps them solid. */

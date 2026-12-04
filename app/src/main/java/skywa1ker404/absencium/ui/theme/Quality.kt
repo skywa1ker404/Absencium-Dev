@@ -36,6 +36,12 @@ class QualityProfile private constructor(
         stiffness = (stiffness * stiffnessScale).coerceAtMost(Spring.StiffnessHigh),
     )
 
+    /** The same level with motion calmed: no bounce, quick settling and no decorative loops. Blur and colours stay. */
+    fun calm(): QualityProfile = QualityProfile(
+        level, blurEnabled, glassLens, glassHighlight,
+        decorativeMotion = false, minDamping = 1f, stiffnessScale = maxOf(stiffnessScale, 1.6f),
+    )
+
     companion object {
         private val Performance = QualityProfile(
             VisualQuality.PERFORMANCE, blurEnabled = false, glassLens = false, glassHighlight = false,

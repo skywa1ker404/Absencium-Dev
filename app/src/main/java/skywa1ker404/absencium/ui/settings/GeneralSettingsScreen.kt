@@ -195,4 +195,10 @@ fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
         checked = settings.hapticsEnabled,
         onCheckedChange = { viewModel.setHapticsEnabled(it) },
     )
+    SwitchCard(
+        title = "Reduce motion",
+        subtitle = "No bounce or looping animations. Also follows Android's \"Remove animations\" setting",
+        checked = settings.reduceMotion,
+        onCheckedChange = { viewModel.setReduceMotion(it) },
+    )
 }

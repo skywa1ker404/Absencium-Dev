@@ -29,6 +29,7 @@ import skywa1ker404.absencium.notify.ReminderScheduler
 import skywa1ker404.absencium.ui.components.AppCard
 import skywa1ker404.absencium.ui.components.ExpressiveChip
 import skywa1ker404.absencium.ui.components.HintText
+import skywa1ker404.absencium.ui.components.PermissionDeniedCard
 import skywa1ker404.absencium.ui.components.ScreenScaffold
 import skywa1ker404.absencium.ui.components.SectionTitle
 
@@ -114,9 +115,7 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
             )
         }
         if (denied) {
-            AppCard(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), container = MaterialTheme.colorScheme.errorContainer) {
-                Text("Notifications are blocked for Absencium. Allow them in the phone's app settings to get reminders.", color = MaterialTheme.colorScheme.onErrorContainer)
-            }
+            PermissionDeniedCard("Notifications are blocked for Absencium. Allow them in the phone's app settings to get reminders.", modifier = Modifier.padding(top = 12.dp))
         }
         HintText(
             "\"Saves battery\" uses one low-battery alarm, so a reminder may arrive a few minutes late. \"On the minute\" needs Android's permission for exact alarms and falls back to the battery-saving alarm until it is allowed. They are set again after a restart, a time change or an update. Nothing is sent anywhere.",
