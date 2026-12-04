@@ -145,7 +145,7 @@ internal fun OverviewTab(nav: DestinationsNavigator, d: ProfileTabData) {
     val withSyllabus = d.rows.map { it.subject }.filter { s -> d.syllabus.any { it.subjectId == s.id } }
     val syllabusAverage = if (withSyllabus.isEmpty()) null
     else withSyllabus.map { s -> SyllabusTree.progress(d.syllabus.filter { it.subjectId == s.id }, null) }.average().toFloat()
-    val weekStart = d.today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val weekStart = skywa1ker404.absencium.domain.WeekStart.startOf(d.today)
     val weekMinutes = d.stats.filter { !it.date.isBefore(weekStart) && !it.date.isAfter(d.today) }.sumOf { it.studyDurationMinutes }
     val goalsDone = d.goals.count { it.done }
     AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -362,7 +362,7 @@ internal fun AcademicTab(nav: DestinationsNavigator, container: AppContainer, d:
 internal fun InsightsTab(nav: DestinationsNavigator, d: ProfileTabData) {
     val colors = MaterialTheme.colorScheme
     val attendance = d.calendar?.attendance.orEmpty()
-    val weekStart = d.today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val weekStart = skywa1ker404.absencium.domain.WeekStart.startOf(d.today)
 
     // Weekly recap.
     val thisWeek = attendance.filter { !it.date.isBefore(weekStart) && !it.date.isAfter(d.today) }

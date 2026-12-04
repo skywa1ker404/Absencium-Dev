@@ -14,6 +14,7 @@ import com.ramcosta.composedestinations.generated.destinations.SubjectsScreenDes
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import skywa1ker404.absencium.data.settings.AppSettings
 import skywa1ker404.absencium.ui.components.AppCard
+import androidx.compose.foundation.horizontalScroll
 import skywa1ker404.absencium.ui.components.ExpressiveChip
 import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.NavCard
@@ -47,6 +48,7 @@ fun GeneralSettingsScreen(navigator: DestinationsNavigator) {
 fun GeneralSections(settings: AppSettings, viewModel: SettingsViewModel) {
     AttendanceSections(settings, viewModel)
     LectureWeightSections(settings, viewModel)
+    WeekStartSection(settings, viewModel)
     SemesterSection(settings, viewModel)
     if (settings.semesterManagerEnabled) SemesterArchiveSection(settings, viewModel)
     GeneralMoreSections(settings, viewModel)
@@ -210,4 +212,18 @@ fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
         checked = settings.reduceMotion,
         onCheckedChange = { viewModel.setReduceMotion(it) },
     )
+}
+
+/** The first day of the week for the calendar and the weekly figures: the phone's region by default, or Saturday, Sunday or Monday. */
+@Composable
+fun WeekStartSection(settings: AppSettings, viewModel: SettingsViewModel) {
+    SectionTitle("Week starts on")
+    androidx.compose.foundation.layout.Row(
+        modifier = androidx.compose.ui.Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        listOf("" to "Phone's region", "SATURDAY" to "Saturday", "SUNDAY" to "Sunday", "MONDAY" to "Monday").forEach { (value, label) ->
+            ExpressiveChip(selected = settings.weekStart == value, onClick = { viewModel.setWeekStart(value) }, label = { androidx.compose.material3.Text(label) })
+        }
+    }
 }

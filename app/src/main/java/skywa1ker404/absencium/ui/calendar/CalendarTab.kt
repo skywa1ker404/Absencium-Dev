@@ -258,7 +258,7 @@ private fun MonthCard(
     onMarkDay: (LocalDate, AttendanceStatus) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val firstDay = skywa1ker404.absencium.domain.WeekStart.first()
     val weekdays = (0..6).map { firstDay.plus(it.toLong()) }
     // Looked up once per change instead of once per day cell on every frame.
     val holidaysByDate = remember(data.holidays) { data.holidays.associateBy { it.date } }

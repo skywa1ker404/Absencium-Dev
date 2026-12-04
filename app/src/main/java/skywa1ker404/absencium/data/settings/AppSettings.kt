@@ -80,6 +80,8 @@ data class AppSettings(
     val reduceMotion: Boolean = false,
     /** With haptics on, uses only the lightest tick instead of the stronger ones. */
     val subtleHaptics: Boolean = false,
+    /** First day of the week as a day name (MONDAY, SATURDAY or SUNDAY); empty follows the phone's region. */
+    val weekStart: String = "",
     /** How long finished AI actions stay in the AI actions folder: 0 keeps them for ever, otherwise the number of days. */
     val aiActionsKeepDays: Int = 0,
     /** With Liquid Glass on: also frost the profile, search, Add Entry, import and other overlays. Off keeps them solid. */

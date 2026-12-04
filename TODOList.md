@@ -178,6 +178,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 49.12 | **Profile opens the attendance log (7.9).** The attendance card on Profile, Overview and "Attendance history" on Academic open an Attendance log popup over the Profile: the overall figure and the latest marked days, drag the handle up (or "Show more") to about 85 % of the screen, "Open insights" for the full page | CI pending |
 | 49.13 | **Subtle haptics (5.9, part).** Settings, General, Feedback has "Subtle haptics" (shown while haptics are on): every vibration becomes the lightest tick, in the app and the AI hub that read the app's haptics; the setting is in backups | CI pending |
 | 49.14 | **Calm transitions (5.9, part) and discard confirmation (5.4, part).** Short fades, slides and popups (under 0.6 s) run three times faster and without delay when motion is calmed (`ui/theme/Motion.kt`: the app's `tween` replaces the library one in 17 files; slow loops are left to their own gating); the Edit profile page asks "Discard your changes?" on Back or Cancel when something was typed | CI pending |
+| 49.15 | **Week start (5.1, part).** Settings, General, "Week starts on": the phone's region (default), Saturday, Sunday or Monday; the calendar grid and the weekly figures on Profile (this week, weekly trend) use it (`domain/WeekStart.kt`); in backups; test `WeekStartTest` | CI pending |
 
 ### Batch 47: Specified items, one by one (owner 2026-12-03: "go ahead"; each row names its Step row)
 
@@ -541,7 +542,7 @@ Notifications, locale, time zones and process-death recovery are needed by remin
 
 | # | Task | Status |
 | - | --- | --- |
-| 5.1 | Per-app language: system language by default, in-app selector (`LocaleConfig`), English fallback, locale-aware dates, times, numbers and decimals, 12/24-hour follows the system, configurable week start, correct weekday and month names | pending |
+| 5.1 | Per-app language: system language by default, in-app selector (`LocaleConfig`), English fallback, locale-aware dates, times, numbers and decimals, 12/24-hour follows the system, configurable week start, correct weekday and month names | **Partly done:** configurable week start (Batch 49.15, CI pending); weekday and month names already come from the phone's locale. Left: the in-app language selector (needs translated strings from 5.2 first) |
 | 5.2 | Move every hard-coded string into resources (new screens use resources from this step on); RTL layout check; Unicode and emoji safe text handling | pending |
 | 5.3 | One clock / time-zone provider used everywhere (reminders, events, midnight and month/year boundaries, leap day) | **Done (Batch 49.1), CI green.** |
 | 5.4 | Edge-to-edge insets, camera cut-out and gesture navigation, Predictive Back, reliable system Back, unsaved-change confirmation, keyboard-aware layouts | **Partly done:** edge-to-edge and system Back handlers were already in; Edit profile confirms before discarding (Batch 49.14, CI pending), the new entry page already did. Left: Predictive Back (`enableOnBackInvokedCallback` is still off), a pass over the note editor and Settings pages that edit text |

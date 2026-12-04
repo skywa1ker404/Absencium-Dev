@@ -116,6 +116,7 @@ class SettingsRepository(context: Context) {
 
     suspend fun setHapticsEnabled(value: Boolean) = write(Keys.HAPTICS_ENABLED, value)
     suspend fun setReduceMotion(value: Boolean) = write(Keys.REDUCE_MOTION, value)
+    suspend fun setWeekStart(value: String) = write(Keys.WEEK_START, value)
     suspend fun setSubtleHaptics(value: Boolean) = write(Keys.SUBTLE_HAPTICS, value)
     suspend fun setBottomBarAnchored(value: Boolean) = write(Keys.BOTTOM_BAR_ANCHORED, value)
 
@@ -279,6 +280,7 @@ class SettingsRepository(context: Context) {
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         val SUBTLE_HAPTICS = booleanPreferencesKey("subtle_haptics")
+        val WEEK_START = stringPreferencesKey("week_start")
         val BOTTOM_BAR_ANCHORED = booleanPreferencesKey("bottom_bar_anchored")
         val BOTTOM_BAR_LABELS = booleanPreferencesKey("bottom_bar_labels")
         val ATTENDANCE_THRESHOLD = intPreferencesKey("attendance_threshold_percent")
@@ -325,7 +327,7 @@ class SettingsRepository(context: Context) {
         ).map { it.name }.toSet()
         val INTS = setOf(AI_ACTIONS_KEEP_DAYS, GLASS_BLUR, CORNER_RADIUS, ATTENDANCE_THRESHOLD, FOCUS_GRACE_MINUTES, FOCUS_MINUTES, SHORT_BREAK_MINUTES, REMIND_LECTURE_MINUTES, REMIND_EXAM_DAYS, REMIND_EXAM_HOUR, REMIND_LOW_ATTENDANCE_HOUR, PRACTICAL_WEIGHT, ATTENDANCE_UNIT_MINUTES).map { it.name }.toSet()
         val STRINGS = setOf(
-            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE, SEMESTER_START, SEMESTER_END, SEMESTER_ARCHIVE, CUSTOM_COLORS,
+            DISPLAY_NAME, PROFILE_COURSE, PROFILE_YEAR, PROFILE_COLLEGE, PROFILE_DEPARTMENT, THEME_MODE, MARKS_SCALE, COLOR_ENGINE, APP_STYLE, DISPLAY_SIZE, AVATAR_SHAPE, THEME_PRESET, VISUAL_QUALITY, AI_PROVIDER, AI_BASE_URL, AI_MODEL, AI_API_STYLE, SEMESTER_START, SEMESTER_END, SEMESTER_ARCHIVE, CUSTOM_COLORS, WEEK_START,
         ).map { it.name }.toSet()
     }
 
@@ -357,6 +359,7 @@ class SettingsRepository(context: Context) {
             hapticsEnabled = this[Keys.HAPTICS_ENABLED] ?: defaults.hapticsEnabled,
             reduceMotion = this[Keys.REDUCE_MOTION] ?: defaults.reduceMotion,
             subtleHaptics = this[Keys.SUBTLE_HAPTICS] ?: defaults.subtleHaptics,
+            weekStart = this[Keys.WEEK_START] ?: defaults.weekStart,
             bottomBarAnchored = this[Keys.BOTTOM_BAR_ANCHORED] ?: defaults.bottomBarAnchored,
             aiActionsKeepDays = this[Keys.AI_ACTIONS_KEEP_DAYS] ?: defaults.aiActionsKeepDays,
             bottomBarLabels = this[Keys.BOTTOM_BAR_LABELS] ?: defaults.bottomBarLabels,
