@@ -278,5 +278,5 @@ working on it
 - Changed (branch Absencium-ai, CI pending, Batch 49.1, row 5.3): one app clock (`AppClock`) for today, now and the time zone across the app.
 - Fixed (branch Absencium-ai, CI pending, Batch 49.2, row 5.5): the study timers keep running by the clock and survive rotation and the app being closed in the background.
 - Added (branch Absencium-ai, CI pending, Batch 49.3, row 5.6): a notification channel for each kind of reminder, and an opt-in exact-alarm setting; semester dates now travel in backups.
-- Added (branch Absencium-ai, CI pending, Batch 49.4, row 5.9): a Reduce motion switch in Settings, General that also follows Android's "Remove animations"; no bounce and no looping animations.
-- Added (branch Absencium-ai, CI pending, Batch 49.5, row 5.7): one permission explainer with a button to the app's settings, used for blocked notifications.
+- Added (branch Absencium-ai, CI pending, Batch 49.4, row 5.9): a Reduce motion switch in Settings, General that also follows Android's "Remove animations", Battery Saver and a hot phone; no bounce and no looping animations.
+- Added (branch Absencium-ai, CI pending, Batch 49.5, row 5.7): one permission explainer with a button to the app's settings, used for blocked notifications and the microphone.

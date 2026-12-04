@@ -228,7 +228,8 @@ fun AbsenciumTheme(
     val systemAnimationsOff = remember(context) {
         runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
     }
-    val calmMotion = settings.reduceMotion || systemAnimationsOff
+    val deviceStrained = rememberDeviceStrained()
+    val calmMotion = settings.reduceMotion || systemAnimationsOff || deviceStrained
     val baseQuality = QualityProfile.of(settings.visualQuality)
     val quality = if (calmMotion) baseQuality.calm() else baseQuality
     // The Liquid Glass colours stay; only the blur itself is switched off when the quality level asks for it.

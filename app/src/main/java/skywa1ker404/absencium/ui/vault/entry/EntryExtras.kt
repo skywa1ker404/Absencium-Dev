@@ -58,8 +58,10 @@ internal fun AudioStage(viewModel: AddEntryViewModel, subjectName: String, onBac
     val context = LocalContext.current
     var elapsed by remember { mutableLongStateOf(0L) }
 
+    var micBlocked by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.startRecording() else viewModel.micDenied()
+        micBlocked = !granted
+        if (granted) viewModel.startRecording()
     }
     LaunchedEffect(state.recording) {
         while (state.recording) {
@@ -117,6 +119,7 @@ internal fun AudioStage(viewModel: AddEntryViewModel, subjectName: String, onBac
             viewModel::setTranscribe,
             enabled = !state.recording,
         )
+        if (micBlocked) skywa1ker404.absencium.ui.components.PermissionDeniedCard("The microphone is blocked for Absencium, so it cannot record. Allow it in the phone's app settings.")
         state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             if (state.recording) {

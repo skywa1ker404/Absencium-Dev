@@ -197,7 +197,7 @@ fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
     )
     SwitchCard(
         title = "Reduce motion",
-        subtitle = "No bounce or looping animations. Also follows Android's \"Remove animations\" setting",
+        subtitle = "No bounce or looping animations. Also calms itself in Battery Saver, when the phone is hot or Android removes animations",
         checked = settings.reduceMotion,
         onCheckedChange = { viewModel.setReduceMotion(it) },
     )
