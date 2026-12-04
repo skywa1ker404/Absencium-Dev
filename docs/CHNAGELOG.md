@@ -276,3 +276,4 @@ working on it
 - Fixed (branch Absencium-ai, CI green `47134173181`, Batch 48.3): the first run failed to compile (`GeneralSettingsScreen.kt:129`, missing `setValue` import); added the import.
 - Added (branch Absencium-ai, CI green `47134332398`, Batch 48.4, rows 7.2 and 7.8): an Attend-more what-if beside Miss-more on one shared calculator; a day made a holiday after marking no longer counts; duplicate holidays on one date are ignored.
 - Changed (branch Absencium-ai, CI pending, Batch 49.1, row 5.3): one app clock (`AppClock`) for today, now and the time zone across the app.
+- Fixed (branch Absencium-ai, CI pending, Batch 49.2, row 5.5): the study timers keep running by the clock and survive rotation and the app being closed in the background.

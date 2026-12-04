@@ -18,6 +18,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import skywa1ker404.absencium.domain.AppClock
+import skywa1ker404.absencium.domain.TimerState
+import skywa1ker404.absencium.domain.advance
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,14 +72,19 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
         FocusMode.STOPWATCH -> 0
         else -> focusSeconds
     }
-    var focus by remember { mutableStateOf(!breakOnly) }
-    var left by remember { mutableIntStateOf(start) }
-    var running by remember { mutableStateOf(false) }
+    // Saved with the screen, so a rotation or the system closing the app in the background does not lose the timer; a running timer
+    // catches up by the real time that passed (see the tick below).
+    var focus by rememberSaveable { mutableStateOf(!breakOnly) }
+    var left by rememberSaveable { mutableIntStateOf(start) }
+    var running by rememberSaveable { mutableStateOf(false) }
+    var lastTickMs by rememberSaveable { mutableLongStateOf(0L) }
     // The saved lengths arrive a moment after the page opens; a timer that has not started follows them.
     LaunchedEffect(focusSeconds, breakSeconds) {
         if (!running && !stopwatch && !breakOnly) left = if (focus) focusSeconds else breakSeconds
     }
-    var rounds by remember { mutableIntStateOf(0) }
+    var rounds by rememberSaveable { mutableIntStateOf(0) }
+    val focusNow by rememberUpdatedState(focusSeconds)
+    val breakNow by rememberUpdatedState(breakSeconds)
 
     // The screen stays on while the timer runs, so it can be watched on the desk, and goes back to normal when it stops or the page closes.
     val view = androidx.compose.ui.platform.LocalView.current
@@ -83,26 +94,29 @@ fun FocusTimerScreen(navigator: DestinationsNavigator, mode: String = FocusMode.
     }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    LaunchedEffect(running, focus) {
+    // Ticks by the clock, not by counting seconds, so time spent in the background or asleep is not lost.
+    var firstRun by remember { mutableStateOf(true) }
+    LaunchedEffect(running) {
+        if (running && !firstRun) lastTickMs = AppClock.millis()
+        firstRun = false
         while (running) {
-            delay(1000)
-            if (stopwatch) {
-                left += 1
-                continue
-            }
-            left -= 1
-            if (left <= 0) {
+            val nowMs = AppClock.millis()
+            val seconds = ((nowMs - lastTickMs) / 1000).toInt()
+            if (seconds < 0 || lastTickMs == 0L) lastTickMs = nowMs
+            if (seconds > 0) {
+                val before = TimerState(focus, left, running, rounds)
+                val after = before.advance(seconds, stopwatch, breakOnly, focusNow, breakNow)
+                lastTickMs += seconds * 1000L
+                focus = after.focus
+                left = after.left
+                running = after.running
+                rounds = after.rounds
                 // A tap on the wrist when a round or a break ends, for a phone lying face down.
-                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                if (breakOnly) {
-                    left = 0
-                    running = false
-                } else {
-                    if (focus) rounds++
-                    focus = !focus
-                    left = if (focus) focusSeconds else breakSeconds
+                if (after.rounds != before.rounds || after.focus != before.focus || (before.running && !after.running)) {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 }
             }
+            delay(250)
         }
     }
     val total = when {

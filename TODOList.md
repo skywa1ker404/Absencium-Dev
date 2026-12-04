@@ -165,6 +165,7 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | # | Task | Status |
 |---|------|--------|
 | 49.1 | **One clock (5.3).** `AppClock` is the only place the app asks the time: today, now, instant, milliseconds and the zone the phone has right now; 40 files now read it instead of `LocalDate.now()`, `System.currentTimeMillis()` and the like, so midnight, month and year changes and the leap day agree everywhere; tests can fix it; test `AppClockTest` | CI pending |
+| 49.2 | **Timer survives (5.5, part).** The Pomodoro, break and stopwatch timers are saved with the screen and tick by the clock: a rotation, the app in the background or the system closing it no longer loses or slows the timer, and rounds that ended meanwhile are counted (`advance` in `domain/FocusTimer.kt`); test `FocusTimerTest` | CI pending |
 
 ### Batch 47: Specified items, one by one (owner 2026-12-03: "go ahead"; each row names its Step row)
 
@@ -532,7 +533,7 @@ Notifications, locale, time zones and process-death recovery are needed by remin
 | 5.2 | Move every hard-coded string into resources (new screens use resources from this step on); RTL layout check; Unicode and emoji safe text handling | pending |
 | 5.3 | One clock / time-zone provider used everywhere (reminders, events, midnight and month/year boundaries, leap day) | **Done (Batch 49.1), CI pending.** |
 | 5.4 | Edge-to-edge insets, camera cut-out and gesture navigation, Predictive Back, reliable system Back, unsaved-change confirmation, keyboard-aware layouts | pending |
-| 5.5 | Screen-state restoration and process-death recovery for forms, editors and the timer | pending |
+| 5.5 | Screen-state restoration and process-death recovery for forms, editors and the timer | **Partly done:** the timers (Batch 49.2, CI pending) and the Planner form. Left: a pass over the other forms and editors |
 | 5.6 | Notification groundwork: channels per purpose, POST_NOTIFICATIONS handling with a denied-permission explanation, exact-alarm decision (inexact by default, exact only when the user opts in), reboot rescheduling receiver, per-API feature table in `docs/ROADMAP.md`. **Notifications section, owner 2026-10-31: AI answer ready.** When an Absencium AI answer finishes while the student is not looking at that chat (`AiChatService.completions` already emits `ChatCompletion(chatId, title, preview, ok, seen=false)`), post a notification on an "AI answers" channel (title = chat title, text = start of the answer, nothing when `seen`); tapping it opens `AiHubScreen(chatId)` on that chat (the screen already takes an optional `chatId`) and clears the unread dot. Needs POST_NOTIFICATIONS handling first; `AiWorkService` already shows the required "working" notification while answering | pending |
 | 5.7 | Permission-denial handling pattern (one reusable explainer) and graceful revoked-storage handling | pending |
 | 5.8 | Custom HEX palette creation that respects Performance mode and reduced motion; all existing themes preserved | pending |
