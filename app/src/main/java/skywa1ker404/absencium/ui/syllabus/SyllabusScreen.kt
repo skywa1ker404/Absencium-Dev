@@ -64,6 +64,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -541,7 +542,7 @@ private fun TextDialog(
     /** When set, a second button saves the text and clears the field so a chapter's topics can be typed one after another. */
     onSaveAnother: ((String) -> Unit)? = null,
 ) {
-    var text by remember { mutableStateOf(initial) }
+    var text by rememberSaveable { mutableStateOf(initial) }
     skywa1ker404.absencium.ui.components.TextInputDialog(
         title = title,
         label = label,
@@ -575,7 +576,7 @@ private fun ImportDialog(
     onBack: () -> Unit,
     onClose: () -> Unit,
 ) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     // What was picked: one document and up to five pictures; either, or both, are read together.
     var doc by remember { mutableStateOf<android.net.Uri?>(null) }
     var pictures by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }

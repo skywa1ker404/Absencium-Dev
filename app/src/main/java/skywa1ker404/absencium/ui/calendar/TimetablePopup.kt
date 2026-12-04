@@ -73,10 +73,10 @@ fun TimetablePopup(onDismiss: () -> Unit, onManageSubjects: () -> Unit) {
     }
     var day by remember { mutableStateOf(today.dayOfWeek) }
     var subjectId by remember { mutableStateOf<Long?>(null) }
-    var start by remember { mutableStateOf("") }
-    var end by remember { mutableStateOf("") }
-    var room by remember { mutableStateOf("") }
-    var teacher by remember { mutableStateOf("") }
+    var start by rememberSaveable { mutableStateOf("") }
+    var end by rememberSaveable { mutableStateOf("") }
+    var room by rememberSaveable { mutableStateOf("") }
+    var teacher by rememberSaveable { mutableStateOf("") }
     var startOpen by remember { mutableStateOf(false) }
     var durOpen by remember { mutableStateOf(false) }
     var durMin by remember { mutableStateOf(60) }

@@ -53,6 +53,7 @@ import skywa1ker404.absencium.ui.components.sheetScrimColor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,14 +95,14 @@ fun AddEntrySheet(
     var type by remember {
         mutableStateOf(if (editHoliday != null) EntryType.HOLIDAY else EntryType.EXAM)
     }
-    var title by remember { mutableStateOf(editExam?.title ?: editHoliday?.title ?: "") }
+    var title by rememberSaveable { mutableStateOf(editExam?.title ?: editHoliday?.title ?: "") }
     var subjectId by remember { mutableStateOf<Long?>(editExam?.subjectId ?: subjects.firstOrNull()?.id) }
     var date by remember { mutableStateOf(editExam?.date ?: editHoliday?.date ?: initialDate) }
     var showPicker by remember { mutableStateOf(false) }
     // Which date the picker is editing: the start (or only) day, or the last day of a holiday range.
     var pickingEnd by remember { mutableStateOf(false) }
     var multiDay by remember { mutableStateOf(false) }
-    var endDate by remember { mutableStateOf(initialDate) }
+    var endDate by rememberSaveable { mutableStateOf(initialDate) }
     var priority by remember { mutableStateOf(editExam?.priority ?: editHoliday?.priority ?: Priority.HIGH) }
     var autoSkip by remember { mutableStateOf(editHoliday?.autoSkip ?: true) }
     var weightage by remember { mutableStateOf(editExam?.weightage?.let { trimNumber(it) } ?: "") }

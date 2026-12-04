@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +67,7 @@ fun SubjectsScreen(navigator: DestinationsNavigator) {
     val viewModel = containerViewModel { SubjectsViewModel(it) }
     val subjects by viewModel.subjects.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    var newName by remember { mutableStateOf("") }
+    var newName by rememberSaveable { mutableStateOf("") }
 
     var adding by remember { mutableStateOf(false) }
 
@@ -122,9 +123,9 @@ private fun SubjectCard(subject: SubjectEntity, viewModel: SubjectsViewModel) {
     // null: no dialog. stage 1: "are you sure". stage 2: type Yes.
     var entryCount by remember { mutableStateOf<Int?>(null) }
     var stage by remember { mutableStateOf(0) }
-    var typed by remember { mutableStateOf("") }
+    var typed by rememberSaveable { mutableStateOf("") }
     var renaming by remember { mutableStateOf(false) }
-    var newName by remember(subject.name) { mutableStateOf(subject.name) }
+    var newName by rememberSaveable(subject.name) { mutableStateOf(subject.name) }
 
     var menu by remember { mutableStateOf(false) }
     val hue = hueFor(subject.id)

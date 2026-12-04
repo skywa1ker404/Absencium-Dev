@@ -285,3 +285,4 @@ working on it
 - Added (branch Absencium-ai, CI pending, Batch 49.8, row 7.5): the Semester archive saves a snapshot of the attendance counts and compares past semesters, with the change in points since the one before; in Settings, General.
 - Added (branch Absencium-ai, CI pending, Batch 49.9, row 5.8): Custom colours in Settings, Appearance: pick a theme from hex codes with a live preview.
 - Added (branch Absencium-ai, CI pending, Batch 49.10, rows 7.1 and 7.7): tests for the leap day, month ends, the new year and rounding in attendance.
+- Fixed (branch Absencium-ai, CI pending, Batch 49.11, row 5.5): text typed in the subject, timetable, exam, flashcard, syllabus and profile forms is kept when Android closes the app in the background.

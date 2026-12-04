@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -506,8 +507,8 @@ private fun DoodleSetup(onStart: (PageSetup) -> Unit, onCancel: () -> Unit) {
     val colors = skywa1ker404.absencium.ui.components.solidColors()
     var background by remember { mutableStateOf<Int?>(null) }
     var preset by remember { mutableStateOf<Int>(1) }
-    var customWidth by remember { mutableStateOf("1600") }
-    var customHeight by remember { mutableStateOf("1200") }
+    var customWidth by rememberSaveable { mutableStateOf("1600") }
+    var customHeight by rememberSaveable { mutableStateOf("1200") }
     val custom = preset == Presets.size
 
     Column(

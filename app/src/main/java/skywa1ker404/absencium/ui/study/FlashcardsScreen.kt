@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,11 +67,11 @@ fun FlashcardsScreen(navigator: DestinationsNavigator) {
     var revealed by remember { mutableStateOf(false) }
     var reviewed by remember { mutableStateOf(0) }
 
-    var front by remember { mutableStateOf("") }
+    var front by rememberSaveable { mutableStateOf("") }
     // The card being changed in the same form below, or null when the form adds a new one.
     var editing by remember { mutableStateOf<FlashcardEntity?>(null) }
     val formRequester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-    var back by remember { mutableStateOf("") }
+    var back by rememberSaveable { mutableStateOf("") }
     var subjectId by remember { mutableStateOf<Long?>(null) }
     var aiBusy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
