@@ -196,6 +196,14 @@ fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
         checked = settings.hapticsEnabled,
         onCheckedChange = { viewModel.setHapticsEnabled(it) },
     )
+    if (settings.hapticsEnabled) {
+        SwitchCard(
+            title = "Subtle haptics",
+            subtitle = "Only the lightest tick, never the stronger buzz",
+            checked = settings.subtleHaptics,
+            onCheckedChange = { viewModel.setSubtleHaptics(it) },
+        )
+    }
     SwitchCard(
         title = "Reduce motion",
         subtitle = "No bounce or looping animations. Also calms itself in Battery Saver, when the phone is hot or Android removes animations",

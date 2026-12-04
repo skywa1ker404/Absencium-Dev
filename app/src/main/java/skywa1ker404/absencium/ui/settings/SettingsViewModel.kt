@@ -94,6 +94,7 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setAiActionsKeepDays(days: Int) = launch { repository.setAiActionsKeepDays(days) }
     fun setHapticsEnabled(value: Boolean) = launch { repository.setHapticsEnabled(value) }
     fun setReduceMotion(value: Boolean) = launch { repository.setReduceMotion(value) }
+    fun setSubtleHaptics(value: Boolean) = launch { repository.setSubtleHaptics(value) }
     fun setBottomBarAnchored(value: Boolean) = launch { repository.setBottomBarAnchored(value) }
     fun setBottomBarLabels(value: Boolean) = launch { repository.setBottomBarLabels(value) }
 

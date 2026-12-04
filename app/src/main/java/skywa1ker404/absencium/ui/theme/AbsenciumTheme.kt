@@ -228,6 +228,7 @@ fun AbsenciumTheme(
     val systemAnimationsOff = remember(context) {
         runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
     }
+    val systemHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val deviceStrained = rememberDeviceStrained()
     val calmMotion = settings.reduceMotion || systemAnimationsOff || deviceStrained
     val baseQuality = QualityProfile.of(settings.visualQuality)
@@ -264,7 +265,11 @@ fun AbsenciumTheme(
         CompositionLocalProvider(
             LocalQuality provides quality,
             LocalAppStyle provides settings.appStyle,
-            androidx.compose.ui.platform.LocalHapticFeedback provides (if (settings.hapticsEnabled) androidx.compose.ui.platform.LocalHapticFeedback.current else NoHaptics),
+            androidx.compose.ui.platform.LocalHapticFeedback provides when {
+                !settings.hapticsEnabled -> NoHaptics
+                settings.subtleHaptics -> remember(systemHaptics) { SubtleHaptics(systemHaptics) }
+                else -> systemHaptics
+            },
             LocalBottomBar provides BottomBarStyle(settings.bottomBarAnchored, settings.bottomBarLabels),
             me.rerere.rikkahub.ui.components.dots.LocalPixelIcons provides (settings.appStyle == AppStyle.PIXELATED),
             LocalDotIcons provides (settings.appStyle == AppStyle.DOT_MATRIX),
@@ -290,6 +295,12 @@ fun AbsenciumTheme(
 /** Whether the theme in [settings] is dark, resolving System Auto against the phone's setting. */
 @Composable
 fun isDarkTheme(settings: AppSettings): Boolean = resolveDark(settings, isSystemInDarkTheme())
+
+/** Every haptic becomes the lightest tick, for the "Subtle haptics" setting. */
+private class SubtleHaptics(private val system: androidx.compose.ui.hapticfeedback.HapticFeedback) : androidx.compose.ui.hapticfeedback.HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType) =
+        system.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+}
 
 /** Stands in for the system haptics while the owner has turned vibration off. */
 private object NoHaptics : androidx.compose.ui.hapticfeedback.HapticFeedback {
