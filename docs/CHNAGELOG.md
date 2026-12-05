@@ -291,5 +291,5 @@ working on it
 - Changed (branch Absencium-ai, CI green `47317136422`, Batch 49.14, rows 5.9 and 5.4): short transitions are quick when motion is calmed; Edit profile asks before discarding typed changes.
 - Added (branch Absencium-ai, CI green `47317234877`, Batch 49.15, row 5.1): choose the first day of the week in Settings, General; the calendar and weekly figures follow it.
 - Added (branch Absencium-ai, CI green `47317330502`, Batch 49.16, row 7.8): Attendance insights can skip the lectures that fall on exam days in the what-if.
-- Added (branch Absencium-ai, CI pending, Batch 49.17, row 5.7): Settings, Storage explains a notes folder that can no longer be opened and offers to choose it again; a blocked microphone in the note editor explains itself.
+- Added (branch Absencium-ai, CI green `47400102724`, Batch 49.17, row 5.7): Settings, Storage explains a notes folder that can no longer be opened and offers to choose it again; a blocked microphone in the note editor explains itself.
 - Changed (branch Absencium-ai, 051226, Step 16): stable README and v1.0.0 release notes rewritten for Android 9+ with reminders, the Vault tools, the AI hub and the real permission list; stable export checked.
