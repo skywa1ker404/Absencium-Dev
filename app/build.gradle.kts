@@ -50,7 +50,7 @@ android {
     //  * "dev": app/signing/absencium-dev.jks (Dev repository only). A public throwaway key (password in this file) that only signs development
     //    builds. It protects nothing and must never sign anything that is called stable.
     //  * "stable": read only from the environment (GitHub Actions secrets ABSENCIUM_KEYSTORE_FILE, _PASSWORD, _KEY_ALIAS,
-    //    _KEY_PASSWORD, see docs/SIGNING.md). There is no key and no password for it anywhere in the repository. Without
+    //    _KEY_PASSWORD, see docs/SIGNING.md in the Dev repository). There is no key and no password for it anywhere in the repository. Without
     //    the secrets a stable release build is left unsigned and CI refuses to publish it.
     signingConfigs {
         // The dev key file exists only in the Dev repository; the stable repository does not contain it.

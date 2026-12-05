@@ -11,33 +11,28 @@ cd "$(git rev-parse --show-toplevel)"
 git ls-files app aihub gradle gradlew gradlew.bat build.gradle.kts settings.gradle.kts .gitignore THIRD_PARTY_NOTICES.md \
   | grep -v -E '^app/signing/' | while read -r f; do mkdir -p "$target/$(dirname "$f")"; cp -p "$f" "$target/$f"; done
 
-# Stable channel and workflows.
+# Stable channel and workflows. Only what the build and the release need goes into .github: the two workflows, the APK check
+# script and the funding link. No images or media are exported.
 cp release/stable/gradle.properties "$target/gradle.properties"
 mkdir -p "$target/.github/workflows" "$target/.github/scripts"
 cp release/stable/.github/workflows/*.yml "$target/.github/workflows/"
 cp .github/scripts/verify_apk.sh "$target/.github/scripts/"
 cp .github/FUNDING.yml "$target/.github/"
 
-# Documentation, notices and the assets the README refers to.
+# Licence notices are required with the code. Internal documents (the changelog log, identity, signing and audit notes, plans)
+# stay in the Dev repository; the changelog of the stable app is the GitHub Releases page.
 mkdir -p "$target/docs"
-for f in SIGNING.md IDENTITY.md CONTRIBUTION.md THIRD_PARTY_LICENSES.md DEPENDENCY_LICENSES.md CHNAGELOG.md; do
+for f in THIRD_PARTY_LICENSES.md DEPENDENCY_LICENSES.md; do
   [ -f "docs/$f" ] && cp "docs/$f" "$target/docs/$f"
 done
 cp -r docs/licenses "$target/docs/licenses"
+cp docs/CONTRIBUTION.md "$target/CONTRIBUTING.md"
 # The stable README and the licence text. Both are required: the export stops if either is missing.
 [ -f release/stable/README.md ] || { echo "release/stable/README.md is missing."; exit 1; }
 [ -f LICENSE ] || { echo "LICENSE is missing."; exit 1; }
 cp release/stable/README.md "$target/README.md"
 cp LICENSE "$target/LICENSE"
-# Release notes are not exported: they live in the GitHub Release (the release workflow reads them from the annotated tag message).
-# README images (only those the stable README links).
-if [ -f "$target/README.md" ]; then
-  grep -o -E '(src|href)="[^"#:]+"|\]\([^)#:]+\)' "$target/README.md" | sed -E 's/^(src|href)="//; s/^\]\(//; s/["\)]$//' | sort -u | while read -r rel; do
-    case "$rel" in http*|mailto*) continue;; esac
-    if [ -e "$rel" ] && [ ! -e "$target/$rel" ]; then mkdir -p "$target/$(dirname "$rel")"; cp -r "$rel" "$target/$rel"; fi
-  done
-fi
-echo "Exported to $target. Not copied on purpose: app/signing/, dev workflows, the Dev README, TODOList, MASTER_SPEC, LICENSE_AUDIT, docs/art, caches, logs."
+echo "Exported to $target. Not copied on purpose: app/signing/, dev workflows, the Dev README, TODOList, MASTER_SPEC, LICENSE_AUDIT, docs/art, images, caches, logs."
 echo "Check links and assets:"
 rc=0
 python3 scripts/check_links.py "$target" || rc=1

@@ -295,3 +295,4 @@ working on it
 - Changed (branch Absencium-ai, 051226, Step 16): stable README and v1.0.0 release notes rewritten for Android 9+ with reminders, the Vault tools, the AI hub and the real permission list; stable export checked.
 - Fixed (branch Absencium-ai, 051226, Step 16): the stable export now includes the `aihub/` modules and `THIRD_PARTY_NOTICES.md`; stable workflows skip the same hub test task as Dev; the stable README and notes name the AGPL-3.0 AI hub.
 - Changed (branch Absencium-ai, 051226, Step 16): release notes are shown in the GitHub Release (taken from the annotated tag message) instead of a `release-notes` folder in the stable repository.
+- Changed (branch Absencium-ai, 051226, Step 16): the stable repository is trimmed to code, build files, licence notices and the README; images, the development changelog and the identity and signing notes stay in the Dev repository. The stable README is rewritten in plain language.
