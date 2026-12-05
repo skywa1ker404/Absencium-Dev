@@ -55,4 +55,4 @@ GPL-3.0. The full text is in [`LICENSE`](LICENSE).
 
 Written by the maintainer with AI assistance. Copyright (c) 2026 skywa1ker404 to the extent copyright applies. This notice only names the author; it does not replace or change the GPL-3.0 text, which alone sets the licence terms.
 
-Third-party notices: [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md) (texts in [`docs/licenses`](docs/licenses), libraries in [`docs/DEPENDENCY_LICENSES.md`](docs/DEPENDENCY_LICENSES.md)). The notices are also bundled in the app. The README pictures are illustrations drawn for the project (sources in [`docs/art`](docs/art)).
+Third-party notices: [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md) (texts in [`docs/licenses`](docs/licenses), libraries in [`docs/DEPENDENCY_LICENSES.md`](docs/DEPENDENCY_LICENSES.md)). The notices are also bundled in the app. The README pictures are illustrations drawn for the project, with invented content (sources in [`docs/art`](docs/art)).

@@ -12,7 +12,7 @@ git ls-files app aihub gradle gradlew gradlew.bat build.gradle.kts settings.grad
   | grep -v -E '^app/signing/' | while read -r f; do mkdir -p "$target/$(dirname "$f")"; cp -p "$f" "$target/$f"; done
 
 # Stable channel and workflows. Only what the build and the release need goes into .github: the two workflows, the APK check
-# script and the funding link. No images or media are exported.
+# script and the funding link.
 cp release/stable/gradle.properties "$target/gradle.properties"
 mkdir -p "$target/.github/workflows" "$target/.github/scripts"
 cp release/stable/.github/workflows/*.yml "$target/.github/workflows/"
@@ -26,13 +26,16 @@ for f in THIRD_PARTY_LICENSES.md DEPENDENCY_LICENSES.md; do
   [ -f "docs/$f" ] && cp "docs/$f" "$target/docs/$f"
 done
 cp -r docs/licenses "$target/docs/licenses"
+# The README illustrations (drawn for the project, sources in docs/art). Nothing else in the way of images is exported.
+mkdir -p "$target/docs/images"
+cp release/stable/images/*.png "$target/docs/images/"
 cp docs/CONTRIBUTION.md "$target/CONTRIBUTING.md"
 # The stable README and the licence text. Both are required: the export stops if either is missing.
 [ -f release/stable/README.md ] || { echo "release/stable/README.md is missing."; exit 1; }
 [ -f LICENSE ] || { echo "LICENSE is missing."; exit 1; }
 cp release/stable/README.md "$target/README.md"
 cp LICENSE "$target/LICENSE"
-echo "Exported to $target. Not copied on purpose: app/signing/, dev workflows, the Dev README, TODOList, MASTER_SPEC, LICENSE_AUDIT, docs/art, images, caches, logs."
+echo "Exported to $target. Not copied on purpose: app/signing/, dev workflows, the Dev README, TODOList, MASTER_SPEC, LICENSE_AUDIT, docs/art (sources of the illustrations), caches, logs. Only the README illustrations are exported, to docs/images."
 echo "Check links and assets:"
 rc=0
 python3 scripts/check_links.py "$target" || rc=1

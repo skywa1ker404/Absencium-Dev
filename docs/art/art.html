@@ -1,0 +1,3 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"></head><body><div id="scene"></div>
+<script src="art.js"></script><script src="scenes.js"></script>
+<script>const q=new URLSearchParams(location.search).get('s')||'hero';const sc=SC[q];const el=document.getElementById('scene');el.style.width=sc.w+'px';el.style.height=sc.h+'px';el.style.background=sc.bg||'transparent';el.innerHTML=sc.html();window.__scenes=Object.keys(SC);window.__size=[sc.w,sc.h];</script></body></html>

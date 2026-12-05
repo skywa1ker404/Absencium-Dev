@@ -8,26 +8,53 @@
   <img src="https://img.shields.io/badge/Android-9.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 9.0 and newer">
 </p>
 
+<p align="center"><img src="docs/images/hero.png" alt="Absencium on three phones: the home screen with the bunk buffer, the attendance calendar and the Vault with one folder per subject" width="880"></p>
+
 ---
 
 I am a student, and I wanted one app that answers the questions I actually ask during a semester. How much can I still skip this week? Did I ever get the notes from the day I was away? What is due before the exams? Absencium is my answer to that. It is free, it has no account and no ads, and it works fully offline.
 
 It is a young app that I build in my free time, so please keep a backup. **Settings → Storage & Data** will write one to a file you choose.
 
-## Attendance that does the maths for you
+<sub>The pictures in this README are illustrations I drew for the project. They show invented subjects and notes, not real data and not screenshots.</sub>
+
+<p align="center"><img src="docs/images/gallery.png" alt="Five screens of Absencium: Home, Attendance, Vault, Study and Appearance" width="880"></p>
+
+## Attendance that does the maths
+
+<img src="docs/images/feature-attendance.png" alt="The attendance screen with its calendar and subject progress bars next to the timetable editor" width="880">
 
 Mark each lecture as present, absent, excused, extra or bunked, and Absencium shows your percentage per subject and overall against the goal you set. Practicals and labs can count for more than a normal lecture, and you can limit the count to your semester dates.
 
+- **Home at a glance**: your percentage, a bunk buffer ("you can miss 2 more lectures and stay at 75%"), the absences you have not collected notes for, your next lecture and a countdown to each exam with its priority.
+- **Calendar**: a month view with a jump to any month, a switch between this month and all months, a six-month chart and a one-tap "Present today" or "Absent today". Extra classes can be added on the day.
+- **Timetable**: weekly lectures with room, teacher and type. Search it, copy one day onto other days, and import an exam timetable and holidays.
+- **Coming up** lists lectures, exams and holidays day by day, and **Past attendance** fills earlier days from the timetable in one step instead of tapping day by day.
 - **"What if"**: pick a subject and see what your percentage becomes if you miss the next few lectures, how many you must attend to get back above your goal, or what happens if you skip the lectures that fall on exam days.
-- **Timetable, holidays and exams**: Saturday and Sunday can be holidays, and the first day of the week is yours to choose.
-- **Forgot to mark a few weeks?** Fill in past attendance in one step instead of tapping day by day.
+- Saturday and Sunday can be holidays, and the first day of the week is yours to choose.
 - **End of semester**: keep a snapshot of the final numbers and compare semesters side by side.
 
 ## A vault for the notes you cannot afford to lose
 
-Notes are organised by subject, with a block editor, photos, sketches, voice recordings, drafts and PDFs. When you are absent, Absencium tracks whether you collected that day's notes. Each subject also gets a syllabus tree, so notes, past papers and guides hang off the topic they belong to.
+<img src="docs/images/feature-vault.png" alt="The Vault with one folder per subject next to the note editor with its formatting toolbar" width="880">
 
-The Vault also holds flashcards, a focus timer and a planner. Anything you delete goes to a trash you can restore from, and search covers notes, PDFs, topics, flashcards and exams.
+Notes live in one folder per subject, and each folder shows how many notes are finished and how many are guides. The editor is built from blocks: headings, lists, checklists, tables, code, links, photos, doodles, voice recordings and audio, with undo and redo and a marker that shows when your note is saved. Notes can be sorted by newest or by recently edited, and drafts have their own place.
+
+- **Syllabus tree** per subject, so notes, past papers and guides hang off the topic they belong to.
+- **Missed a lecture?** When you are absent, Absencium tracks whether you collected that day's notes.
+- **Search everything** across notes, PDFs, topics, flashcards and exams, with quick filters for syllabus, exam, notes and guides.
+- **Trash**: anything you delete stays for 30 days. Restore one item or everything, filter by type, or empty it for good.
+
+## Study tools
+
+<img src="docs/images/feature-study.png" alt="The Study screen with its timers and tools next to the exam countdown" width="880">
+
+- **Timers**: a 25-minute Pomodoro, an open-ended stopwatch and 10 or 15-minute break countdowns.
+- **Calendar and to-do**: your day, your list and your own events in one place.
+- **Flashcards**: review decks and keep the difficult cards close.
+- **Grades and GPA**: marks, pass marks and your average.
+- **Attendance insights**: goals and how many lectures you can still skip.
+- **Export and share**: your calendar, CSV files and a PDF report.
 
 ## Reminders, only if you want them
 
@@ -35,11 +62,26 @@ Nothing nags you until you switch it on. You can be reminded before a lecture, b
 
 ## AI, bring your own key
 
+<img src="docs/images/feature-ai.png" alt="The AI chat with its starter suggestions next to the note editor and its list of AI actions" width="880">
+
 The AI features are optional and off by default. Turn on **AI Features**, add a provider and your own key, and you can chat or turn photos, text and PDFs into notes. Nothing leaves the phone until you press an AI button, and then only what you chose to send goes to the provider you picked.
+
+- **Chat** with a character whose instructions you can edit. The starter suggestions use your own timetable, exams and notes ("make a revision plan for my exam in 3 days", "summarise my latest note"). Past chats have their own list with search and statistics.
+- **In the note editor**: ask the AI to change or write something, by typing or by voice, or use a ready-made action on the whole note: summarise, shorten, polish, fix grammar, extend, continue, explain simply, key points, to-do list, quiz me and translate.
 
 ## Looks
 
-Material 3 Expressive, light and dark, Monet colours on Android 12 and newer, a pile of colour presets, or your own hex colours. There is an optional frosted Liquid Glass style, with a Performance mode for slower phones. If animations bother you, **Reduce motion** calms them, and Battery Saver does the same automatically.
+<img src="docs/images/feature-looks.png" alt="The Appearance screen next to the home screen" width="880">
+
+Material 3 Expressive, with plenty of ways to make it yours:
+
+- **Mode**: light, dark or follow the system, with an optional pure-black dark mode for OLED screens. Display size has four steps.
+- **Colour**: the default calm greens, Monet colours on Android 12 and newer, 24 presets (Nord, Dracula, Gruvbox, Catppuccin, Solarized, Rosé Pine, Tokyo Night and more), or your own hex colours.
+- **Styles**: the standard look, frosted Liquid Glass, Pixelated and Dot matrix.
+- **Shape**: the corner radius is a slider, the bottom bar can float or sit anchored, and your avatar can be an eight-leaf flower, a circle, a four-leaf clover, a ghost or nothing, with an optional frame.
+- **Visual quality**: Performance, Low or Quality mode, so slower phones stay smooth. If animations bother you, **Reduce motion** calms them, and Battery Saver does the same automatically.
+
+<img src="docs/images/presets.png" alt="Eight of the colour presets drawn as small previews: Nord, Dracula, Gruvbox, Catppuccin, Solarized, Rose Pine, Tokyo Night and Monochrome" width="880">
 
 ## What it does not do yet
 
@@ -56,6 +98,8 @@ You can also add the repository to [Obtainium](https://apps.obtainium.imranr.dev
 Only download the APK from this repository; a copy from anywhere else may have been changed. An update installs over the app only when it is signed with the same key.
 
 ## Privacy
+
+<img src="docs/images/privacy.png" alt="Notes, attendance and settings stay on the phone; only what you send to an AI provider you chose ever leaves it" width="880">
 
 - Notes, attendance, subjects and settings live on the device. There is no analytics and no advertising.
 - Permissions: `INTERNET` (only for the optional AI features), `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` (reminders, and setting them again after a restart), `SCHEDULE_EXACT_ALARM` on Android 12 only (the optional on-the-minute reminders) and `RECORD_AUDIO` (asked only when you make a recording).
