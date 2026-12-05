@@ -20,7 +20,7 @@ Home-screen widgets and sharing between students are not there yet.
 
 ## Install
 
-1. Download `Absencium-<version>.apk` from the [latest release](https://github.com/skywa1ker404/Absencium/releases/latest).
+1. Download the APK for your phone from the [latest release](https://github.com/skywa1ker404/Absencium/releases/latest). Almost every phone made in the last several years needs `arm64-v8a`; very old 32-bit phones need `armeabi-v7a`; `x86_64` is for emulators and some Chromebooks.
 2. Compare its checksum with `SHA256SUMS.txt` from the same release. The release notes also give the signing certificate's SHA-256.
 3. Open the file on your phone and allow installs from that source.
 

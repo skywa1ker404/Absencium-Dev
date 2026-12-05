@@ -47,15 +47,24 @@ jobs:
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest assembleRelease -x :aihub:app:testDebugUnitTest -PabsenciumVersionName="$VERSION_NAME" -PabsenciumVersionCode="$VERSION_CODE" --console=plain
 
-      - name: Verify the APK and its certificate
+      - name: Verify the APKs and their certificate
         run: |
+          # The stable build is split by CPU: app-arm64-v8a-release.apk, app-armeabi-v7a-release.apk and app-x86_64-release.apk.
           mkdir out
-          cp app/build/outputs/apk/release/app-release.apk "out/Absencium-$VERSION_NAME.apk"
-          bash .github/scripts/verify_apk.sh "out/Absencium-$VERSION_NAME.apk" skywa1ker404.absencium | tee out/apk-report.txt
-          got=$(grep -m1 'certificate SHA-256 digest' out/apk-report.txt | sed -E 's/.*: *//' | tr -d ': ' | tr 'A-F' 'a-f')
+          shopt -s nullglob
+          files=(app/build/outputs/apk/release/app-*-release.apk app/build/outputs/apk/release/app-release.apk)
+          [ ${#files[@]} -gt 0 ] || { echo "::error::No release APK was built."; exit 1; }
           want=$(echo "${{ vars.ABSENCIUM_CERT_SHA256 }}" | tr -d ': ' | tr 'A-F' 'a-f')
-          [ "$got" = "$want" ] || { echo "::error::The APK is signed with a different certificate than ABSENCIUM_CERT_SHA256."; exit 1; }
-          (cd out && sha256sum "Absencium-$VERSION_NAME.apk" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          for f in "${files[@]}"; do
+            base=$(basename "$f" .apk); abi=${base#app-}; abi=${abi%-release}
+            [ "$abi" = "release" ] && abi=universal
+            name="Absencium-$VERSION_NAME-$abi.apk"
+            cp "$f" "out/$name"
+            bash .github/scripts/verify_apk.sh "out/$name" skywa1ker404.absencium | tee -a out/apk-report.txt
+            got=$(bash .github/scripts/verify_apk.sh "out/$name" skywa1ker404.absencium | grep -m1 'certificate SHA-256 digest' | sed -E 's/.*: *//' | tr -d ': ' | tr 'A-F' 'a-f')
+            [ "$got" = "$want" ] || { echo "::error::$name is signed with a different certificate than ABSENCIUM_CERT_SHA256."; exit 1; }
+          done
+          (cd out && sha256sum Absencium-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Create the draft release
         env:

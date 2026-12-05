@@ -1,6 +1,6 @@
 name: CI
 
-# Builds and checks every push and pull request. It uploads APK artifacts and never publishes a release.
+# Builds and tests every push and pull request. It publishes nothing; the signed APKs come from the release workflow.
 on:
   push:
     branches: [main]
@@ -39,10 +39,5 @@ jobs:
       - name: Build and test
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug testDebugUnitTest -x :aihub:app:testDebugUnitTest --console=plain
-      - name: Verify the APK
-        run: bash .github/scripts/verify_apk.sh app/build/outputs/apk/debug/app-debug.apk skywa1ker404.absencium
-      - uses: actions/upload-artifact@v4
-        with:
-          name: absencium-ci-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          # The optimised (R8) build is made unsigned here; the signed build comes from the release workflow.
+          ./gradlew assembleRelease testDebugUnitTest -x :aihub:app:testDebugUnitTest --console=plain
