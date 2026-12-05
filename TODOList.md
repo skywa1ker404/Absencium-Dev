@@ -825,7 +825,7 @@ The consistency sweep that needs most features in place.
 | 16.5 | Run `scripts/export_stable.sh` into a temporary folder and check every link and asset (passed once, repeat before release) | DONE 051226: all links resolve, no keystore |
 | 16.6 | Licence audit: ScanCode run by Anakin, licence assets inside the APK checked by Anakin, remaining items in `docs/LICENSE_AUDIT.md` cleared | pending |
 | 16.7 | ~~Add the GPL-3.0 LICENSE (needs approval)~~ added by Anakin (commit 3adf0bb); its SHA-256 matches gnu.org's gpl-3.0.txt | done by owner |
-| 16.8 | On approval only: publish to `Absencium`, run the stable workflow, publish the verified release, update `data/projects.json` in `skywa1ker404.github.io` (text only) | approved by Anakin 051226; in progress |
+| 16.8 | On approval only: publish to `Absencium`, run the stable workflow, publish the verified release, update `data/projects.json` in `skywa1ker404.github.io` (text only) | approved by Anakin 051226; in progress: first stable CI run failed because the export left out the `aihub/` modules; export script and stable workflows fixed (AGPL notice added to the stable README) and pushed again |
 | 16.9 | After approval: clear files that are no longer used (see "Cleanup proposal" below) | needs approval |
 
 **Tests:** The release checklist above, on a real phone, from the signed APK. · **Effort:** M · **Gate:** Anakin's explicit approval

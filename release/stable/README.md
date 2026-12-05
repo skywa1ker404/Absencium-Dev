@@ -109,6 +109,8 @@ Absencium is licensed under the **GNU General Public License v3.0**. The full te
 
 Written by the maintainer with AI assistance. Copyright (c) 2026 skywa1ker404 to the extent copyright applies. This notice only names the author; it does not replace or change the GPL-3.0 text, which alone sets the licence terms.
 
+The Absencium AI hub (the `aihub/` folder) is ported from LastChat and RikkaHub and stays under **AGPL-3.0** (text in [`aihub/LICENSE-AGPL-3.0`](aihub/LICENSE-AGPL-3.0)). GPL-3.0 and AGPL-3.0 section 13 allow the two to be combined, and the AGPL network clause applies to the combined work; the details are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 Third-party components (fonts, icons, libraries and colour schemes) keep their own licences. They are credited in [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md), with the full texts in [`docs/licenses`](docs/licenses) and a list of library licences in [`docs/DEPENDENCY_LICENSES.md`](docs/DEPENDENCY_LICENSES.md). The same notices are inside the app under **About → Legal → Open-source licences**. The illustrations were drawn for this project (sources in the development repository's `docs/art`).
 
 ---

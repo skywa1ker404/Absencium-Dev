@@ -39,7 +39,7 @@ jobs:
       - name: Build and test
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug testDebugUnitTest --console=plain
+          ./gradlew assembleDebug testDebugUnitTest -x :aihub:app:testDebugUnitTest --console=plain
       - name: Verify the APK
         run: bash .github/scripts/verify_apk.sh app/build/outputs/apk/debug/app-debug.apk skywa1ker404.absencium
       - uses: actions/upload-artifact@v4

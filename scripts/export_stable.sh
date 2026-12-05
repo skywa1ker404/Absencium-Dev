@@ -6,9 +6,9 @@ target="${1:?usage: export_stable.sh <empty target dir>}"
 [ -d "$target" ] && [ -z "$(ls -A "$target")" ] || { echo "Target must be an existing, empty directory."; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 
-# Required to build: sources, resources, Room schemas, version catalog, wrapper, Gradle files. The dev signing key and the
+# Required to build: sources, resources, Room schemas, the aihub modules (settings.gradle.kts includes them), version catalog, wrapper, Gradle files. The dev signing key and the
 # retired keys are never copied.
-git ls-files app gradle gradlew gradlew.bat build.gradle.kts settings.gradle.kts .gitignore \
+git ls-files app aihub gradle gradlew gradlew.bat build.gradle.kts settings.gradle.kts .gitignore THIRD_PARTY_NOTICES.md \
   | grep -v -E '^app/signing/' | while read -r f; do mkdir -p "$target/$(dirname "$f")"; cp -p "$f" "$target/$f"; done
 
 # Stable channel and workflows.

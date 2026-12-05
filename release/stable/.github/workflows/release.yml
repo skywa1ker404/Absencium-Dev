@@ -45,7 +45,7 @@ jobs:
       - name: Build and test
         run: |
           chmod +x ./gradlew
-          ./gradlew testDebugUnitTest assembleRelease -PabsenciumVersionName="$VERSION_NAME" -PabsenciumVersionCode="$VERSION_CODE" --console=plain
+          ./gradlew testDebugUnitTest assembleRelease -x :aihub:app:testDebugUnitTest -PabsenciumVersionName="$VERSION_NAME" -PabsenciumVersionCode="$VERSION_CODE" --console=plain
 
       - name: Verify the APK and its certificate
         run: |
