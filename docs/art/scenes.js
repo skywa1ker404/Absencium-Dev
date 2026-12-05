@@ -13,7 +13,7 @@ const heroScene = (w, h, k, tag) => ({
 const SC = {};
 SC.hero = heroScene(1600, 820, 1, 'Student companion for Android');
 SC.social = heroScene(1280, 640, .78, 'Open source · GPL-3.0');
-SC.social.html = (f => () => f())(SC.social.html);
+SC.og = heroScene(1200, 630, .75, 'Open source · GPL-3.0');
 
 const feat = (o) => ({
   w: 1400, h: 640, bg: `linear-gradient(${o.left ? 100 : 260}deg,${o.c1} 0%,#FBF5E3 78%)`,
