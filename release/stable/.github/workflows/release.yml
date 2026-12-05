@@ -2,9 +2,18 @@ name: Stable release
 
 # Runs when a SemVer tag such as v1.0.0 is pushed. It signs with the stable key from the GitHub secrets, checks that the
 # APK's certificate is the one you expect, and creates a DRAFT release. Nothing is public until you press Publish.
+#
+# It can also be started by hand (Actions, Stable release, Run workflow) for a tag whose first attempt failed and that has no release
+# yet: the tag is moved to the latest commit of main, keeping its message (the release notes), and the build runs again.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag without a release yet, for example v1.0.0'
+        required: true
+        type: string
 
 jobs:
   release:
@@ -24,6 +33,33 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Pick the tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Use a tag like v1.0.0."; exit 1; }
+            [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Run this from the main branch."; exit 1; }
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Move the tag to this commit (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG" || { echo "::error::The tag $TAG does not exist. Push an annotated tag first."; exit 1; }
+          git for-each-ref --format='%(contents)' "refs/tags/$TAG" > "$RUNNER_TEMP/notes.txt"
+          [ -s "$RUNNER_TEMP/notes.txt" ] || { echo "::error::$TAG has no message. Make an annotated tag with the release notes as its message."; exit 1; }
+          if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then echo "::error::A release for $TAG already exists."; exit 1; fi
+          git config user.name skywa1ker404
+          git config user.email aalaskar43@gmail.com
+          git tag -fa "$TAG" -F "$RUNNER_TEMP/notes.txt" "$GITHUB_SHA"
+          git push --force origin "refs/tags/$TAG"
+
       - name: Require the signing secrets
         run: |
           [ -n "$ABSENCIUM_KEYSTORE_B64" ] || { echo "::error::The ABSENCIUM_* secrets are not set (Settings, Secrets and variables, Actions)."; exit 1; }
@@ -36,7 +72,7 @@ jobs:
 
       - name: Work out the version
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          v="${TAG#v}"
           IFS=. read -r major minor patch <<< "$v"
           echo "VERSION_NAME=$v" >> "$GITHUB_ENV"
           # 1.0.0 -> 10000, 1.2.3 -> 10203. Always higher than the one before for a normal SemVer sequence.
@@ -72,8 +108,8 @@ jobs:
         run: |
           # The release notes are the message of the annotated tag (git tag -a vX.Y.Z -F notes.md), so they appear in the
           # Release itself and there is no notes file in the repository.
-          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
-          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > release-notes.txt
-          [ -s release-notes.txt ] || { echo "::error::Make an annotated tag with the release notes as its message: git tag -a $GITHUB_REF_NAME -F notes.md"; exit 1; }
-          gh release create "$GITHUB_REF_NAME" out/* --repo "${{ github.repository }}" --draft --verify-tag \
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git for-each-ref --format='%(contents)' "refs/tags/$TAG" > release-notes.txt
+          [ -s release-notes.txt ] || { echo "::error::Make an annotated tag with the release notes as its message: git tag -a $TAG -F notes.md"; exit 1; }
+          gh release create "$TAG" out/* --repo "${{ github.repository }}" --draft --verify-tag \
             --title "Absencium $VERSION_NAME" --notes-file release-notes.txt
