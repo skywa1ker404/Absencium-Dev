@@ -297,3 +297,4 @@ working on it
 - Changed (branch Absencium-ai, 051226, Step 16): release notes are shown in the GitHub Release (taken from the annotated tag message) instead of a `release-notes` folder in the stable repository.
 - Changed (branch Absencium-ai, 051226, Step 16): the stable repository is trimmed to code, build files, licence notices and the README; images, the development changelog and the identity and signing notes stay in the Dev repository. The stable README is rewritten in plain language.
 - Fixed (branch Absencium-ai, 051226, Step 16): the stable build is split by CPU, so the release workflow now verifies, names and checksums each APK (`Absencium-<version>-arm64-v8a.apk` and so on); the stable CI builds and tests the optimised build without the signature check that cannot pass unsigned.
+- Changed (branch Absencium-ai, 051226, Step 16): the stable README is rewritten in a personal voice with a section for each part of the app.
