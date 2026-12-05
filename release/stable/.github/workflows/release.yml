@@ -61,6 +61,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f "release-notes/$GITHUB_REF_NAME.md" ] || { echo "::error::Write release-notes/$GITHUB_REF_NAME.md first."; exit 1; }
+          # The release notes are the message of the annotated tag (git tag -a vX.Y.Z -F notes.md), so they appear in the
+          # Release itself and there is no notes file in the repository.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > release-notes.txt
+          [ -s release-notes.txt ] || { echo "::error::Make an annotated tag with the release notes as its message: git tag -a $GITHUB_REF_NAME -F notes.md"; exit 1; }
           gh release create "$GITHUB_REF_NAME" out/* --repo "${{ github.repository }}" --draft --verify-tag \
-            --title "Absencium $VERSION_NAME" --notes-file "release-notes/$GITHUB_REF_NAME.md"
+            --title "Absencium $VERSION_NAME" --notes-file release-notes.txt

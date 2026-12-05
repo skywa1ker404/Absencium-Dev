@@ -29,7 +29,7 @@ cp -r docs/licenses "$target/docs/licenses"
 [ -f LICENSE ] || { echo "LICENSE is missing."; exit 1; }
 cp release/stable/README.md "$target/README.md"
 cp LICENSE "$target/LICENSE"
-[ -d release/stable/release-notes ] && cp -r release/stable/release-notes "$target/release-notes"
+# Release notes are not exported: they live in the GitHub Release (the release workflow reads them from the annotated tag message).
 # README images (only those the stable README links).
 if [ -f "$target/README.md" ]; then
   grep -o -E '(src|href)="[^"#:]+"|\]\([^)#:]+\)' "$target/README.md" | sed -E 's/^(src|href)="//; s/^\]\(//; s/["\)]$//' | sort -u | while read -r rel; do
