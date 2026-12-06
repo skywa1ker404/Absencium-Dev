@@ -60,15 +60,43 @@ jobs:
           git tag -fa "$TAG" -F "$RUNNER_TEMP/notes.txt" "$GITHUB_SHA"
           git push --force origin "refs/tags/$TAG"
 
-      - name: Require the signing secrets
+      - name: Check the signing key
+        env:
+          KS_PASSWORD: ${{ secrets.ABSENCIUM_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ABSENCIUM_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ABSENCIUM_KEY_PASSWORD }}
+          CERT: ${{ vars.ABSENCIUM_CERT_SHA256 }}
         run: |
-          [ -n "$ABSENCIUM_KEYSTORE_B64" ] || { echo "::error::The ABSENCIUM_* secrets are not set (Settings, Secrets and variables, Actions)."; exit 1; }
-          [ -n "${{ vars.ABSENCIUM_CERT_SHA256 }}" ] || { echo "::error::Set the repository variable ABSENCIUM_CERT_SHA256 (the expected certificate SHA-256)."; exit 1; }
-          echo "$ABSENCIUM_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/absencium.jks"
-          echo "ABSENCIUM_KEYSTORE_FILE=$RUNNER_TEMP/absencium.jks" >> "$GITHUB_ENV"
-          echo "ABSENCIUM_KEYSTORE_PASSWORD=${{ secrets.ABSENCIUM_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
-          echo "ABSENCIUM_KEY_ALIAS=${{ secrets.ABSENCIUM_KEY_ALIAS }}" >> "$GITHUB_ENV"
-          echo "ABSENCIUM_KEY_PASSWORD=${{ secrets.ABSENCIUM_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+          # The secrets are passed as environment variables, never pasted into the script, so characters such as $ or " in a password survive.
+          # The key is tested here so that a wrong secret fails in a minute and not after the 15-minute build.
+          [ -n "$ABSENCIUM_KEYSTORE_B64" ] || { echo "::error::The secret ABSENCIUM_KEYSTORE_BASE64 is empty or missing."; exit 1; }
+          [ -n "$KS_PASSWORD" ] || { echo "::error::The secret ABSENCIUM_KEYSTORE_PASSWORD is empty or missing."; exit 1; }
+          [ -n "$KEY_ALIAS" ] || { echo "::error::The secret ABSENCIUM_KEY_ALIAS is empty or missing."; exit 1; }
+          [ -n "$KEY_PASSWORD" ] || { echo "::error::The secret ABSENCIUM_KEY_PASSWORD is empty or missing."; exit 1; }
+          [ -n "$CERT" ] || { echo "::error::Set the repository variable ABSENCIUM_CERT_SHA256 (the expected certificate SHA-256)."; exit 1; }
+          jks="$RUNNER_TEMP/absencium.jks"
+          printf '%s' "$ABSENCIUM_KEYSTORE_B64" | base64 -d > "$jks" 2> "$RUNNER_TEMP/b64.txt" || { echo "::error::ABSENCIUM_KEYSTORE_BASE64 is not valid base64 (encode the .jks with: base64 -w0 keystore.jks)."; exit 1; }
+          [ -s "$jks" ] || { echo "::error::ABSENCIUM_KEYSTORE_BASE64 decodes to an empty file."; exit 1; }
+          keytool -list -keystore "$jks" -storepass "$KS_PASSWORD" > "$RUNNER_TEMP/kt.txt" 2>&1 || { echo "::error::keytool cannot open the keystore (wrong ABSENCIUM_KEYSTORE_PASSWORD, or the file is not a keystore):"; head -5 "$RUNNER_TEMP/kt.txt"; exit 1; }
+          type=$(sed -n 's/^Keystore type: *//p' "$RUNNER_TEMP/kt.txt" | head -1)
+          echo "Keystore type: $type"
+          keytool -list -keystore "$jks" -storepass "$KS_PASSWORD" -alias "$KEY_ALIAS" > "$RUNNER_TEMP/kt2.txt" 2>&1 || { echo "::error::The alias in ABSENCIUM_KEY_ALIAS is not in the keystore. The aliases are:"; sed -n 's/^\([^,]*\), .*\(PrivateKeyEntry\|trustedCertEntry\).*/  \1/p' "$RUNNER_TEMP/kt.txt"; exit 1; }
+          if [ "$type" = "PKCS12" ] || [ "$type" = "pkcs12" ]; then
+            # A PKCS12 keystore has one password for the store and the key.
+            [ "$KEY_PASSWORD" = "$KS_PASSWORD" ] || echo "::warning::PKCS12 keystores use the store password for the key, so ABSENCIUM_KEY_PASSWORD is ignored."
+            KEY_PASSWORD="$KS_PASSWORD"
+          else
+            cp "$jks" "$RUNNER_TEMP/copy.jks"
+            keytool -keypasswd -keystore "$RUNNER_TEMP/copy.jks" -storepass "$KS_PASSWORD" -alias "$KEY_ALIAS" -keypass "$KEY_PASSWORD" -new "$KEY_PASSWORD" > "$RUNNER_TEMP/kp.txt" 2>&1 || { echo "::error::ABSENCIUM_KEY_PASSWORD does not unlock the key:"; head -3 "$RUNNER_TEMP/kp.txt"; exit 1; }
+          fi
+          got=$(keytool -list -v -keystore "$jks" -storepass "$KS_PASSWORD" -alias "$KEY_ALIAS" | grep -m1 'SHA256:' | sed -E 's/.*SHA256: *//' | tr -d ': ' | tr 'A-F' 'a-f')
+          want=$(echo "$CERT" | tr -d ': ' | tr 'A-F' 'a-f')
+          [ "$got" = "$want" ] || { echo "::error::The key in the keystore has certificate SHA-256 $got, but ABSENCIUM_CERT_SHA256 is $want."; exit 1; }
+          echo "The key is readable and its certificate matches ABSENCIUM_CERT_SHA256."
+          echo "ABSENCIUM_KEYSTORE_FILE=$jks" >> "$GITHUB_ENV"
+          printf 'ABSENCIUM_KEYSTORE_PASSWORD=%s\n' "$KS_PASSWORD" >> "$GITHUB_ENV"
+          printf 'ABSENCIUM_KEY_ALIAS=%s\n' "$KEY_ALIAS" >> "$GITHUB_ENV"
+          printf 'ABSENCIUM_KEY_PASSWORD=%s\n' "$KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Work out the version
         run: |
