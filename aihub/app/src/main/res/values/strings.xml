@@ -316,6 +316,8 @@
     <string name="tool_approval_approve_desc">Run this once and continue.</string>
     <string name="tool_approval_always_workspace">Always approve in this workspace</string>
     <string name="tool_approval_always_workspace_desc">Allow this workspace tool without asking again.</string>
+    <string name="tool_approval_all">Approve all in this chat</string>
+    <string name="tool_approval_all_desc">Run this and everything else the AI asks for until you close the chat. Deleted items still go to the Trash.</string>
     <string name="tool_approval_deny_with_instruction">No, do something else</string>
     <string name="tool_approval_deny_with_instruction_desc">Type an instruction in the message bar.</string>
     <string name="tool_approval_input_placeholder">No, what should I do instead?</string>

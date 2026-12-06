@@ -933,6 +933,9 @@ class ChatService(
      */
     private val actionToolAllow = java.util.concurrent.ConcurrentHashMap<Uuid, Set<String>>()
 
+    /** Chats where the student chose "Approve all": the app tools run without asking again until the app is closed. */
+    private val approveAllChats: MutableSet<Uuid> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     suspend fun runHostTask(title: String, parts: List<UIMessagePart>, allowedTools: Set<String>? = null): me.rerere.rikkahub.AiHost.TaskResult {
         // Say plainly, before anything is sent, when the chosen model cannot take what the action needs.
         val model = settingsStore.settingsFlow.value.resolveConversationContext(me.rerere.rikkahub.AiHost.ACTIONS_ASSISTANT_ID).chatModel
@@ -1284,8 +1287,10 @@ class ChatService(
         approved: Boolean,
         reason: String,
         answer: String?,
+        approveAll: Boolean = false,
     ) {
         getGenerationJob(conversationId)?.cancel()
+        if (approveAll && approved) approveAllChats += conversationId
 
         val job = appScope.launch {
             try {
@@ -1311,38 +1316,51 @@ class ChatService(
                     model = model,
                 )
 
-                val resolution = createToolApprovalResolution(
-                    toolCall = pendingToolCall,
-                    approved = approved,
-                    reason = reason,
-                    answer = answer,
-                    tools = tools,
-                )
-
-                val sanitizedResults = extractInjectedImagePayloads(
-                    listOf(resolution.toolResult),
-                    supportsVision = model.inputModalities.contains(Modality.IMAGE),
-                )
-                val baseToolMessage = UIMessage(
-                    role = MessageRole.TOOL,
-                    parts = sanitizedResults,
-                )
-
-                val updatedConversation = currentConversation
-                    .updateToolApprovalState(
-                        toolCallId = toolCallId,
-                        approvalState = resolution.approvalState,
-                    )
-                    .let { conversationWithApproval ->
-                        val existing = conversationWithApproval.currentMessages
-                        val lastMsg = existing.lastOrNull()
-                        val newMessages = if (lastMsg?.role == MessageRole.TOOL) {
-                            existing.dropLast(1) + lastMsg.copy(parts = lastMsg.parts + sanitizedResults)
-                        } else {
-                            existing + baseToolMessage
-                        }
-                        conversationWithApproval.updateCurrentMessages(newMessages)
+                // "Approve all" also settles every other call that is waiting in this chat, so one tap is enough.
+                val toResolve = buildList {
+                    add(pendingToolCall)
+                    if (approveAll && approved) {
+                        addAll(
+                            currentConversation.currentMessages.flatMap { it.getToolCalls() }.filter {
+                                it.toolCallId != toolCallId && it.toolName != ASK_USER_TOOL_NAME && it.approvalState is ToolApprovalState.Pending
+                            }
+                        )
                     }
+                }
+                var updatedConversation = currentConversation
+                toResolve.forEach { call ->
+                    val first = call.toolCallId == toolCallId
+                    val resolution = createToolApprovalResolution(
+                        toolCall = call,
+                        approved = if (first) approved else true,
+                        reason = if (first) reason else "",
+                        answer = if (first) answer else null,
+                        tools = tools,
+                    )
+                    val sanitizedResults = extractInjectedImagePayloads(
+                        listOf(resolution.toolResult),
+                        supportsVision = model.inputModalities.contains(Modality.IMAGE),
+                    )
+                    val baseToolMessage = UIMessage(
+                        role = MessageRole.TOOL,
+                        parts = sanitizedResults,
+                    )
+                    updatedConversation = updatedConversation
+                        .updateToolApprovalState(
+                            toolCallId = call.toolCallId,
+                            approvalState = resolution.approvalState,
+                        )
+                        .let { conversationWithApproval ->
+                            val existing = conversationWithApproval.currentMessages
+                            val lastMsg = existing.lastOrNull()
+                            val newMessages = if (lastMsg?.role == MessageRole.TOOL) {
+                                existing.dropLast(1) + lastMsg.copy(parts = lastMsg.parts + sanitizedResults)
+                            } else {
+                                existing + baseToolMessage
+                            }
+                            conversationWithApproval.updateCurrentMessages(newMessages)
+                        }
+                }
 
                 saveConversation(conversationId, updatedConversation)
                 handleMessageComplete(
@@ -1948,7 +1966,7 @@ class ChatService(
             // The host sends only the tools the latest message (and the tools used in the last few messages) is about.
             val toolHint = conversation.currentMessages.lastOrNull { it.role == MessageRole.USER }?.toText().orEmpty() + " " +
                 conversation.currentMessages.takeLast(12).flatMap { m -> m.getToolCalls().map { it.toolName } }.joinToString(" ")
-            addAll(me.rerere.rikkahub.AiHost.tools(me.rerere.rikkahub.AiHost.ToolPolicy(off = assistant.hostToolsOff, autoAll = assistant.vaultApprovalAuto), conversation.id.toString(), toolHint))
+            addAll(me.rerere.rikkahub.AiHost.tools(me.rerere.rikkahub.AiHost.ToolPolicy(off = assistant.hostToolsOff, autoAll = assistant.vaultApprovalAuto || conversation.id in approveAllChats), conversation.id.toString(), toolHint))
         }.withUniqueToolNames()
     }
 

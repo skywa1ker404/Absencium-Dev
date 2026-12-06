@@ -2,8 +2,10 @@ package skywa1ker404.absencium.ui.onboarding
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -232,30 +238,32 @@ fun TimetablePage(settings: AppSettings) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Subject", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                subjects.forEach { s -> ExpressiveChip(selected = s.id == chosen.id, onClick = { subjectId = s.id }, label = { Text(s.name) }) }
+            // One row that scrolls sideways: long subject names no longer push each other onto lines of their own.
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                subjects.forEach { s -> ExpressiveChip(selected = s.id == chosen.id, onClick = { subjectId = s.id }, label = { Text(s.name, maxLines = 1) }) }
             }
             Text("Days", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The days share the width equally, so a week never wraps and leaves one day alone on a second line.
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 weekdays.forEach { d ->
-                    ExpressiveChip(
+                    DayToggle(
                         selected = d.value in days,
+                        label = d.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                         onClick = { days = if (d.value in days) days - d.value else days + d.value },
-                        label = { Text(d.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
             Text("Starts at ${start.format(timeFormat)}", style = MaterialTheme.typography.labelLarge)
             TimeWheels(value = start, is24Hour = is24, onChange = { startMinutes = it.hour * 60 + it.minute })
-            Text("Length", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Length  ·  ends at ${end.format(timeFormat)}", style = MaterialTheme.typography.labelLarge)
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QUICK_MINUTES.forEach { m ->
-                    ExpressiveChip(selected = !custom && duration == m, onClick = { custom = false; duration = m }, label = { Text(if (m % 60 == 0) "${m / 60} h" else "$m min") })
+                    ExpressiveChip(selected = !custom && duration == m, onClick = { custom = false; duration = m }, label = { Text(if (m % 60 == 0) "${m / 60} h" else "$m min", maxLines = 1) })
                 }
-                ExpressiveChip(selected = custom, onClick = { custom = true }, label = { Text("Custom") })
+                ExpressiveChip(selected = custom, onClick = { custom = true }, label = { Text("Custom", maxLines = 1) })
             }
             AnimatedVisibility(visible = custom) { DurationWheels(minutes = duration, onChange = { duration = it.coerceAtLeast(1) }) }
-            HintText("Ends at ${end.format(timeFormat)}")
             AppTextField(
                 value = room, onValueChange = { room = it.take(30) }, singleLine = true,
                 label = { Text("Room (optional)") }, modifier = Modifier.fillMaxWidth(),
@@ -290,6 +298,32 @@ fun TimetablePage(settings: AppSettings) {
         }
     }
     HintText("Different times on different days? Add each as its own lecture. You can also import with AI or a calendar file later.")
+}
+
+/** A day of the week as one toggle that fills its share of the row. */
+@Composable
+private fun DayToggle(selected: Boolean, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val container by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        label = "dayToggleColor",
+    )
+    Box(
+        modifier = modifier
+            .height(44.dp)
+            .clip(pillShape())
+            .background(container)
+            .toggleable(value = selected, onValueChange = { onClick() }, role = Role.Checkbox),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

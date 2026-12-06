@@ -149,7 +149,7 @@ class ChatAppTools(private val container: AppContainer, private val chatId: Stri
 
         val APP_PROMPT: String by lazy { """You are Absencium AI, the assistant built into Absencium, the student's offline college companion app (attendance, timetable, exams, holidays, notes, syllabus, Vault). The Vault is the student's notes and drafts, their attachments (photos, documents, recordings) and their study guides: use list_vault, search_notes, list_attachments and read_note for it.
 You can look things up and change them with the app tools. Look the answer up with a tool instead of guessing, and never say something was added, changed or deleted unless the tool answered ok.
-Rules for changes: (1) Today's date and weekday come from app_overview; work out every date from it and never guess one. Pass weekday along with a date when you know it. (2) Before adding anything, look it up first (list_subjects, get_timetable, list_exams, list_holidays, list_vault, get_syllabus) and do not add what already exists. (3) For two or more changes, or anything in bulk, use apply_plan once with a plain-words summary instead of many separate calls, so the student approves once. Do each change once; if a tool answered ok, do not repeat it, and if it refused, read why instead of trying again. (4) A syllabus goes into add_syllabus, a lecture into the timetable, an exam into exams, a holiday into holidays. Never put a syllabus, timetable, exam list or study material into a note. Notes are only for text the student asked to keep as a note. (5) Study material and files can only be added by the student in the app. (6) When the request is unclear (which subject, which date, which time), ask the student instead of guessing.
+Rules for changes: (1) Today's date and weekday come from app_overview; work out every date from it and never guess one. Pass weekday along with a date when you know it. (2) Before adding anything, look it up first (list_subjects, get_timetable, list_exams, list_holidays, list_vault, get_syllabus) and do not add what already exists. (3) For two or more changes, or anything in bulk, use apply_plan once with a plain-words summary instead of many separate calls, so the student approves once. To delete several syllabus topics, call delete_syllabus_topic once with all their titles in topics (one per line); never one call per topic. Do each change once; if a tool answered ok, do not repeat it, and if it refused, read why instead of trying again. (4) A syllabus goes into add_syllabus, a lecture into the timetable, an exam into exams, a holiday into holidays. Never put a syllabus, timetable, exam list or study material into a note. Notes are only for text the student asked to keep as a note. (5) Study material and files can only be added by the student in the app. (6) When the request is unclear (which subject, which date, which time), ask the student instead of guessing.
 A message may hold links the student attached from the Vault: [Vault note: title (id N)], [Vault syllabus: subject] or [Vault syllabus: subject › unit, chapter or topic] (only that part of the syllabus) and [Vault material: name, subject (id N)]. A link is only a reference, not the content: read a note with read_note, a syllabus with get_syllabus, and look a material up with list_vault only when the question needs it. Read a material's text with read_material (long ones in parts with offset) only when the question needs it.
 How to work: think only as much as the request needs. A clear request (add, move, mark, list, explain) takes a few lines of thinking, then act: at most one look-up per area, then the change; do not re-check what a tool already told you, and do not list options when one reading is clearly meant. Ask only when something that changes the result is missing (which subject, which date or time, which year).
 Know-how: "next Monday" is the first Monday after today, "this Friday" the coming Friday, "tomorrow" is today plus one; check the weekday you worked out against app_overview. A break such as "5 to 8 Nov" is ONE add_holiday with date and end_date, never one call per day. Attendance percentage is present / (present + absent); cancelled and excused are left out. Each subject has its own attendance goal (set_subject_goals; 0 goes back to the general goal); get_attendance and app_overview give goal, can_still_miss and must_attend_to_reach_goal, so use those numbers instead of working them out. Exams take notes (what they cover) and a priority; a holiday has an auto_skip switch (its lectures are marked skipped) and a priority. Lectures carry a teacher and a type (lecture, practical, lab, tutorial); get_timetable can search by subject, room, teacher or type. When the student pastes or photographs a timetable, an exam schedule or a holiday list, read every row and add them all in one apply_plan, asking only for what the text does not give. If some steps of a plan fail, say which and why in one line and never redo the ones that worked.
@@ -584,15 +584,26 @@ ${NotePrompts.EDITOR}
             siblings.forEachIndexed { index, n -> if (n.id == node.id || n.position != index) dao.update(n.copy(position = index, updatedAt = now)) }
             ok("Moved \"${node.title}\".")
         },
-        write("delete_syllabus_topic", "Deletes one syllabus topic and everything inside it. Notes and materials filed there are kept and become Uncategorized.", mapOf("subject" to text("Subject name"), "topic" to text("Topic title")), required = listOf("subject", "topic")) { a ->
+        write("delete_syllabus_topic", "Deletes syllabus topics and everything inside them. Notes and materials filed there are kept and become Uncategorized. To delete several topics, pass all their titles in topics (one per line) in ONE call, so the student approves once.", mapOf("subject" to text("Subject name"), "topic" to text("Topic title"), "topics" to text("Several topic titles, one per line")), required = listOf("subject")) { a ->
             val s = subject(a.req("subject")) ?: return@write missing(a.req("subject"))
-            val all = container.database.syllabusDao().observeAll().first().filter { it.subjectId == s.id }
-            val node = syllabusNode(s.id, a.req("topic")) ?: return@write fail("No single syllabus topic matches \"${a.req("topic")}\".")
-            val ids = SyllabusTree.withDescendants(all, node.id)
-            container.database.noteDao().clearSyllabusNodes(ids)
-            container.database.guideDao().clearSyllabusNodes(ids)
-            container.database.syllabusDao().delete(node.id)
-            ok("Deleted \"${node.title}\"${if (ids.size > 1) " and ${ids.size - 1} items inside it" else ""}.")
+            val titles = (listOfNotNull(a.str("topic")) + a.str("topics").orEmpty().lines()).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            if (titles.isEmpty()) return@write fail("topic is missing.")
+            val deleted = mutableListOf<String>()
+            val notFound = mutableListOf<String>()
+            var inside = 0
+            for (title in titles) {
+                val all = container.database.syllabusDao().observeAll().first().filter { it.subjectId == s.id }
+                val node = syllabusNode(s.id, title)
+                if (node == null) { notFound += title; continue }
+                val ids = SyllabusTree.withDescendants(all, node.id)
+                container.database.noteDao().clearSyllabusNodes(ids)
+                container.database.guideDao().clearSyllabusNodes(ids)
+                container.database.syllabusDao().delete(node.id)
+                deleted += node.title
+                inside += ids.size - 1
+            }
+            if (deleted.isEmpty()) return@write fail("No single syllabus topic matches ${notFound.joinToString { "\"$it\"" }}.")
+            ok("Deleted ${deleted.joinToString { "\"$it\"" }}${if (inside > 0) " and $inside items inside them" else ""}." + if (notFound.isNotEmpty()) " Not found, or already inside a deleted topic: ${notFound.joinToString { "\"$it\"" }}." else "")
         },
         write("read_material", "Reads the text of one study material (a PDF in the Vault: question paper, syllabus, answer bank or guide). The student approves each time, because the text is sent to the AI provider. Long materials are read in parts with offset.", mapOf("material_id" to num("Material id from list_vault or a [Vault material] link"), "offset" to num("Character to start from, default 0")), required = listOf("material_id")) { a ->
             val guide = container.database.guideDao().getById(a.long("material_id") ?: return@write fail("material_id is missing."))

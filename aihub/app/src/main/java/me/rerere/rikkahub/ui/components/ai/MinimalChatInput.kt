@@ -88,6 +88,7 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.FolderOpen
@@ -242,6 +243,7 @@ fun MinimalChatInput(
     onUpdateAssistant: (Assistant) -> Unit,
     onUpdateConversation: (Conversation) -> Unit,
     onToolApproval: (toolCallId: String, approved: Boolean, reason: String, answer: String?) -> Unit,
+    onToolApprovalAll: (toolCallId: String) -> Unit = {},
     onUpdateSearchService: (Int) -> Unit,
     onClearContext: () -> Unit,
     onCancelClick: () -> Unit,
@@ -494,6 +496,13 @@ fun MinimalChatInput(
         onToolApproval(pending.toolCallId, true, "", null)
     }
 
+    fun approveAllPendingTools() {
+        val pending = pendingToolApproval ?: return
+        keyboardController?.hide()
+        haptics.perform(HapticPattern.Success)
+        onToolApprovalAll(pending.toolCallId)
+    }
+
     fun denyPendingToolWithInstruction() {
         val pending = pendingToolApproval ?: return
         val reason = toolApprovalTextState.text.toString().trim()
@@ -685,6 +694,7 @@ fun MinimalChatInput(
                         approval = pending,
                         onApprove = { approvePendingTool(alwaysApproveWorkspace = false) },
                         onAlwaysApproveWorkspace = { approvePendingTool(alwaysApproveWorkspace = true) },
+                        onApproveAll = { approveAllPendingTools() },
                         onDenyWithInstruction = {
                             state.focusRequester.requestFocus()
                             keyboardController?.show()
@@ -1553,6 +1563,7 @@ private fun ToolApprovalCard(
     approval: PendingToolApproval,
     onApprove: () -> Unit,
     onAlwaysApproveWorkspace: () -> Unit,
+    onApproveAll: () -> Unit,
     onDenyWithInstruction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1658,6 +1669,18 @@ private fun ToolApprovalCard(
                     onApprove()
                 },
             )
+            if (!approval.isWorkspaceTool && approval.isHosted()) {
+                ToolApprovalActionRow(
+                    label = stringResource(R.string.tool_approval_all),
+                    description = stringResource(R.string.tool_approval_all_desc),
+                    icon = Icons.Rounded.DoneAll,
+                    selected = false,
+                    onClick = {
+                        if (!steps.isNullOrEmpty()) me.rerere.rikkahub.AiHost.skipPlanSteps(approval.toolName, approval.arguments, unticked.toSet())
+                        onApproveAll()
+                    },
+                )
+            }
             if (approval.isWorkspaceTool) {
                 ToolApprovalActionRow(
                     label = stringResource(R.string.tool_approval_always_workspace),

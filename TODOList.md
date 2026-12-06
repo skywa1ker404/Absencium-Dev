@@ -240,6 +240,14 @@ Last updated: 031126 (web search made universal; last green build `b5918fe`, 031
 | 46.40 | **Hold a day to mark it.** Long-pressing a past or current day that has lectures on the month grid opens a small menu with All present and All absent (with a buzz), so a whole day is marked without opening it; undo works as usual | CI green `47035143557` |
 | 46.34 | **Syllabus keeps its open rows.** The units and chapters opened on a subject's syllabus stay open when the phone is turned | CI green `46502308997` |
 
+### Batch 50: Bugs from the owner's screenshots (owner 2026-12-06: "it asked for approval like 50 times", "fix the timetable onboard ugly look"; one request)
+
+| # | Task | Status |
+|---|------|--------|
+| 50.1 | **One approval for many changes (11.x).** The AI deleted syllabus topics one call at a time and every call asked for approval (about 50 cards in a row). The approval card of an app tool now has "Approve all in this chat": it runs the waiting calls and every later app tool of that chat without asking again (kept in memory until the app is closed; deleted items still go to the Trash); `delete_syllabus_topic` takes several titles in `topics` (one per line) so one call deletes them all, and the assistant's rules say to do so | WAITING FOR CI |
+| 50.2 | **Error toasts (11.x).** "Stream failed #429:" appeared four times at once with no explanation; the same failure is now shown once per 8 seconds and 429, 401/403 and 5xx say what happened and what to do | WAITING FOR CI |
+| 50.3 | **Timetable onboarding (1.x).** The page "Your classes" showed subject names, days and lengths wrapping onto lines of their own (Friday alone on a second row) and two lines for the end time; subjects and lengths are one row that scrolls sideways, the days share the width equally as toggles, and the end time is part of the Length line | WAITING FOR CI |
+
 ## Next tasks
 
 - **Batch 46 still to do (the rest of the survey, in value order):** nothing left on the survey; new ideas go in the next batch.

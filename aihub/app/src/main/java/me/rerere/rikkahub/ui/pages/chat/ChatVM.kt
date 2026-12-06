@@ -501,6 +501,7 @@ class ChatVM(
         approved: Boolean,
         reason: String = "",
         answer: String? = null,
+        approveAll: Boolean = false,
     ) {
         viewModelScope.launch {
             chatService.handleToolApproval(
@@ -509,6 +510,7 @@ class ChatVM(
                 approved = approved,
                 reason = reason,
                 answer = answer,
+                approveAll = approveAll,
             )
         }
     }

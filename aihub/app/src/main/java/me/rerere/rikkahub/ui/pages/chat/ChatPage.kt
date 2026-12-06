@@ -537,8 +537,16 @@ fun ChatPage(
 
     // Handle Error
     LaunchedEffect(vm) {
+        // One failure can be reported several times in a row (a retry, the stream and the final save); the student sees it once.
+        var lastShown = ""
+        var lastShownAt = 0L
         vm.errorFlow.collect { error ->
-            toaster.show(error.toLocalInferenceUserMessage(context) ?: genericErrorMessage, type = ToastType.Error)
+            val text = friendlyStreamError(error.toLocalInferenceUserMessage(context) ?: genericErrorMessage)
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (text == lastShown && now - lastShownAt < 8_000L) return@collect
+            lastShown = text
+            lastShownAt = now
+            toaster.show(text, type = ToastType.Error)
         }
     }
 
@@ -1822,6 +1830,7 @@ private fun ChatPageContent(
                             answer = answer,
                         )
                     },
+                    onToolApprovalAll = { toolCallId -> vm.handleToolApproval(toolCallId = toolCallId, approved = true, approveAll = true) },
                     onRefreshContext = { vm.refreshContext() },
                     onDeleteFile = { vm.deleteFile(it) },
                     bottomAccessory = bottomToolbarContent,
@@ -3671,5 +3680,16 @@ private fun ReadOnlyPrompt(modifier: Modifier = Modifier) {
             style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         )
+    }
+}
+
+/** "Stream failed #429:" tells the student nothing; say what it means and what to do. Other messages are shown as they are. */
+private fun friendlyStreamError(raw: String): String {
+    val code = Regex("^Stream failed #(\\d{3})").find(raw)?.groupValues?.get(1)
+    return when (code) {
+        "429" -> "The AI provider is limiting requests right now (429). Wait a minute and try again, or choose another model."
+        "401", "403" -> "The AI provider did not accept the API key (${code}). Check the key in the provider settings."
+        "500", "502", "503", "504" -> "The AI provider is not answering (${code}). Try again in a moment."
+        else -> raw
     }
 }
