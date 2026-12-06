@@ -75,8 +75,14 @@ jobs:
           [ -n "$KEY_PASSWORD" ] || { echo "::error::The secret ABSENCIUM_KEY_PASSWORD is empty or missing."; exit 1; }
           [ -n "$CERT" ] || { echo "::error::Set the repository variable ABSENCIUM_CERT_SHA256 (the expected certificate SHA-256)."; exit 1; }
           jks="$RUNNER_TEMP/absencium.jks"
-          printf '%s' "$ABSENCIUM_KEYSTORE_B64" | base64 -d > "$jks" 2> "$RUNNER_TEMP/b64.txt" || { echo "::error::ABSENCIUM_KEYSTORE_BASE64 is not valid base64 (encode the .jks with: base64 -w0 keystore.jks)."; exit 1; }
+          clean=$(printf '%s' "$ABSENCIUM_KEYSTORE_B64" | tr -d ' \r\n')
+          echo "Secret length: ${#clean} characters (a multiple of 4 is expected, remainder ${#clean}%4=$(( ${#clean} % 4 )))."
+          bad=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | od -An -tx1 | tr -s ' \n' ' ')
+          [ -z "${bad// /}" ] || echo "Characters outside the base64 alphabet, as hex codes: $bad"
+          printf '%s' "$ABSENCIUM_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$jks" 2> "$RUNNER_TEMP/b64.txt" || { echo "::error::ABSENCIUM_KEYSTORE_BASE64 is not valid base64 (encode the .jks with: base64 -w0 keystore.jks)."; exit 1; }
           [ -s "$jks" ] || { echo "::error::ABSENCIUM_KEYSTORE_BASE64 decodes to an empty file."; exit 1; }
+          # Only the lengths and the two-byte format header are printed; the header is not secret.
+          echo "Secret length: $(printf '%s' "$ABSENCIUM_KEYSTORE_B64" | wc -c) characters. Decoded file: $(wc -c < "$jks") bytes, starts with $(head -c 4 "$jks" | od -An -tx1 | tr -d ' \n') (JKS = feedfeed, PKCS12 = 3082....)."
           keytool -list -keystore "$jks" -storepass "$KS_PASSWORD" > "$RUNNER_TEMP/kt.txt" 2>&1 || { echo "::error::keytool cannot open the keystore (wrong ABSENCIUM_KEYSTORE_PASSWORD, or the file is not a keystore):"; head -5 "$RUNNER_TEMP/kt.txt"; exit 1; }
           type=$(sed -n 's/^Keystore type: *//p' "$RUNNER_TEMP/kt.txt" | head -1)
           echo "Keystore type: $type"
@@ -116,7 +122,7 @@ jobs:
           # The stable build is split by CPU: app-arm64-v8a-release.apk, app-armeabi-v7a-release.apk and app-x86_64-release.apk.
           mkdir out
           shopt -s nullglob
-          files=(app/build/outputs/apk/release/app-*-release.apk app/build/outputs/apk/release/app-release.apk)
+          files=(app/build/outputs/apk/release/app-*release.apk)   # matches the per-CPU files and a single app-release.apk; a glob, so a missing file is dropped
           [ ${#files[@]} -gt 0 ] || { echo "::error::No release APK was built."; exit 1; }
           want=$(echo "${{ vars.ABSENCIUM_CERT_SHA256 }}" | tr -d ': ' | tr 'A-F' 'a-f')
           for f in "${files[@]}"; do
