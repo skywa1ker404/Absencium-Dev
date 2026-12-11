@@ -46,7 +46,7 @@ Standing rules: preserve working features; never invent APIs; never claim someth
 - Syllabus tree per subject (unit, chapter, topic, subtopic) with status, progress, import of an outline from text or a file (AI), linking of notes and material.
 - Note editor: live Markdown with hidden markers, toolbars as M3 Expressive button groups, stacked styles (the innermost colour or size wins; applying a style again removes it from the pair that encloses the selection, splitting the pair for a partial selection, and never nests a second pair; colour and size replace each other through other styles; one block prefix per line, after the alignment tag, so list kinds, quote and heading replace each other), tables, checklists, images, doodles, recordings, AI panel with actions, languages for translation.
 - Reading mode with selection pill (Explain, Translate, Meaning, Ask), themes, bookmarks, a mini player that can be minimised to a bubble.
-- Share note as PDF, Markdown or ZIP (EXIF-clean), chosen attachments, never uploaded automatically. Sharing between phones (Sharewave) is after 1.0.
+- Share note as PDF, Markdown or ZIP (EXIF-clean), chosen attachments, never uploaded automatically. Sharing between phones (Sharewave) was dropped on 2026-12-11.
 
 ## 7. Attendance, timetable, calendar, reminders (1.0)
 - Attendance with present, absent, cancelled, extra and bunked classes, holidays and cancelled classes excluded, safe-absence projections and bunk buffer per subject.

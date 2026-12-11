@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -55,8 +54,7 @@ fun ShareHost(viewModel: VaultViewModel) {
 
 /**
  * Share or export a note. The only real choice is PDF, with a toggle button for a themed PDF (the page takes the app's current
- * light or dark theme and colours, so what is shared looks like what is on screen). Sharewave, the planned way to hand a note to
- * another Absencium, is shown greyed out until it exists.
+ * light or dark theme and colours, so what is shared looks like what is on screen).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,23 +107,6 @@ fun ShareFormatDialog(onPick: (ShareFormat, PdfTheme?) -> Unit, onDismiss: () ->
                         ),
                     ) {
                         Icon(AppIcons.Palette, contentDescription = null)
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(0.4f)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(colors.surfaceContainerHigh)
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .semantics { contentDescription = "Sharewave, coming soon" },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(28.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Sharewave", style = MaterialTheme.typography.titleMedium)
-                        Text("Send notes to another Absencium. Coming soon.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
