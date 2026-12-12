@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,6 +40,15 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
     /** Null until the first read from the database finishes. */
     val data: StateFlow<VaultData?> = repository.data
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Cards or list in subject folders; read from the saved setting so it survives leaving the screen. */
+    val cardMode: StateFlow<Boolean> = container.settingsRepository.settings
+        .map { it.vaultCardMode }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setCardMode(value: Boolean) {
+        viewModelScope.launch { container.settingsRepository.setVaultCardMode(value) }
+    }
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()

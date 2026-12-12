@@ -169,6 +169,10 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
     val attachments = vault?.attachmentsOf(note.id).orEmpty()
     val subjectName = vault?.subjects?.firstOrNull { it.id == note.subjectId }?.name.orEmpty()
 
+    // A recording keeps playing only while this note sits in the miniplayer; leaving any other way stops it.
+    DisposableEffect(note.id) {
+        onDispose { if (container.readingMini.value?.noteId != note.id) container.noteAudio.stop() }
+    }
     var zoom by remember { mutableFloatStateOf(1f) }
     var focus by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -188,6 +192,7 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
     var pillRect by remember { mutableStateOf<Rect?>(null) }
     var pillCopy by remember { mutableStateOf<(() -> Unit)?>(null) }
     var lastSelection by remember { mutableStateOf("") }
+    var pillMenu by remember { mutableStateOf(false) }
     var rootTop by remember { mutableFloatStateOf(0f) }
     var viewportHeight by remember { mutableIntStateOf(1) }
     val scroll = rememberScrollState()
@@ -240,7 +245,7 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
         answer = AiAnswer(title, loading = true, text = null, error = null)
         aiJob = viewModel.askAi(request) { outcome ->
             answer = when {
-                outcome.setupMissing -> AiAnswer(title, false, null, "AI is off or not set up. Turn it on in Settings, then Absencium AI.")
+                outcome.setupMissing -> AiAnswer(title, false, null, "AI is disabled. Enable it in Settings, then Absencium AI, or ignore this.")
                 outcome.error != null -> AiAnswer(title, false, null, outcome.error)
                 else -> AiAnswer(title, false, outcome.text.orEmpty(), null)
             }
@@ -423,10 +428,28 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
                         .align(Alignment.TopCenter)
                         .offset { IntOffset(0, (rect.top - rootTop - 72.dp.toPx()).toInt().coerceAtLeast(72.dp.roundToPx())) },
                     content = {
-                        TextButton(onClick = { explain() }) { Text("Explain") }
-                        TextButton(onClick = { selectedText(); showLanguages = true }) { Text("Translate") }
-                        TextButton(onClick = { meaning() }) { Text("Meaning") }
-                        TextButton(onClick = { selectedText(); askOpen = true; findOpen = false; findQuery = ""; pillRect = null }) { Text("Ask") }
+                        IconButton(onClick = { explain() }) { Icon(AppIcons.AutoAwesome, contentDescription = "Explain with AI") }
+                        IconButton(onClick = { selectedText(); showLanguages = true }) { Icon(AppIcons.Translate, contentDescription = "Translate") }
+                        IconButton(onClick = { meaning() }) { Icon(AppIcons.Book, contentDescription = "Word meaning") }
+                        IconButton(onClick = {
+                            val text = selectedText()
+                            if (text.isNotBlank()) {
+                                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                                    .setPrimaryClip(ClipData.newPlainText("Absencium", text))
+                                skywa1ker404.absencium.ui.components.ToastBus.show("Copied")
+                            }
+                            pillRect = null
+                        }) { Icon(AppIcons.ContentCopy, contentDescription = "Copy") }
+                        Box {
+                            IconButton(onClick = { selectedText(); pillMenu = true }) { Icon(AppIcons.MoreVert, contentDescription = "More") }
+                            DropdownMenu(expanded = pillMenu, onDismissRequest = { pillMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Ask about this") },
+                                    leadingIcon = { Icon(AppIcons.Quiz, contentDescription = null) },
+                                    onClick = { pillMenu = false; askOpen = true; findOpen = false; findQuery = ""; pillRect = null },
+                                )
+                            }
+                        }
                     },
                 )
             }
@@ -531,7 +554,7 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
                         shape = RoundedCornerShape(28.dp),
                         trailingIcon = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                VoiceInputButton(onText = { question = (question + " " + it).trim() })
+                                VoiceInputButton(onText = { question = (question + " " + it).trim() }, hidden = scroll.isScrollInProgress)
                                 IconButton(onClick = { askQuestion() }, enabled = question.isNotBlank()) {
                                     Icon(AppIcons.SkipNext, contentDescription = "Ask", tint = colors.primary)
                                 }
@@ -571,9 +594,9 @@ private fun ReadOnlyEmbed(block: Block.Embed, attachments: List<AttachmentEntity
     val colors = MaterialTheme.colorScheme
     val attachment = attachments.firstOrNull { it.id == block.id }
     if (block.kind == EmbedKind.AUDIO) {
-        var player by remember { mutableStateOf<MediaPlayer?>(null) }
-        var playing by remember { mutableStateOf(false) }
-        DisposableEffect(attachment?.filePath) { onDispose { runCatching { player?.release() }; player = null } }
+        val noteAudio = androidx.compose.ui.platform.LocalContext.current.appContainer.noteAudio
+        val audio by noteAudio.state.collectAsStateWithLifecycle()
+        val playing = attachment != null && audio?.file == attachment.filePath && audio?.playing == true
         val seconds = (attachment?.durationMs ?: 0L) / 1000
         Row(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surfaceContainerHighest).padding(14.dp),
@@ -581,26 +604,11 @@ private fun ReadOnlyEmbed(block: Block.Embed, attachments: List<AttachmentEntity
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (playing) AppIcons.Stop else AppIcons.PlayCircle,
-                contentDescription = if (playing) "Stop" else "Play the recording",
+                if (playing) AppIcons.Pause else AppIcons.PlayCircle,
+                contentDescription = if (playing) "Pause" else "Play the recording",
                 tint = colors.onSurface,
                 modifier = Modifier.clip(pillShape()).clickable(enabled = attachment != null) {
-                    if (playing) {
-                        runCatching { player?.release() }
-                        player = null
-                        playing = false
-                    } else {
-                        val file = attachment?.filePath ?: return@clickable
-                        player = runCatching {
-                            MediaPlayer().apply {
-                                setDataSource(file)
-                                prepare()
-                                setOnCompletionListener { mp -> runCatching { mp.release() }; player = null; playing = false }
-                                start()
-                            }
-                        }.getOrNull()
-                        playing = player != null
-                    }
+                    attachment?.filePath?.let { noteAudio.toggle(it) }
                 },
             )
             Text(

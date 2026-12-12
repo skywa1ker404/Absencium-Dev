@@ -102,7 +102,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
     var selectedGuideIds by remember { mutableStateOf(setOf<Long>()) }
     // Cards (the rich tinted tiles) or a compact list, for the notes and for the study material.
-    var cardMode by rememberSaveable { mutableStateOf(true) }
+    val cardMode by viewModel.cardMode.collectAsStateWithLifecycle()
     // Newest first, or the notes touched most recently first; pinned notes stay on top either way.
     var byEdited by rememberSaveable { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
@@ -299,7 +299,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                     Text(subject.name, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                     if (tab != 2) {
                         // Cards or a compact list, for the notes and the study material alike.
-                        IconButton(onClick = { cardMode = !cardMode }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { viewModel.setCardMode(!cardMode) }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 if (cardMode) AppIcons.ViewList else AppIcons.ViewAgenda,
                                 contentDescription = if (cardMode) "Show as a list" else "Show as cards",

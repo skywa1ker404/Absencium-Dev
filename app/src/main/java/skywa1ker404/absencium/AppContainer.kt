@@ -111,6 +111,9 @@ class AppContainer(context: Context) {
 
     /** The note being read in the minimised reading player, or null. Lives here so every screen can show it. */
     val readingMini = kotlinx.coroutines.flow.MutableStateFlow<MiniReading?>(null)
+
+    /** The one player for recordings inside notes, so a recording keeps playing while reading is minimised. */
+    val noteAudio = skywa1ker404.absencium.audio.NoteAudio()
     private val readingPrefs = appContext.getSharedPreferences("reading", Context.MODE_PRIVATE)
 
     /** Where reading stopped in a note (scroll position), so reading can continue from there. */

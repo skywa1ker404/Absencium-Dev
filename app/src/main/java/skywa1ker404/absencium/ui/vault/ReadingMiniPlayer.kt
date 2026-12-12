@@ -38,7 +38,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import skywa1ker404.absencium.appContainer
 import skywa1ker404.absencium.MiniReading
 import skywa1ker404.absencium.ui.components.glassPane
 import skywa1ker404.absencium.ui.icons.AppIcons
@@ -59,6 +61,8 @@ fun ReadingMiniPlayer(mini: MiniReading?, onOpen: (Long) -> Unit, onDismiss: () 
     val shape = RoundedCornerShape(20.dp)
     val offsetY = remember(mini.noteId) { Animatable(0f) }
     val snap = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
+    val noteAudio = androidx.compose.ui.platform.LocalContext.current.appContainer.noteAudio
+    val audio by noteAudio.state.collectAsStateWithLifecycle()
     val progress = if (mini.pages > 0) (mini.page.toFloat() / mini.pages).coerceIn(0f, 1f) else 0f
 
     Box(Modifier.fillMaxSize()) {
@@ -111,8 +115,16 @@ fun ReadingMiniPlayer(mini: MiniReading?, onOpen: (Long) -> Unit, onDismiss: () 
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                audio?.let { loaded ->
+                    IconButton(onClick = { noteAudio.togglePlayback() }) {
+                        Icon(
+                            if (loaded.playing) AppIcons.Pause else AppIcons.PlayCircle,
+                            contentDescription = if (loaded.playing) "Pause the recording" else "Play the recording",
+                        )
+                    }
+                }
                 IconButton(onClick = { open(mini.noteId) }) { Icon(AppIcons.Book, contentDescription = "Continue reading") }
-                IconButton(onClick = { dismiss() }) { Icon(AppIcons.Close, contentDescription = "Close the player") }
+                IconButton(onClick = { noteAudio.stop(); dismiss() }) { Icon(AppIcons.Close, contentDescription = "Close the player") }
             }
             AppLinearProgress(
                 progress = { progress },

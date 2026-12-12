@@ -483,7 +483,7 @@ private fun SourceStage(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("AI is off or not set up", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
                     "Finding items in a document needs an AI provider, a model (one that accepts images for photos) and your API key. " +
                         "Turn on AI Features and add them in Settings, then Absencium AI. Without AI you can still get the text out of a picture or file on this phone.",

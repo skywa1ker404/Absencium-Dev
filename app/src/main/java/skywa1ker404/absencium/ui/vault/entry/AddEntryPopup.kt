@@ -655,7 +655,7 @@ private fun ExtractionPanel(state: AddEntryState, viewModel: AddEntryViewModel, 
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("AI is off or not set up", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+            Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
             Text(
                 "Reading text from photos needs an AI provider, a model that accepts images and your API key. " +
                     "Add them in Settings, then Absencium AI, or continue without the text.",
@@ -898,7 +898,7 @@ private fun YouTubeStage(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("AI is off or not set up", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
                     "Add an AI provider, a model and your API key in Settings, then Absencium AI, then come back. " +
                         "Or skip the AI and keep just the transcript you pasted.",

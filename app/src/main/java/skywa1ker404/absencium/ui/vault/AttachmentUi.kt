@@ -303,9 +303,9 @@ fun ExtractProblemDialog(message: String, setupMissing: Boolean, onOpenSettings:
     Dialog(onDismissRequest = onDismiss) { skywa1ker404.absencium.ui.components.SolidSurfaces { skywa1ker404.absencium.ui.components.DialogMotion {
         Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerHigh, tonalElevation = 6.dp) {
             Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (setupMissing) "AI is off or not set up" else "Could not get the text", style = MaterialTheme.typography.titleMedium)
+                Text(if (setupMissing) "AI is disabled" else "Could not get the text", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (setupMissing) "Turn on AI Features and add an AI provider, a model and your API key in Settings, then Absencium AI." else message,
+                    if (setupMissing) "Enable AI Features and add a provider, a model and your API key in Settings, then Absencium AI. Or ignore this; everything else keeps working." else message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )

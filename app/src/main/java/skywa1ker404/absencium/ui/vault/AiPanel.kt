@@ -81,6 +81,7 @@ fun AiPanel(
 ) {
     val colors = MaterialTheme.colorScheme
     var showHistory by remember { mutableStateOf(false) }
+    val historyScroll = rememberScrollState()
     GlassCard(modifier) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).animateContentSize(tween(180)),
@@ -103,7 +104,7 @@ fun AiPanel(
             ) { historyShown ->
                 if (historyShown) {
                     Column(
-                        modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()),
+                        modifier = Modifier.heightIn(max = 260.dp).verticalScroll(historyScroll),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         history.asReversed().forEach { item ->
@@ -142,7 +143,7 @@ fun AiPanel(
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
-                            if (prompt.isEmpty()) skywa1ker404.absencium.ui.components.VoiceInputButton(onText = { onPrompt(it) }, enabled = !state.running)
+                            if (prompt.isEmpty()) skywa1ker404.absencium.ui.components.VoiceInputButton(onText = { onPrompt(it) }, enabled = !state.running, hidden = historyScroll.isScrollInProgress)
                             Tool("Send", { onSend() }, selected = prompt.isNotBlank() && !state.running, icon = AppIcons.SkipNext)
                         }
 
@@ -193,9 +194,9 @@ fun AiPanel(
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.secondaryContainer).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("AI is off or not set up", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                    Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                     Text(
-                        "Add a provider, a model and your API key in Settings, then Absencium AI.",
+                        "Enable AI Features and add a provider, a model and your API key in Settings, then Absencium AI. Or ignore this.",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSecondaryContainer,
                     )

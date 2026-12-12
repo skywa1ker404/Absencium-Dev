@@ -78,6 +78,8 @@ data class AppSettings(
     /** One switch for every vibration in the app and in the AI hub. Off silences them all. */
     val hapticsEnabled: Boolean = true,
     val reduceMotion: Boolean = false,
+    /** Subject folders: true shows rich cards, false a compact list. Remembered between visits. */
+    val vaultCardMode: Boolean = true,
     /** With haptics on, uses only the lightest tick instead of the stronger ones. */
     val subtleHaptics: Boolean = false,
     /** First day of the week as a day name (MONDAY, SATURDAY or SUNDAY); empty follows the phone's region. */

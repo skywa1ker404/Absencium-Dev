@@ -76,7 +76,6 @@ import skywa1ker404.absencium.ui.components.AppCard
 import skywa1ker404.absencium.ui.components.GreyedOut
 import skywa1ker404.absencium.ui.components.ExpandChevron
 import skywa1ker404.absencium.ui.components.HintText
-import skywa1ker404.absencium.ui.components.OptionCard
 import skywa1ker404.absencium.ui.components.PillButton
 import skywa1ker404.absencium.ui.components.PopupShell
 import skywa1ker404.absencium.ui.components.Reveal
@@ -122,6 +121,7 @@ import kotlinx.coroutines.delay
 import skywa1ker404.absencium.data.settings.AppStyle
 import skywa1ker404.absencium.ui.settings.AppearancePreview
 import skywa1ker404.absencium.ui.settings.DisplaySizeTiles
+import skywa1ker404.absencium.ui.settings.QualityTiles
 import skywa1ker404.absencium.ui.settings.StyleTiles
 import skywa1ker404.absencium.ui.settings.ThemeModeTiles
 import skywa1ker404.absencium.ui.settings.styleName
@@ -483,14 +483,7 @@ private fun LookPage(
     Column(modifier = Modifier.fillMaxWidth().bringIntoViewRequester(panelBox)) {
         Reveal(visible = panel == PANEL_QUALITY) {
             PanelColumn {
-                VisualQuality.entries.forEach { level ->
-                    OptionCard(
-                        title = level.label(),
-                        subtitle = if (level == suggested) "${level.description()}\nSuggested for this phone" else level.description(),
-                        selected = settings.visualQuality == level,
-                        onClick = { viewModel.setVisualQuality(level) },
-                    )
-                }
+                QualityTiles(selected = settings.visualQuality, suggested = suggested, onSelect = { viewModel.setVisualQuality(it) })
             }
         }
         Reveal(visible = panel == PANEL_MODE) {

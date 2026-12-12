@@ -268,9 +268,9 @@ internal fun AiTaskStage(
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("AI is off or not set up", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
+                Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
-                    "Add an AI provider, a model and your API key in Settings, then Absencium AI, then come back.",
+                    "Enable AI Features and add a provider, a model and your API key in Settings, then Absencium AI, then come back. Or ignore this.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSecondaryContainer,
                 )

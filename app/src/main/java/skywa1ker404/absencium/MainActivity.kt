@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
                                 container.readingMini.value = null
                                 navController.navigate(ReadingScreenDestination(noteId = id).route)
                             },
-                            onDismiss = { container.readingMini.value = null },
+                            onDismiss = { container.noteAudio.stop(); container.readingMini.value = null },
                         )
                     }
                     // Absencium AI grows in over the page, inside this same window.

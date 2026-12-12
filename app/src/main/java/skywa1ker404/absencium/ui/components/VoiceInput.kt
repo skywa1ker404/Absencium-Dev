@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import skywa1ker404.absencium.ui.icons.AppIcons
 
@@ -21,7 +22,13 @@ import skywa1ker404.absencium.ui.icons.AppIcons
  * work offline when it can. Absencium itself records nothing and sends nothing. [onText] receives the words heard.
  */
 @Composable
-fun VoiceInputButton(onText: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun VoiceInputButton(onText: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, hidden: Boolean = false) {
+    // Shrinks away with a spring while the page behind the prompt is scrolling, and springs back when it stops.
+    val shown by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (hidden) 0f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 400f),
+        label = "micShown",
+    )
     val context = LocalContext.current
     val latest = rememberUpdatedState(onText)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -43,8 +50,8 @@ fun VoiceInputButton(onText: (String) -> Unit, modifier: Modifier = Modifier, en
                 ToastBus.show("This phone has no speech recogniser installed.")
             }
         },
-        modifier = modifier,
-        enabled = enabled,
+        modifier = modifier.graphicsLayer { scaleX = shown; scaleY = shown; alpha = shown },
+        enabled = enabled && !hidden,
     ) {
         Icon(AppIcons.Mic, contentDescription = "Speak your prompt", tint = MaterialTheme.colorScheme.primary)
     }

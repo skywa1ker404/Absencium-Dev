@@ -44,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import skywa1ker404.absencium.ui.icons.AppIcons
+import skywa1ker404.absencium.ui.description
+import skywa1ker404.absencium.ui.label
 import skywa1ker404.absencium.ui.theme.LocalQuality
 import skywa1ker404.absencium.ui.theme.PaletteVariant
 
@@ -220,5 +222,64 @@ fun PreviewTile(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/**
+ * Picture tiles for the visual quality choice: flat solid bars for Performance, translucent layers for Low, and a glossy
+ * layered card for Quality. [suggested] gets a small note under the row; the description of the chosen level sits below it.
+ */
+@Composable
+fun QualityTiles(
+    selected: skywa1ker404.absencium.data.settings.VisualQuality,
+    suggested: skywa1ker404.absencium.data.settings.VisualQuality?,
+    onSelect: (skywa1ker404.absencium.data.settings.VisualQuality) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            skywa1ker404.absencium.data.settings.VisualQuality.entries.forEach { level ->
+                PreviewTile(
+                    title = when (level) {
+                        skywa1ker404.absencium.data.settings.VisualQuality.PERFORMANCE -> "Performance"
+                        skywa1ker404.absencium.data.settings.VisualQuality.LOW -> "Low"
+                        skywa1ker404.absencium.data.settings.VisualQuality.QUALITY -> "Quality"
+                    },
+                    selected = selected == level,
+                    onClick = { onSelect(level) },
+                    modifier = Modifier.weight(1f),
+                    aspect = 0.8f,
+                ) {
+                    Box(Modifier.fillMaxSize().background(colors.surfaceContainer).padding(10.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.align(Alignment.Center)) {
+                            val tint = colors.primary
+                            when (level) {
+                                skywa1ker404.absencium.data.settings.VisualQuality.PERFORMANCE -> repeat(3) {
+                                    Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(4.dp)).background(tint.copy(alpha = 0.85f)))
+                                }
+                                skywa1ker404.absencium.data.settings.VisualQuality.LOW -> repeat(3) { i ->
+                                    Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(8.dp)).background(tint.copy(alpha = 0.55f - i * 0.1f)))
+                                }
+                                skywa1ker404.absencium.data.settings.VisualQuality.QUALITY -> repeat(3) { i ->
+                                    Box(
+                                        Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(14.dp)).background(
+                                            Brush.linearGradient(listOf(tint.copy(alpha = 0.9f - i * 0.15f), colors.tertiary.copy(alpha = 0.6f - i * 0.1f), Color.White.copy(alpha = 0.35f))),
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            text = selected.description() + if (suggested != null && suggested == selected) "\nSuggested for this phone" else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+        if (suggested != null && suggested != selected) {
+            Text("Suggested for this phone: ${suggested.label()}", style = MaterialTheme.typography.bodySmall, color = colors.primary)
+        }
     }
 }

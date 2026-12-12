@@ -210,6 +210,7 @@ object AppIcons {
     }
 
     val Stop: ImageVector by lazy { glyph("Stop", "M7,7h10v10H7z") }
+    val Pause: ImageVector by lazy { glyph("Pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z") }
 
     val DocumentScanner: ImageVector by lazy {
         glyph("DocumentScanner", "M3,3h6v2H5v4H3V3zM15,3h6v6h-2V5h-4V3zM3,15h2v4h4v2H3v-6zM19,15h2v6h-6v-2h4v-4zM7,11h10v2H7z")

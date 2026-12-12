@@ -116,6 +116,7 @@ class SettingsRepository(context: Context) {
 
     suspend fun setHapticsEnabled(value: Boolean) = write(Keys.HAPTICS_ENABLED, value)
     suspend fun setReduceMotion(value: Boolean) = write(Keys.REDUCE_MOTION, value)
+    suspend fun setVaultCardMode(value: Boolean) = write(Keys.VAULT_CARD_MODE, value)
     suspend fun setWeekStart(value: String) = write(Keys.WEEK_START, value)
     suspend fun setSubtleHaptics(value: Boolean) = write(Keys.SUBTLE_HAPTICS, value)
     suspend fun setBottomBarAnchored(value: Boolean) = write(Keys.BOTTOM_BAR_ANCHORED, value)
@@ -279,6 +280,7 @@ class SettingsRepository(context: Context) {
         val AVATAR_FRAME = booleanPreferencesKey("avatar_frame")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        val VAULT_CARD_MODE = booleanPreferencesKey("vault_card_mode")
         val SUBTLE_HAPTICS = booleanPreferencesKey("subtle_haptics")
         val WEEK_START = stringPreferencesKey("week_start")
         val BOTTOM_BAR_ANCHORED = booleanPreferencesKey("bottom_bar_anchored")
@@ -321,7 +323,7 @@ class SettingsRepository(context: Context) {
 
         // The keys a restore may set, by type. A key not listed here is never imported.
         val BOOLEANS = setOf(
-            ONBOARDING_COMPLETE, INTRO_SEEN, LIQUID_GLASS, FROSTED_OVERLAYS, PURE_BLACK, AVATAR_FRAME, HAPTICS_ENABLED, REDUCE_MOTION, SUBTLE_HAPTICS, BOTTOM_BAR_ANCHORED, BOTTOM_BAR_LABELS, EXAM_MODE_AUTO_SILENCE, ASK_AI_ENABLED,
+            ONBOARDING_COMPLETE, INTRO_SEEN, LIQUID_GLASS, FROSTED_OVERLAYS, PURE_BLACK, AVATAR_FRAME, HAPTICS_ENABLED, REDUCE_MOTION, VAULT_CARD_MODE, SUBTLE_HAPTICS, BOTTOM_BAR_ANCHORED, BOTTOM_BAR_LABELS, EXAM_MODE_AUTO_SILENCE, ASK_AI_ENABLED,
             SEARCH_IMAGES_ENABLED, GENERATE_IMAGES_ENABLED,
             MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE, EXACT_REMINDERS,
         ).map { it.name }.toSet()
@@ -358,6 +360,7 @@ class SettingsRepository(context: Context) {
             avatarFrame = this[Keys.AVATAR_FRAME] ?: defaults.avatarFrame,
             hapticsEnabled = this[Keys.HAPTICS_ENABLED] ?: defaults.hapticsEnabled,
             reduceMotion = this[Keys.REDUCE_MOTION] ?: defaults.reduceMotion,
+            vaultCardMode = this[Keys.VAULT_CARD_MODE] ?: defaults.vaultCardMode,
             subtleHaptics = this[Keys.SUBTLE_HAPTICS] ?: defaults.subtleHaptics,
             weekStart = this[Keys.WEEK_START] ?: defaults.weekStart,
             bottomBarAnchored = this[Keys.BOTTOM_BAR_ANCHORED] ?: defaults.bottomBarAnchored,
