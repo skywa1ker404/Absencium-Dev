@@ -322,3 +322,10 @@ working on it
 - Fixed (website, 081226): screenshot captions sat far below the phones and off-centre, the shadow under each phone ended in a visible hard edge, and the row stopped short of the screen edge; captions are now centred right under each phone and the row scrolls edge to edge.
 - Fixed (website, 081226): in a phone browser's desktop-site mode short pages (Apps, About) left empty space under the footer; the footer now stays at the bottom of the screen.
 - Removed (111226): Sharewave, at the owner's request. The greyed-out Sharewave row in the share dialog is gone (PDF with the Themed PDF toggle remains), and the Sharewave research row 17.3 is cancelled; Quick Send (17.4) and Shared Vault Access (17.5) stay pending until a transport is chosen.
+- Changed (121226, Batch 51, CI green 6d6ac02): the list / card choice in a subject folder is remembered and is part of backups.
+- Changed (121226, Batch 51): every "AI is off or not set up" message now says "AI is disabled" and that you can enable it in Settings or ignore it.
+- Changed (121226, Batch 51): the microphone in the reading ask bar and the AI panel shrinks away while the page behind it scrolls.
+- Changed (121226, Batch 51): the reading selection pill shows icons for Explain, Translate and Meaning, a Copy button, and a menu with "Ask about this".
+- Changed (121226, Batch 51): onboarding visual quality is chosen from picture tiles instead of text cards.
+- Added (121226, Batch 51): recordings in a read note keep playing when reading is minimised; the mini-player has play / pause and closing it stops the sound.
+- Verified (121226): the Sharewave removal compiled (CI 48750669479, 46fa452).
