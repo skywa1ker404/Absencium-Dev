@@ -329,3 +329,6 @@ working on it
 - Changed (121226, Batch 51): onboarding visual quality is chosen from picture tiles instead of text cards.
 - Added (121226, Batch 51): recordings in a read note keep playing when reading is minimised; the mini-player has play / pause and closing it stops the sound.
 - Verified (121226): the Sharewave removal compiled (CI 48750669479, 46fa452).
+- Changed (131226, Batch 52, CI green 0a5b19a): Settings opens with a Dark theme switch and a Quick start grid of four pastel tiles (Appearance, Notifications, Absencium AI, Storage & Data); General sits under More.
+- Changed (131226, Batch 52): with no subjects, Home, Attendance and Vault show a floating "Add subjects" button instead of a button inside the empty card.
+- Added (131226, Batch 52): Cut in the notes selection toolbar and a floating "Paste N here" button in another subject folder.
