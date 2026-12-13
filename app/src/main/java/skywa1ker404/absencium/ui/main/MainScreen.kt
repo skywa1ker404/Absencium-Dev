@@ -370,7 +370,8 @@ fun MainScreen(navigator: DestinationsNavigator) {
                 }
             }
 
-            if (tab == TAB_ATTENDS || tab == TAB_VAULT) {
+            val noSubjects = data?.subjects?.none { it.isActive } == true
+            if (tab == TAB_ATTENDS || tab == TAB_VAULT || (tab == TAB_HOME && noSubjects)) {
                 // Tapping anywhere outside the menu closes it.
                 if (fabOpen) {
                     Box(
@@ -401,18 +402,28 @@ fun MainScreen(navigator: DestinationsNavigator) {
                         FabAction("Manage subjects", AppIcons.Edit) { fabOpen = false; navigator.navigate(SubjectsScreenDestination) },
                     )
                 }
+                // With no subjects yet every action in the menu needs one, so the floating button is the one thing to do.
                 SlideAway(
                     hidden = { compactState.value && !fabOpen },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = bottomInset + bottomBarReserve() + 12.dp + 52.dp + 12.dp),
                 ) {
-                    ShellFabMenu(
-                        expanded = fabOpen,
-                        onToggle = { fabOpen = !fabOpen },
-                        actions = actions,
-                        backdrop = backdrop,
-                    )
+                    if (noSubjects) {
+                        ShellFab(
+                            icon = AppIcons.Add,
+                            label = "Add subjects",
+                            onClick = { navigator.navigate(SubjectsScreenDestination) },
+                            backdrop = backdrop,
+                        )
+                    } else {
+                        ShellFabMenu(
+                            expanded = fabOpen,
+                            onToggle = { fabOpen = !fabOpen },
+                            actions = actions,
+                            backdrop = backdrop,
+                        )
+                    }
                 }
             }
 

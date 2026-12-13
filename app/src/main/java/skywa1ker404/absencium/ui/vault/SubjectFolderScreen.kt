@@ -65,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import skywa1ker404.absencium.appContainer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -103,6 +104,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
     var selectedGuideIds by remember { mutableStateOf(setOf<Long>()) }
     // Cards (the rich tinted tiles) or a compact list, for the notes and for the study material.
     val cardMode by viewModel.cardMode.collectAsStateWithLifecycle()
+    val container = androidx.compose.ui.platform.LocalContext.current.appContainer
     // Newest first, or the notes touched most recently first; pinned notes stay on top either way.
     var byEdited by rememberSaveable { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
@@ -187,6 +189,25 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                             expanded = !pillScroll.compact.value,
                         )
                     }
+                }
+                val cut by container.noteClipboard.collectAsStateWithLifecycle()
+                val pasteable = cut.filter { id -> data?.notes?.firstOrNull { it.id == id }?.subjectId != subjectId }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = tab == 0 && pasteable.isNotEmpty() && selectedIds.isEmpty() && subject != null,
+                    enter = androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = skywa1ker404.absencium.ui.main.bottomBarReserve() + 12.dp + 64.dp),
+                ) {
+                    ShellFab(
+                        icon = AppIcons.Folder,
+                        label = "Paste ${pasteable.size} here",
+                        onClick = {
+                            viewModel.pasteNotes(pasteable.toSet(), subjectId)
+                            container.noteClipboard.value = emptySet()
+                        },
+                        backdrop = LocalBackdrop.current,
+                        expanded = !pillScroll.compact.value,
+                    )
                 }
                 BottomPill(
                     tabs = FolderTabs,
@@ -631,6 +652,11 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                         }
                         SelectionAction(AppIcons.Share, "Share") { showShare = true }
                         SelectionAction(AppIcons.Folder, "Move") { showMove = true }
+                        SelectionAction(AppIcons.Folder, "Cut") {
+                            container.noteClipboard.value = selectedIds
+                            selectedIds = emptySet()
+                            skywa1ker404.absencium.ui.components.ToastBus.show("Cut ${selected.size}. Open a folder and tap Paste.")
+                        }
                         SelectionAction(AppIcons.Delete, "Delete", destructive = true) { confirmBatchDelete = true }
                     }
                 },

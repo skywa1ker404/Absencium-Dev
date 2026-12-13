@@ -169,8 +169,7 @@ fun VaultTab(
                     skywa1ker404.absencium.ui.components.ExpressiveEmptyState(
                         icon = AppIcons.Folder,
                         title = "No folders yet",
-                        text = "Each subject gets its own folder for notes, finished notes and guides.",
-                        action = { PillButton(text = "Add subjects", onClick = onManageSubjects) },
+                        text = "Each subject gets its own folder for notes, finished notes and guides. Tap Add subjects below.",
                         modifier = Modifier.emptyCard(),
                     )
                 }

@@ -114,6 +114,9 @@ class AppContainer(context: Context) {
 
     /** The one player for recordings inside notes, so a recording keeps playing while reading is minimised. */
     val noteAudio = skywa1ker404.absencium.audio.NoteAudio()
+
+    /** Notes cut in a subject folder, waiting to be pasted into another one. Kept in memory only. */
+    val noteClipboard = kotlinx.coroutines.flow.MutableStateFlow<Set<Long>>(emptySet())
     private val readingPrefs = appContext.getSharedPreferences("reading", Context.MODE_PRIVATE)
 
     /** Where reading stopped in a note (scroll position), so reading can continue from there. */

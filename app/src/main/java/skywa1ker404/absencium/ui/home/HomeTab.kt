@@ -188,8 +188,7 @@ fun HomeTab(
             skywa1ker404.absencium.ui.components.ExpressiveEmptyState(
                 icon = AppIcons.School,
                 title = "Add your subjects",
-                text = "Attendance, the timetable and exams all start from your subject list.",
-                action = { PillButton(text = "Add subjects", onClick = onManageSubjects) },
+                text = "Attendance, the timetable and exams all start from your subject list. Tap Add subjects below.",
                 modifier = Modifier.emptyCard(),
             )
         } else {

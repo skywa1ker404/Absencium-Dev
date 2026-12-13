@@ -1,5 +1,16 @@
 package skywa1ker404.absencium.ui.settings
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import skywa1ker404.absencium.data.settings.ThemeMode
+import skywa1ker404.absencium.ui.components.SettingSwitchRow
+import skywa1ker404.absencium.ui.components.hueFor
+import skywa1ker404.absencium.ui.study.BadgeShape
+import skywa1ker404.absencium.ui.study.PastelTile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,42 +40,52 @@ fun SettingsHubScreen(navigator: DestinationsNavigator) {
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     // What each page is set to right now, so the state can be read without opening it.
     val reminders = listOf(settings.remindLectureMinutes > 0, settings.remindExamDays > 0, settings.remindLowAttendance).count { it }
+    val dark = when (settings.themeMode) {
+        ThemeMode.DARK, ThemeMode.DARK_OLED -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM_AUTO -> isSystemInDarkTheme()
+    }
     ScreenScaffold(title = "Settings", onBack = { navigator.navigateUp() }, largeTitle = true) {
+        // The theme switch sits at the top so the look can be flipped without opening Appearance.
+        CardStack {
+            SettingSwitchRow(
+                title = "Dark theme",
+                subtitle = if (settings.themeMode == ThemeMode.SYSTEM_AUTO) "Following the phone now" else null,
+                checked = dark,
+                onCheckedChange = { settingsViewModel.setThemeMode(if (it) ThemeMode.DARK else ThemeMode.LIGHT) },
+            )
+        }
+
+        SectionTitle("Quick start")
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PastelTile("Appearance", styleName(settings.appStyle), hueFor(0), BadgeShape.COOKIE, AppIcons.Palette, Modifier.weight(1f), 0) {
+                    navigator.navigate(AppearanceSettingsScreenDestination)
+                }
+                PastelTile(
+                    "Notifications",
+                    if (reminders == 0) "All off until you choose" else "$reminders ${if (reminders == 1) "reminder" else "reminders"} on",
+                    hueFor(1), BadgeShape.CLOVER, AppIcons.Schedule, Modifier.weight(1f), 60,
+                ) { navigator.navigate(RemindersScreenDestination) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PastelTile("Absencium AI", if (settings.askAiEnabled) "On" else "Off. Nothing leaves the phone.", hueFor(2), BadgeShape.FLOWER, AppIcons.AutoAwesome, Modifier.weight(1f), 120) {
+                    navigator.navigate(AiSettingsScreenDestination)
+                }
+                PastelTile("Storage & Data", "Back up and restore", hueFor(3), BadgeShape.BURST, AppIcons.Storage, Modifier.weight(1f), 180) {
+                    navigator.navigate(StorageSettingsScreenDestination)
+                }
+            }
+        }
+
+        SectionTitle("More")
         CardStack {
             NavCard(
                 icon = AppIcons.School,
                 title = "General",
                 subtitle = "Attendance goal ${settings.attendanceThresholdPercent}%",
                 onClick = { navigator.navigate(GeneralSettingsScreenDestination) },
-                position = GroupPosition.First,
-            )
-            NavCard(
-                icon = AppIcons.Palette,
-                title = "Appearance",
-                subtitle = styleName(settings.appStyle),
-                onClick = { navigator.navigate(AppearanceSettingsScreenDestination) },
-                position = GroupPosition.Middle,
-            )
-            NavCard(
-                icon = AppIcons.Schedule,
-                title = "Notifications",
-                subtitle = if (reminders == 0) "All off until you choose" else "$reminders ${if (reminders == 1) "reminder" else "reminders"} on",
-                onClick = { navigator.navigate(RemindersScreenDestination) },
-                position = GroupPosition.Middle,
-            )
-            NavCard(
-                icon = AppIcons.Storage,
-                title = "Storage & Data",
-                subtitle = null,
-                onClick = { navigator.navigate(StorageSettingsScreenDestination) },
-                position = GroupPosition.Middle,
-            )
-            NavCard(
-                icon = AppIcons.AutoAwesome,
-                title = "Absencium AI",
-                subtitle = if (settings.askAiEnabled) "On" else "Off. Nothing leaves the phone.",
-                onClick = { navigator.navigate(AiSettingsScreenDestination) },
-                position = GroupPosition.Last,
+                position = GroupPosition.Only,
             )
         }
 

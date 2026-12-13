@@ -211,6 +211,12 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Moves entries to another subject. Their photos follow, because they belong to the entry. */
+    /** Pastes the cut notes (by id) into [subjectId]; ids that no longer exist are skipped. */
+    fun pasteNotes(ids: Set<Long>, subjectId: Long) {
+        val notes = data.value?.notes.orEmpty().filter { it.id in ids }
+        if (notes.isNotEmpty()) moveNotes(notes, subjectId)
+    }
+
     fun moveNotes(notes: List<NoteEntity>, subjectId: Long) = perform("move the entries") {
         notes.forEach { repository.saveNote(it.id, subjectId, it.title, it.bodyText, it.status) }
     }
