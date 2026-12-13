@@ -170,6 +170,7 @@ class SettingsRepository(context: Context) {
     suspend fun setExamModeAutoSilence(value: Boolean) = write(Keys.EXAM_MODE_AUTO_SILENCE, value)
 
     suspend fun setAskAiEnabled(value: Boolean) = write(Keys.ASK_AI_ENABLED, value)
+    suspend fun setOfflineMode(value: Boolean) = write(Keys.OFFLINE_MODE, value)
     suspend fun setSearchImagesEnabled(value: Boolean) = write(Keys.SEARCH_IMAGES_ENABLED, value)
     suspend fun setGenerateImagesEnabled(value: Boolean) = write(Keys.GENERATE_IMAGES_ENABLED, value)
 
@@ -303,6 +304,7 @@ class SettingsRepository(context: Context) {
         val REMIND_LOW_ATTENDANCE_HOUR = intPreferencesKey("remind_low_attendance_hour")
         val EXAM_MODE_AUTO_SILENCE = booleanPreferencesKey("exam_mode_auto_silence")
         val ASK_AI_ENABLED = booleanPreferencesKey("ask_ai_enabled")
+        val OFFLINE_MODE = booleanPreferencesKey("offline_mode")
         val SEARCH_IMAGES_ENABLED = booleanPreferencesKey("search_images_enabled")
         val GENERATE_IMAGES_ENABLED = booleanPreferencesKey("generate_images_enabled")
         val AI_PROVIDER = stringPreferencesKey("ai_provider")
@@ -323,7 +325,7 @@ class SettingsRepository(context: Context) {
 
         // The keys a restore may set, by type. A key not listed here is never imported.
         val BOOLEANS = setOf(
-            ONBOARDING_COMPLETE, INTRO_SEEN, LIQUID_GLASS, FROSTED_OVERLAYS, PURE_BLACK, AVATAR_FRAME, HAPTICS_ENABLED, REDUCE_MOTION, VAULT_CARD_MODE, SUBTLE_HAPTICS, BOTTOM_BAR_ANCHORED, BOTTOM_BAR_LABELS, EXAM_MODE_AUTO_SILENCE, ASK_AI_ENABLED,
+            ONBOARDING_COMPLETE, INTRO_SEEN, LIQUID_GLASS, FROSTED_OVERLAYS, PURE_BLACK, AVATAR_FRAME, HAPTICS_ENABLED, REDUCE_MOTION, VAULT_CARD_MODE, SUBTLE_HAPTICS, BOTTOM_BAR_ANCHORED, BOTTOM_BAR_LABELS, EXAM_MODE_AUTO_SILENCE, ASK_AI_ENABLED, OFFLINE_MODE,
             SEARCH_IMAGES_ENABLED, GENERATE_IMAGES_ENABLED,
             MOMENTUM_ENABLED, SEMESTER_MANAGER_ENABLED, LOW_STORAGE_COMPRESSOR_ENABLED, SATURDAY_HOLIDAY, SUNDAY_HOLIDAY, REMIND_LOW_ATTENDANCE, EXACT_REMINDERS,
         ).map { it.name }.toSet()
@@ -398,7 +400,9 @@ class SettingsRepository(context: Context) {
             attendanceUnitMinutes = this[Keys.ATTENDANCE_UNIT_MINUTES] ?: defaults.attendanceUnitMinutes,
             remindLowAttendanceHour = this[Keys.REMIND_LOW_ATTENDANCE_HOUR] ?: defaults.remindLowAttendanceHour,
             examModeAutoSilence = this[Keys.EXAM_MODE_AUTO_SILENCE] ?: defaults.examModeAutoSilence,
-            askAiEnabled = this[Keys.ASK_AI_ENABLED] ?: defaults.askAiEnabled,
+            // Offline mode overrides the AI switch without changing it, so turning offline mode off brings AI back as it was.
+            offlineMode = this[Keys.OFFLINE_MODE] ?: defaults.offlineMode,
+            askAiEnabled = (this[Keys.ASK_AI_ENABLED] ?: defaults.askAiEnabled) && this[Keys.OFFLINE_MODE] != true,
             searchImagesEnabled = this[Keys.SEARCH_IMAGES_ENABLED] ?: defaults.searchImagesEnabled,
             generateImagesEnabled = this[Keys.GENERATE_IMAGES_ENABLED] ?: defaults.generateImagesEnabled,
             aiProvider = enumOrDefault(this[Keys.AI_PROVIDER], defaults.aiProvider),

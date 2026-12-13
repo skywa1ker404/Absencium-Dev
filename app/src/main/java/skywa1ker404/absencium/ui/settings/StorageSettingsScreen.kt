@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import skywa1ker404.absencium.ui.theme.RoundedCornerShape
 import skywa1ker404.absencium.ui.components.AlertDialog
@@ -75,7 +77,23 @@ fun StorageSettingsScreen(navigator: DestinationsNavigator) {
         if (uri != null) storageViewModel.restoreFrom(uri)
     }
 
-    ScreenScaffold(title = "Storage & Data", onBack = { navigator.navigateUp() }, largeTitle = true) {
+    ScreenScaffold(
+        title = "Storage & Data",
+        onBack = { navigator.navigateUp() },
+        largeTitle = true,
+        overlay = {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                ) {
+                    skywa1ker404.absencium.ui.main.ShellFab(icon = skywa1ker404.absencium.ui.icons.AppIcons.Storage, label = "Back up", onClick = { if (!storage.busy) backupLauncher.launch("Absencium-backup-${AppClock.today()}.${if (encrypted) "absbak" else "zip"}") }, backdrop = skywa1ker404.absencium.ui.theme.LocalBackdrop.current)
+                }
+            }
+        },
+    ) {
         StorageLocationSection(storageViewModel)
 
         SectionTitle("Choose what to back up")
@@ -165,11 +183,6 @@ fun StorageSettingsScreen(navigator: DestinationsNavigator) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 12.dp),
             ) {
-                PillButton(
-                    text = "Back up",
-                    onClick = { backupLauncher.launch("Absencium-backup-${AppClock.today()}.${if (encrypted) "absbak" else "zip"}") },
-                    loading = storage.busy,
-                )
                 PillButton(
                     text = "Restore",
                     onClick = { confirmRestore = true },

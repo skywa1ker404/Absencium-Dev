@@ -191,6 +191,14 @@ fun GeneralMoreSections(settings: AppSettings, viewModel: SettingsViewModel) {
         onCheckedChange = { viewModel.setExamModeAutoSilence(it) },
     )
 
+    SectionTitle("Privacy")
+    SwitchCard(
+        title = "Offline mode",
+        subtitle = "Keeps the whole app offline: no AI calls and no online pictures. Your AI settings are kept for when you turn it off.",
+        checked = settings.offlineMode,
+        onCheckedChange = { viewModel.setOfflineMode(it) },
+    )
+
     SectionTitle("Feedback")
     SwitchCard(
         title = "Haptics",

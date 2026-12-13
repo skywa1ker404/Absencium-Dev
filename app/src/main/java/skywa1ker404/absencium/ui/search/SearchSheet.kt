@@ -129,7 +129,7 @@ fun SearchSheet(
                             FuzzySearch.score(text, subjectNames[note.subjectId].orEmpty()) / 2,
                         )
                     },
-                    guides = index.guides.ranked { FuzzySearch.score(text, it.fileName) },
+                    guides = index.guides.ranked { FuzzySearch.score(text, it.title) },
                     topics = index.topics.ranked { node ->
                         maxOf(FuzzySearch.score(text, node.title) * 2, FuzzySearch.score(text, node.details.orEmpty().take(MAX_SCORED_BODY)))
                     },
@@ -203,7 +203,7 @@ fun SearchSheet(
                     SectionTitle("Study material")
                     results.guides.forEach { guide ->
                         ResultCard(
-                            title = guide.fileName,
+                            title = guide.title,
                             subtitle = subjectNames[guide.subjectId] ?: "Unknown subject",
                             dotColor = subjectColor(guide.subjectId),
                             onClick = {

@@ -121,6 +121,11 @@ class VaultViewModel(private val container: AppContainer) : ViewModel() {
         container.database.noteDao().setTitleAndDate(noteId, title.trim().ifEmpty { "Untitled note" }, createdDate)
     }
 
+    /** Renames a piece of study material. A blank name goes back to the file's own name; the stored file is not touched. */
+    fun renameGuide(guideId: Long, name: String) = perform("rename the material") {
+        container.database.guideDao().setDisplayName(guideId, name.trim().ifEmpty { null })
+    }
+
     /** Files several pieces of study material under one topic (or back to Uncategorized). */
     fun setGuidesSyllabus(guideIds: Collection<Long>, nodeId: Long?) = perform("link the material to a topic") {
         guideIds.forEach { container.database.guideDao().setSyllabusNode(it, nodeId) }

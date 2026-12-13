@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import skywa1ker404.absencium.ui.theme.RoundedCornerShape
+import skywa1ker404.absencium.ui.theme.pillShape
 import androidx.compose.foundation.text.BasicTextField
 import skywa1ker404.absencium.ui.components.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -994,6 +996,32 @@ private fun EditorBody(note: NoteEntity, viewModel: VaultViewModel, navigator: D
             }
         }
         linkProblem?.let { HintText(it) }
+
+        // "Ask AI to..." under the page: a short list of the common writing actions; the answer opens in the AI panel.
+        var askMenu by remember { mutableStateOf(false) }
+        Box(modifier = Modifier.padding(top = 4.dp)) {
+            Row(
+                modifier = Modifier
+                    .clip(pillShape())
+                    .border(1.dp, colors.outline, pillShape())
+                    .clickable { hideKeyboard(); askMenu = true }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(AppIcons.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                Text("Ask AI to...", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+            }
+            AppMenu(expanded = askMenu, onDismiss = { askMenu = false }) {
+                listOf(AiAction.CONTINUE to "Continue writing", AiAction.POLISH to "Improve writing", AiAction.SUMMARISE to "Summarize", AiAction.GRAMMAR to "Fix spelling and grammar").forEach { (action, label) ->
+                    AppMenuItem(action.icon(), label, {
+                        askMenu = false
+                        panel = EditorPanel.AI
+                        runAiAction(action)
+                    })
+                }
+            }
+        }
 
         // Tapping the empty space under the page puts the cursor at the end.
         Box(

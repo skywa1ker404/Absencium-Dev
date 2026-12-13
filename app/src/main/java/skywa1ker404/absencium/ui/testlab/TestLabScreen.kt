@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import skywa1ker404.absencium.ui.theme.RoundedCornerShape
@@ -58,7 +60,22 @@ fun TestLabScreen(navigator: DestinationsNavigator) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
 
-    ScreenScaffold(title = "Test Lab", onBack = { navigator.navigateUp() }) {
+    ScreenScaffold(
+        title = "Test Lab",
+        onBack = { navigator.navigateUp() },
+        overlay = {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                ) {
+                    skywa1ker404.absencium.ui.main.ShellFab(icon = skywa1ker404.absencium.ui.icons.AppIcons.Add, label = "Add samples", onClick = { viewModel.addSampleSubjects() }, backdrop = skywa1ker404.absencium.ui.theme.LocalBackdrop.current)
+                }
+            }
+        },
+    ) {
 
         SectionTitle("This device")
         AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -92,7 +109,6 @@ fun TestLabScreen(navigator: DestinationsNavigator) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 12.dp),
             ) {
-                PillButton(text = "Add samples", onClick = { viewModel.addSampleSubjects() })
                 PillButton(text = "Remove samples", onClick = { viewModel.removeSampleData() }, tonal = true)
             }
         }

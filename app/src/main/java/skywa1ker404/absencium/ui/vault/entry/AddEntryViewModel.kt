@@ -761,7 +761,7 @@ class AddEntryViewModel(private val container: AppContainer) : ViewModel() {
                     subject = subjectName,
                     template = if (solve) skywa1ker404.absencium.data.ai.NoteTemplate.FULL else current.noteTemplate,
                     depthIndex = current.noteDepth,
-                    syllabus = skywa1ker404.absencium.data.ai.SyllabusPath.context(nodes, current.syllabusNodeId, current.courseInfo)
+                    syllabus = skywa1ker404.absencium.data.ai.SyllabusPath.context(nodes, current.syllabusNodeId, current.courseInfo, practical = current.noteTemplate == skywa1ker404.absencium.data.ai.NoteTemplate.PRACTICAL)
                         .let { if (it.isEmpty && current.courseInfo.isNotBlank()) it.copy(course = current.courseInfo.trim()) else it },
                     searchDiagrams = useSearch,
                     drawDiagrams = useDraw,

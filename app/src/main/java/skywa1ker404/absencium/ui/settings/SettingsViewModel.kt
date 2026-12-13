@@ -56,6 +56,7 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun setRemindLowAttendanceHour(hour: Int) = launch { repository.setRemindLowAttendanceHour(hour) }
 
+    fun setOfflineMode(value: Boolean) = launch { repository.setOfflineMode(value) }
     fun setThemeMode(mode: ThemeMode) = launch { repository.setThemeMode(mode) }
 
     fun setMarksScale(scale: skywa1ker404.absencium.data.settings.MarksScale) = launch { repository.setMarksScale(scale) }

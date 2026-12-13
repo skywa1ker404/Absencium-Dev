@@ -269,6 +269,9 @@ interface GuideDao {
     @Query("SELECT * FROM Guides_Table WHERE id = :id")
     suspend fun getById(id: Long): GuideEntity?
 
+    @Query("UPDATE Guides_Table SET display_name = :name WHERE id = :id")
+    suspend fun setDisplayName(id: Long, name: String?)
+
     @Query("UPDATE Guides_Table SET syllabus_node_id = :nodeId WHERE id = :id")
     suspend fun setSyllabusNode(id: Long, nodeId: Long?)
 

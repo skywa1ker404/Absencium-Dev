@@ -178,7 +178,7 @@ fun TextPanel(
             Column(modifier = Modifier.heightIn(max = 230.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (tab) {
                     TextTab.STYLE -> {
-                        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             Tool("Bold", { onUse(); onWrap("**", "bold") }, icon = AppIcons.FormatBold)
                             Tool("Italic", { onUse(); onWrap("*", "italic") }, icon = AppIcons.FormatItalic)
                             Tool("Underline", { onUse(); onWrap("++", "text") }, icon = AppIcons.FormatUnderlined)
@@ -186,7 +186,7 @@ fun TextPanel(
                             Tool("Highlight", { onUse(); onWrap("==", "text") }, icon = AppIcons.Highlight)
                             Tool("Code", { onUse(); onWrap("`", "code") }, icon = AppIcons.Code)
                         }
-                        Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             Tool("Title", { onUse(); onHeading(1) }, glyph = "H1", glyphSize = 17)
                             Tool("Heading", { onUse(); onHeading(2) }, glyph = "H2", glyphSize = 16)
                             Tool("Subheading", { onUse(); onHeading(3) }, glyph = "H3", glyphSize = 15)

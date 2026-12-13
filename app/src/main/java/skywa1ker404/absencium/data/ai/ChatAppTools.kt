@@ -624,7 +624,7 @@ ${NotePrompts.EDITOR}
             val part = full.substring(from, minOf(full.length, from + MATERIAL_CHUNK))
             buildJsonObject {
                 put("ok", true)
-                put("material", guide.fileName)
+                put("material", guide.title)
                 put("offset", from)
                 put("total_characters", full.length)
                 put("more", from + part.length < full.length)
@@ -829,7 +829,7 @@ ${NotePrompts.EDITOR}
                 container.database.guideDao().observeAll().first().filter { only == null || it.subjectId == only }.take(40).forEach { g ->
                     add(buildJsonObject {
                         put("subject", names[g.subjectId].orEmpty())
-                        put("file", g.fileName)
+                        put("file", g.title)
                         put("type", g.guideType.name)
                     })
                 }
@@ -885,7 +885,7 @@ ${NotePrompts.EDITOR}
         }.sortedBy { it.title.lowercase() }
         val materials = container.database.guideDao().observeAll().first().map {
             val subject = names[it.subjectId].orEmpty()
-            me.rerere.rikkahub.AiHost.VaultLink("Materials", it.fileName, listOf(it.guideType.name.lowercase().replace('_', ' '), subject).filter { p -> p.isNotBlank() }.joinToString(" · "), "[Vault material: ${it.fileName}${if (subject.isNotBlank()) ", $subject" else ""} (id ${it.id})]", subject)
+            me.rerere.rikkahub.AiHost.VaultLink("Materials", it.title, listOf(it.guideType.name.lowercase().replace('_', ' '), subject).filter { p -> p.isNotBlank() }.joinToString(" · "), "[Vault material: ${it.fileName}${if (subject.isNotBlank()) ", $subject" else ""} (id ${it.id})]", subject)
         }
         return notes + syllabus + materials
     }

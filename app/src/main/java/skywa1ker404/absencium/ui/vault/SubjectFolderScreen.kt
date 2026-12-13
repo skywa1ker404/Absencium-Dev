@@ -105,6 +105,8 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
     // Cards (the rich tinted tiles) or a compact list, for the notes and for the study material.
     val cardMode by viewModel.cardMode.collectAsStateWithLifecycle()
     val container = androidx.compose.ui.platform.LocalContext.current.appContainer
+    var showRename by remember { mutableStateOf(false) }
+    var renameText by remember { mutableStateOf("") }
     // Newest first, or the notes touched most recently first; pinned notes stay on top either way.
     var byEdited by rememberSaveable { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
@@ -637,6 +639,10 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
                 content = {
                     if (tab == 1) {
                         // Study material: file it under a topic, or remove it.
+                        if (selectedGuides.size == 1) SelectionAction(AppIcons.Edit, "Rename") {
+                            renameText = selectedGuides.first().title
+                            showRename = true
+                        }
                         SelectionAction(AppIcons.Folder, "Topic") { showGuideTopic = true }
                         SelectionAction(AppIcons.Delete, "Delete", destructive = true) { confirmGuideDelete = true }
                     } else {
@@ -760,6 +766,26 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
             )
         }
     }
+    if (showRename) {
+        val target = (data?.guides.orEmpty()).firstOrNull { it.id in selectedGuideIds }
+        if (target == null) {
+            showRename = false
+        } else {
+            skywa1ker404.absencium.ui.components.TextInputDialog(
+                title = "Rename material",
+                label = "Name",
+                value = renameText,
+                onValueChange = { renameText = it },
+                confirmLabel = "Save",
+                onConfirm = {
+                    viewModel.renameGuide(target.id, renameText)
+                    selectedGuideIds = emptySet()
+                    showRename = false
+                },
+                onDismiss = { showRename = false },
+            )
+        }
+    }
     if (showGuideTopic) {
         SyllabusPickerDialog(
             nodes = nodes,
@@ -795,7 +821,7 @@ fun SubjectFolderScreen(subjectId: Long, navigator: DestinationsNavigator) {
         AlertDialog(
             onDismissRequest = { guideToDelete = null },
             title = { Text("Remove this PDF?") },
-            text = { Text("${pending.fileName} will be removed from the vault and from the notes folder.") },
+            text = { Text("${pending.title} will be removed from the vault and from the notes folder.") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteGuide(pending)

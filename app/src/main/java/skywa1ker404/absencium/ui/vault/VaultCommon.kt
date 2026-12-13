@@ -72,7 +72,7 @@ fun openGuide(context: Context, guide: GuideEntity): String? {
             Uri.parse(guide.localUri)
         } else {
             val file = File(guide.localUri)
-            if (!file.isFile) return "The file for ${guide.fileName} is no longer in the notes folder."
+            if (!file.isFile) return "The file for ${guide.title} is no longer in the notes folder."
             FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         }
     } catch (e: IllegalArgumentException) {
@@ -234,7 +234,7 @@ fun GuideCard(
                 contentAlignment = Alignment.Center,
             ) { Icon(guide.guideType.icon(), contentDescription = null, tint = hue.accent, modifier = Modifier.size(24.dp)) }
             Column(modifier = Modifier.weight(1f)) {
-                Text(guide.fileName, style = MaterialTheme.typography.titleMedium, color = hue.onContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(guide.title, style = MaterialTheme.typography.titleMedium, color = hue.onContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = guide.guideType.label() + (topic?.let { " · $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
@@ -330,7 +330,7 @@ fun GuideRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(guide.guideType.icon(), contentDescription = null, tint = hue.accent, modifier = Modifier.size(22.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(guide.fileName, style = MaterialTheme.typography.titleMedium, color = hue.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(guide.title, style = MaterialTheme.typography.titleMedium, color = hue.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     guide.guideType.label() + (topic?.let { "  \u00b7  $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
@@ -371,7 +371,7 @@ fun GuideViewer(guide: GuideEntity, onClose: () -> Unit) {
     if (ready != null) {
         PdfViewerDialog(
             path = ready,
-            name = guide.fileName,
+            name = guide.title,
             onClose = onClose,
             onExtract = null,
             onOpenElsewhere = {

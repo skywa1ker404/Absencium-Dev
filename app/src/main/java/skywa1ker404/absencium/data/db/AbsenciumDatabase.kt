@@ -37,7 +37,7 @@ import skywa1ker404.absencium.logging.DebugLogger
         StudyGoalEntity::class,
         EventEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -72,7 +72,7 @@ abstract class AbsenciumDatabase : RoomDatabase() {
         // Absencium's schema history: version 1 is the first released schema. Every change after it needs a version bump
         // and a Migration added to the list below, never a destructive reset. The schema JSON of each version is exported
         // to app/schemas and checked by CI, so an edit without a version bump fails the build.
-        private val MIGRATIONS: Array<Migration> = arrayOf(Migration2, Migration3, Migration4, Migration5)
+        private val MIGRATIONS: Array<Migration> = arrayOf(Migration2, Migration3, Migration4, Migration5, Migration6)
 
         @Volatile
         private var instance: AbsenciumDatabase? = null
@@ -248,5 +248,16 @@ internal object Migration5 : Migration(4, 5) {
             "`repeat` TEXT NOT NULL DEFAULT 'NONE', `remind_minutes` INTEGER, `created_at` INTEGER NOT NULL)",
         "CREATE INDEX IF NOT EXISTS `index_Events_Table_date` ON `Events_Table` (`date`)",
         "CREATE INDEX IF NOT EXISTS `index_Events_Table_subject_id` ON `Events_Table` (`subject_id`)",
+    )
+}
+
+/** Version 6: study material can be renamed. One nullable column holds the chosen name; the stored file keeps its own name. */
+internal object Migration6 : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (sql in statements()) db.execSQL(sql)
+    }
+
+    fun statements(): List<String> = listOf(
+        "ALTER TABLE `Guides_Table` ADD COLUMN `display_name` TEXT",
     )
 }

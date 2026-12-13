@@ -122,6 +122,8 @@ data class AppSettings(
     val remindLowAttendanceHour: Int = 18,
     val examModeAutoSilence: Boolean = false,
     val askAiEnabled: Boolean = false,
+    /** One switch that keeps the whole app offline: no AI, no online pictures. Read through [askAiEnabled] and the picture settings. */
+    val offlineMode: Boolean = false,
     /** EXPERIMENTAL: lets Generate Notes look for pictures online. Off by default. */
     val searchImagesEnabled: Boolean = false,
     /** Lets Generate Notes ask a paid Gemini or OpenAI plan to draw pictures. Off by default. */

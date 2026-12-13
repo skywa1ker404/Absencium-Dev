@@ -95,11 +95,13 @@ fun AskAiToggle(settings: AppSettings, viewModel: SettingsViewModel, ready: Bool
     SwitchCard(
         title = "AI Features",
         subtitle = when {
+            settings.offlineMode -> "Off while Offline mode is on"
             !settings.askAiEnabled -> "Off. Nothing leaves the phone."
             ready -> "On"
             else -> "On, but no provider set up yet"
         },
         checked = settings.askAiEnabled,
+        enabled = !settings.offlineMode,
         onCheckedChange = { turnOn -> if (turnOn) asking = true else viewModel.setAskAiEnabled(false) },
     )
     if (asking) AiConsentDialog(onAgree = { asking = false; viewModel.setAskAiEnabled(true) }, onDecline = { asking = false })

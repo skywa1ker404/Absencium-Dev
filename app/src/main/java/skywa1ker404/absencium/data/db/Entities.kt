@@ -268,7 +268,12 @@ data class GuideEntity(
     @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long = AppClock.millis(),
     /** The syllabus unit, chapter or topic this material belongs to, or null while it is "Uncategorized". */
     @ColumnInfo(name = "syllabus_node_id") val syllabusNodeId: Long? = null,
-)
+    /** A name the student chose; [fileName] stays the name of the stored copy, so renaming never touches the file. */
+    @ColumnInfo(name = "display_name") val displayName: String? = null,
+) {
+    /** What the app shows: the chosen name, or the file's own name. */
+    val title: String get() = displayName?.takeIf { it.isNotBlank() } ?: fileName
+}
 
 /**
  * One node of a subject's syllabus tree: a unit, chapter, topic or subtopic (its depth says which). [parentId] is null for

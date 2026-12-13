@@ -17,10 +17,11 @@ class DiagramPicture(val bytes: ByteArray, val mimeType: String, val extension: 
  * only the search words are sent) and keeps the licence in the caption. Drawing asks the user's own AI provider.
  * Both are optional and only run when the user switched them on.
  */
-class DiagramService(private val ai: AiClient) {
+class DiagramService(private val ai: AiClient, private val offline: () -> Boolean = { false }) {
 
     /** The best freely licensed picture for [query], or null when nothing fits or the network is unavailable. */
     suspend fun fetch(query: String): DiagramPicture? = withContext(Dispatchers.IO) {
+        if (offline()) return@withContext null
         val keywords = significantWords(query)
         for (variant in queryVariants(query)) {
             try {
