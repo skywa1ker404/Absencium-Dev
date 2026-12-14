@@ -339,3 +339,6 @@ working on it
 - Added (141226, Batch 53): About has Report a bug and Request a feature (a GitHub issue with app, Android and phone model filled in) and a hidden debug info dialog behind seven taps on the version.
 - Added (141226, Batch 53): Offline mode in General keeps the app fully offline (no AI, no online pictures) and restores your AI settings when turned off.
 - Added (141226, Batch 53): Quiet Mode on the Notifications page holds back reminders for 1 hour, 3 hours or until turned off; exams still come through by default and you choose which kinds do.
+- Added (141226, Batch 54, CI green df2dd92): to-dos can repeat daily, weekly or monthly; finishing a repeating to-do creates the next one. Database version 7.
+- Added (141226, Batch 54): a to-do can remind you (8:00 that day, 6 pm or 8:00 the day before); the notification has Done and Tomorrow buttons. Quiet Mode can let to-dos through.
+- Added (141226, Batch 54): to-do filters Today, Overdue and This week; an overdue banner with Move all to today; a clock button on each to-do to snooze it to today, tomorrow, in 3 days or next week.

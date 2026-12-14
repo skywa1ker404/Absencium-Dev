@@ -10,7 +10,7 @@ Single source of truth for what is done, in progress, pending and planned (it al
 
 **Status words.** DONE means it compiled on CI (and is named with the commit). WAITING FOR CI means it is written and pushed but CI has not confirmed it. Nothing is marked DONE that has not compiled.
 
-Last updated: 141226 (Batch 53; last green build `241bd7c`, 141226). CI errors are read from the commit comment the workflow posts.
+Last updated: 141226 (Batch 54; last green build `df2dd92`, 141226). CI errors are read from the commit comment the workflow posts.
 
 ---
 
@@ -337,6 +337,7 @@ Last updated: 141226 (Batch 53; last green build `241bd7c`, 141226). CI errors a
 - **Batch 51: Step 10 and 19 leftovers without a migration** (121226, Ci: 6d6ac02; first run b984c5a hit a plugin-download error, then a missing `getValue` import in `VoiceInput.kt`, fixed). Saved list / card mode, "AI is disabled" wording, mic hides while scrolling, reading selection pill with icons, Copy and overflow, onboarding visual quality as picture tiles (`QualityTiles`), audio play / pause in the mini-player (`NoteAudio`). Sharewave dropped before it (111226, Ci: 46fa452, run 48750669479).
 - **Batch 52: Settings hub, floating Add subjects, Cut and Paste** (131226, Ci: 0a5b19a). Settings hub opens with a Dark theme switch, a Quick start grid of four pastel tiles (Appearance, Notifications, Absencium AI, Storage & Data) and General under More; Home and Vault empty states use the floating Add subjects button; Cut in the selection toolbar and a Paste button in other folders.
 - **Batch 53: editor, floating buttons, rename, privacy and feedback** (141226, Ci: 241bd7c; the first two runs hit a plugin-download error and a missing import in `AboutScreen.kt`, both fixed). "Ask AI to..." pill and joined tool groups in the editor; floating Back up (Storage) and Add samples (Test Lab); study material rename with Room migration 5 to 6 (`display_name` column; the stored file keeps its name); practical syllabus flag; About: Report a bug, Request a feature, hidden debug info; Offline mode; Quiet Mode.
+- **Batch 54: To-dos that repeat and remind** (141226, Ci: df2dd92). Room migration 6 to 7 (`repeat`, `remind_minutes` on Study_Goals_Table); reminders and the Done / Tomorrow notification buttons (`TodoActionReceiver`); smart filters, overdue banner, snooze menu; repeating to-dos make the next one when finished.
 
 ## Partially Complete
 
@@ -620,7 +621,7 @@ Needs the notification groundwork of Step 5 and the attendance logic of Step 7.
 
 | # | Task | Status |
 | - | --- | --- |
-| 8.1 | Tasks and reminders with smart filters, recurring items, snooze, quick actions, past-deadline handling, duplicate-notification prevention, quiet hours, notification preferences; the "AI answer ready" notification of 5.6 is listed in notification preferences | pending |
+| 8.1 | Tasks and reminders with smart filters, recurring items, snooze, quick actions, past-deadline handling, duplicate-notification prevention, quiet hours, notification preferences; the "AI answer ready" notification of 5.6 is listed in notification preferences | **Partly done (Batch 54, CI green `df2dd92`):** to-dos can repeat (daily, weekly, monthly; finishing one makes the next) and carry a reminder (8:00 that day, 6 pm or 8:00 the day before) with Done and Tomorrow buttons on the notification; smart filters Open, Today, Overdue, This week, High, Done; an overdue banner with Move all to today; a snooze menu on each to-do (Today, Tomorrow, In 3 days, Next week); one notification per to-do and day (no duplicates); Quiet Mode covers them (channel To-do reminders). **Left:** editing an existing to-do, quiet hours, a single notification-preferences page for every kind, subtasks. |
 | 8.2 | Reboot-, time-zone- and update-safe scheduling (re-registers after boot, time change and app update); battery-conscious, no polling | pending |
 | 8.3 | Quiet Mode: one-tap on, essential notifications you choose, a visible indicator, optional automatic exit; shares its settings, timer and statistics with Focus Guard and the study timer instead of copying them | **Partly done (Batch 53, CI green `241bd7c`):** Quiet Mode on the Notifications page: off, 1 hour, 3 hours or until turned off, reminder kinds that still come through (exams by default), state shown on the Notifications page and the Settings tile; it ends by itself and held-back reminders are not replayed. **Left:** sharing settings, timer and statistics with Focus Guard and the study timer (those do not exist yet), a visible indicator outside Settings. |
 | 8.4 | Notification actions per Android version: classic actions everywhere; newer features (Android 16 progress / Live Updates and anything newer) only where the version supports them, with a fallback; confirm Android 17 specifics against developer.android.com before building | pending |
