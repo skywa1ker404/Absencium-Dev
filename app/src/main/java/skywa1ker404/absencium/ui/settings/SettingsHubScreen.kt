@@ -64,7 +64,8 @@ fun SettingsHubScreen(navigator: DestinationsNavigator) {
                 }
                 PastelTile(
                     "Notifications",
-                    if (reminders == 0) "All off until you choose" else "$reminders ${if (reminders == 1) "reminder" else "reminders"} on",
+                    if (skywa1ker404.absencium.domain.quietActive(settings, System.currentTimeMillis())) "Quiet Mode is on"
+                    else if (reminders == 0) "All off until you choose" else "$reminders ${if (reminders == 1) "reminder" else "reminders"} on",
                     hueFor(1), BadgeShape.CLOVER, AppIcons.Schedule, Modifier.weight(1f), 60,
                 ) { navigator.navigate(RemindersScreenDestination) }
             }

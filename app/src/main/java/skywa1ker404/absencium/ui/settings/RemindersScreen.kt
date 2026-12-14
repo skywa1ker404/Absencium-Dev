@@ -50,6 +50,42 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
     }
 
     ScreenScaffold(title = "Notifications", onBack = { navigator.navigateUp() }, largeTitle = true) {
+        val now = System.currentTimeMillis()
+        val quiet = skywa1ker404.absencium.domain.quietActive(settings, now)
+        SectionTitle("Quiet Mode")
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = when {
+                    !quiet -> "Holds back reminders until you are ready. Nothing is shown later for the time it was on."
+                    settings.quietUntilMillis == Long.MAX_VALUE -> "On until you turn it off."
+                    else -> "On until " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(settings.quietUntilMillis)) + "."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExpressiveChip(selected = !quiet, onClick = { viewModel.setQuiet(0) }, label = { Text("Off") })
+            listOf(60 to "1 hour", 180 to "3 hours").forEach { (minutes, label) ->
+                ExpressiveChip(selected = false, onClick = { viewModel.setQuiet(minutes) }, label = { Text(label) })
+            }
+            ExpressiveChip(selected = quiet && settings.quietUntilMillis == Long.MAX_VALUE, onClick = { viewModel.setQuiet(null) }, label = { Text("Until I turn it off") })
+        }
+        Text("Still comes through", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                skywa1ker404.absencium.domain.ReminderKind.EXAM to "Exams",
+                skywa1ker404.absencium.domain.ReminderKind.LECTURE to "Lectures",
+                skywa1ker404.absencium.domain.ReminderKind.EVENT to "Events",
+                skywa1ker404.absencium.domain.ReminderKind.LOW_ATTENDANCE to "Attendance",
+            ).forEach { (kind, label) ->
+                ExpressiveChip(
+                    selected = kind.name in settings.quietEssential.split(','),
+                    onClick = { viewModel.toggleQuietEssential(kind, settings.quietEssential) },
+                    label = { Text(label) },
+                )
+            }
+        }
         SectionTitle("Before a lecture")
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to "Off", 5 to "5 min", 10 to "10 min", 15 to "15 min", 30 to "30 min", 60 to "1 hour").forEach { (minutes, label) ->

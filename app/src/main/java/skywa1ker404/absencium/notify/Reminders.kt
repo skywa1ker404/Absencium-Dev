@@ -73,6 +73,8 @@ object ReminderScheduler {
     internal suspend fun post(context: Context, kind: ReminderKind, key: String, title: String, text: String) {
         if (!canNotify(context)) return
         val container = context.applicationContext.appContainer
+        // Quiet Mode holds back everything except the kinds the student marked as essential; held-back reminders are not shown later.
+        if (skywa1ker404.absencium.domain.isQuietBlocked(container.settingsRepository.settings.first(), kind, System.currentTimeMillis())) return
         var body = text
         if (kind == ReminderKind.LOW_ATTENDANCE) {
             body = lowAttendanceText(container.calendarRepository.data.first(), container.settingsRepository.settings.first()) ?: return

@@ -171,6 +171,8 @@ class SettingsRepository(context: Context) {
 
     suspend fun setAskAiEnabled(value: Boolean) = write(Keys.ASK_AI_ENABLED, value)
     suspend fun setOfflineMode(value: Boolean) = write(Keys.OFFLINE_MODE, value)
+    suspend fun setQuietUntil(value: Long) = write(Keys.QUIET_UNTIL, value)
+    suspend fun setQuietEssential(value: String) = write(Keys.QUIET_ESSENTIAL, value)
     suspend fun setSearchImagesEnabled(value: Boolean) = write(Keys.SEARCH_IMAGES_ENABLED, value)
     suspend fun setGenerateImagesEnabled(value: Boolean) = write(Keys.GENERATE_IMAGES_ENABLED, value)
 
@@ -317,11 +319,13 @@ class SettingsRepository(context: Context) {
         val SATURDAY_HOLIDAY = booleanPreferencesKey("saturday_holiday")
         val SUNDAY_HOLIDAY = booleanPreferencesKey("sunday_holiday")
         val LAST_BACKUP_AT = longPreferencesKey("last_backup_at")
+        val QUIET_UNTIL = longPreferencesKey("quiet_until")
+        val QUIET_ESSENTIAL = stringPreferencesKey("quiet_essential")
         val LAST_BACKUP_NOTE = stringPreferencesKey("last_backup_note")
 
         /** Per-phone state that a backup must not carry over. */
         val BACKUP_PARTS = stringPreferencesKey("backup_parts")
-        val NOT_IN_BACKUP = setOf(LAST_BACKUP_AT.name, LAST_BACKUP_NOTE.name, BACKUP_PARTS.name)
+        val NOT_IN_BACKUP = setOf(QUIET_UNTIL.name, LAST_BACKUP_AT.name, LAST_BACKUP_NOTE.name, BACKUP_PARTS.name)
 
         // The keys a restore may set, by type. A key not listed here is never imported.
         val BOOLEANS = setOf(
@@ -416,6 +420,8 @@ class SettingsRepository(context: Context) {
             saturdayHoliday = this[Keys.SATURDAY_HOLIDAY] ?: defaults.saturdayHoliday,
             sundayHoliday = this[Keys.SUNDAY_HOLIDAY] ?: defaults.sundayHoliday,
             lastBackupAt = this[Keys.LAST_BACKUP_AT] ?: defaults.lastBackupAt,
+            quietUntilMillis = this[Keys.QUIET_UNTIL] ?: defaults.quietUntilMillis,
+            quietEssential = this[Keys.QUIET_ESSENTIAL] ?: defaults.quietEssential,
             lastBackupNote = this[Keys.LAST_BACKUP_NOTE] ?: defaults.lastBackupNote,
             backupParts = skywa1ker404.absencium.data.backup.BackupPart.parse(this[Keys.BACKUP_PARTS]) ?: defaults.backupParts,
         )

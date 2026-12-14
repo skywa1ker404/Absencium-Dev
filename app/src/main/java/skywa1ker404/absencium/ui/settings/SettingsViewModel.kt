@@ -57,6 +57,23 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setRemindLowAttendanceHour(hour: Int) = launch { repository.setRemindLowAttendanceHour(hour) }
 
     fun setOfflineMode(value: Boolean) = launch { repository.setOfflineMode(value) }
+
+    /** Starts Quiet Mode for [minutes], or until turned off when [minutes] is null; 0 ends it. */
+    fun setQuiet(minutes: Int?) = launch {
+        repository.setQuietUntil(
+            when {
+                minutes == null -> Long.MAX_VALUE
+                minutes <= 0 -> 0L
+                else -> System.currentTimeMillis() + minutes * 60_000L
+            },
+        )
+    }
+
+    fun toggleQuietEssential(kind: skywa1ker404.absencium.domain.ReminderKind, current: String) = launch {
+        val set = current.split(',').filter { it.isNotBlank() }.toMutableSet()
+        if (!set.add(kind.name)) set.remove(kind.name)
+        repository.setQuietEssential(set.joinToString(","))
+    }
     fun setThemeMode(mode: ThemeMode) = launch { repository.setThemeMode(mode) }
 
     fun setMarksScale(scale: skywa1ker404.absencium.data.settings.MarksScale) = launch { repository.setMarksScale(scale) }

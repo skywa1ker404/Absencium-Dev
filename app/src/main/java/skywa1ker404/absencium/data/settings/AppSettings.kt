@@ -124,6 +124,10 @@ data class AppSettings(
     val askAiEnabled: Boolean = false,
     /** One switch that keeps the whole app offline: no AI, no online pictures. Read through [askAiEnabled] and the picture settings. */
     val offlineMode: Boolean = false,
+    /** Quiet Mode runs until this time (epoch milliseconds); 0 is off and [Long.MAX_VALUE] means until the student turns it off. Not part of backups. */
+    val quietUntilMillis: Long = 0L,
+    /** Reminder kinds that still come through in Quiet Mode, as comma-separated [skywa1ker404.absencium.domain.ReminderKind] names. */
+    val quietEssential: String = "EXAM",
     /** EXPERIMENTAL: lets Generate Notes look for pictures online. Off by default. */
     val searchImagesEnabled: Boolean = false,
     /** Lets Generate Notes ask a paid Gemini or OpenAI plan to draw pictures. Off by default. */

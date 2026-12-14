@@ -85,3 +85,10 @@ fun lowAttendanceText(data: CalendarData, settings: AppSettings): String? {
     if (low.isEmpty()) return null
     return low.joinToString(", ", limit = 3, truncated = "and more") { it.subject.name } + " " + (if (low.size == 1) "is" else "are") + " under the attendance goal"
 }
+
+/** True while Quiet Mode is on at [nowMillis]. It ends by itself when its time passes. */
+fun quietActive(settings: AppSettings, nowMillis: Long): Boolean = settings.quietUntilMillis > nowMillis
+
+/** Whether a reminder of [kind] is held back right now: Quiet Mode is on and the student did not mark that kind as essential. */
+fun isQuietBlocked(settings: AppSettings, kind: ReminderKind, nowMillis: Long): Boolean =
+    quietActive(settings, nowMillis) && kind.name !in settings.quietEssential.split(',')
