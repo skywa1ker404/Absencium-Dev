@@ -332,3 +332,10 @@ working on it
 - Changed (131226, Batch 52, CI green 0a5b19a): Settings opens with a Dark theme switch and a Quick start grid of four pastel tiles (Appearance, Notifications, Absencium AI, Storage & Data); General sits under More.
 - Changed (131226, Batch 52): with no subjects, Home, Attendance and Vault show a floating "Add subjects" button instead of a button inside the empty card.
 - Added (131226, Batch 52): Cut in the notes selection toolbar and a floating "Paste N here" button in another subject folder.
+- Added (141226, Batch 53, CI green 241bd7c): "Ask AI to..." pill under a note (Continue writing, Improve writing, Summarize, Fix spelling and grammar); the answer opens in the AI panel.
+- Changed (141226, Batch 53): the editor's text tools sit in joined rounded groups; Back up on Storage & Data and Add samples in Test Lab are floating buttons.
+- Added (141226, Batch 53): study material can be renamed (select one item, Rename). The stored file keeps its own name. Database version 6.
+- Changed (141226, Batch 53): choosing the Practical notes template now tells the AI the topic belongs to the practical syllabus.
+- Added (141226, Batch 53): About has Report a bug and Request a feature (a GitHub issue with app, Android and phone model filled in) and a hidden debug info dialog behind seven taps on the version.
+- Added (141226, Batch 53): Offline mode in General keeps the app fully offline (no AI, no online pictures) and restores your AI settings when turned off.
+- Added (141226, Batch 53): Quiet Mode on the Notifications page holds back reminders for 1 hour, 3 hours or until turned off; exams still come through by default and you choose which kinds do.
