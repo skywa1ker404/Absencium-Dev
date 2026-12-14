@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-enum class ReminderKind { LECTURE, EXAM, EVENT, LOW_ATTENDANCE }
+enum class ReminderKind { LECTURE, EXAM, EVENT, LOW_ATTENDANCE, TODO }
 
 /** One notification to post at [at]. [text] of a low-attendance alert is worked out when it fires. */
 data class Reminder(val key: String, val kind: ReminderKind, val at: LocalDateTime, val title: String, val text: String)
@@ -17,7 +17,7 @@ private val EXAM_HOUR = LocalTime.of(8, 0)
  * The next reminder after [now] across everything the student turned on, or null when nothing is on or due.
  * One alarm is kept for this one reminder; when it fires the next is worked out again, so nothing polls.
  */
-fun nextReminder(data: CalendarData, settings: AppSettings, now: LocalDateTime, events: List<skywa1ker404.absencium.data.db.EventEntity> = emptyList()): Reminder? {
+fun nextReminder(data: CalendarData, settings: AppSettings, now: LocalDateTime, events: List<skywa1ker404.absencium.data.db.EventEntity> = emptyList(), goals: List<skywa1ker404.absencium.data.db.StudyGoalEntity> = emptyList()): Reminder? {
     val found = ArrayList<Reminder>()
     val today = now.toLocalDate()
 
@@ -64,6 +64,17 @@ fun nextReminder(data: CalendarData, settings: AppSettings, now: LocalDateTime, 
                     text = listOfNotNull(event.category, event.startTime?.hm()).joinToString(" · "),
                 )
             }
+        }
+    }
+
+    // An open to-do with a reminder rings on its due day (a late one is not reminded again; the list shows it as overdue).
+    goals.filter { !it.done && it.remindMinutes != null && it.targetDate != null }.forEach { goal ->
+        val at = goal.targetDate!!.atTime(EXAM_HOUR).minusMinutes(goal.remindMinutes!!.toLong())
+        if (at.isAfter(now)) {
+            found += Reminder(
+                key = "todo-${goal.id}-${goal.targetDate}", kind = ReminderKind.TODO, at = at,
+                title = goal.title, text = "To-do, due ${goal.targetDate.pretty()}",
+            )
         }
     }
 

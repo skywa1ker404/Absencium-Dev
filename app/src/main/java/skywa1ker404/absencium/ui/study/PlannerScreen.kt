@@ -178,13 +178,36 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                 askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
         } else {
-            val goal = StudyGoalEntity(subjectId = subjectId, title = title.trim(), targetDate = date, priority = priority)
+            val goal = StudyGoalEntity(subjectId = subjectId, title = title.trim(), targetDate = date, priority = priority, repeat = repeat, remindMinutes = remind)
             scope.launch { container.database.studyGoalDao().insert(goal) }
+            if (remind != null && android.os.Build.VERSION.SDK_INT >= 33 && !skywa1ker404.absencium.notify.ReminderScheduler.canNotify(context)) {
+                askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
         selected = date
         title = ""; notes = ""; time = ""; custom = ""
         editingId = null
         sheet = 0
+    }
+
+    /** Finishes or reopens a to-do. Finishing a repeating one makes the next on its following date, so the list always has the next one waiting. */
+    fun toggleGoal(goal: StudyGoalEntity) {
+        scope.launch {
+            val dao = container.database.studyGoalDao()
+            dao.update(goal.copy(done = !goal.done))
+            if (!goal.done) {
+                skywa1ker404.absencium.domain.nextDue(goal.targetDate ?: today, goal.repeat, today)?.let { next ->
+                    dao.insert(goal.copy(id = 0, done = false, targetDate = next))
+                    skywa1ker404.absencium.ui.components.ToastBus.show("Done. The next one is due ${next.pretty()}.")
+                }
+            }
+        }
+    }
+
+    /** Moves a to-do's date: [days] after today for an overdue one, after its own date otherwise. */
+    fun snoozeGoal(goal: StudyGoalEntity, days: Long) {
+        val base = maxOf(goal.targetDate ?: today, today)
+        scope.launch { container.database.studyGoalDao().update(goal.copy(targetDate = if (days == 0L) today else base.plusDays(days))) }
     }
 
     fun openEdit(e: EventEntity) {
@@ -213,8 +236,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                         Column(modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (editingId == null) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ExpressiveChip(selected = isEvent, onClick = { isEvent = true }, label = { Text("Event") })
-                                    ExpressiveChip(selected = !isEvent, onClick = { isEvent = false }, label = { Text("To-do") })
+                                    ExpressiveChip(selected = isEvent, onClick = { if (!isEvent) { remind = null; repeat = EventRepeat.NONE }; isEvent = true }, label = { Text("Event") })
+                                    ExpressiveChip(selected = !isEvent, onClick = { if (isEvent) { remind = null; repeat = EventRepeat.NONE }; isEvent = false }, label = { Text("To-do") })
                                 }
                             }
                             AppTextField(
@@ -256,6 +279,18 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                     }
                                 }
                             } else {
+                                Text("Repeats", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    EventRepeat.entries.forEach { r ->
+                                        ExpressiveChip(selected = repeat == r, onClick = { repeat = r }, label = { Text(if (r == EventRepeat.NONE) "Never" else r.name.lowercase().replaceFirstChar { it.uppercase() }) })
+                                    }
+                                }
+                                Text("Remind me", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf<Pair<Int?, String>>(null to "No", 0 to "At 8:00 that day", 840 to "6 pm the day before", 1440 to "8:00 the day before").forEach { (m, label) ->
+                                        ExpressiveChip(selected = remind == m, onClick = { remind = m }, label = { Text(label) })
+                                    }
+                                }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Priority.entries.reversed().forEach { p ->
                                         ExpressiveChip(selected = priority == p, onClick = { priority = p }, label = { Text(p.name.lowercase().replaceFirstChar { it.uppercase() }) })
@@ -356,7 +391,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                         entry, delayMs = (index * 50).coerceAtMost(300),
                         onOpen = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) } } },
                     ) {
-                        goals.firstOrNull { it.id == entry.goalId }?.let { g -> scope.launch { container.database.studyGoalDao().update(g.copy(done = !g.done)) } }
+                        goals.firstOrNull { it.id == entry.goalId }?.let { g -> toggleGoal(g) }
                     }
                 }
                 if (nowIndex == entries.size && showNow) NowMarker()
@@ -393,11 +428,33 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                 )
                 message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = progressHue.onContainer, modifier = Modifier.padding(top = 8.dp)) }
             }
+            val overdueGoals = goals.filter { !it.done && it.targetDate?.isBefore(today) == true }
+            if (overdueGoals.isNotEmpty()) {
+                AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), container = colors.errorContainer) {
+                    Text(
+                        "${overdueGoals.size} overdue",
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onErrorContainer,
+                    )
+                    Text("Move them to today, or snooze one at a time from its clock button.", style = MaterialTheme.typography.bodySmall, color = colors.onErrorContainer)
+                    PillButton(
+                        text = "Move all to today", tonal = true, compact = true, modifier = Modifier.padding(top = 8.dp),
+                        onClick = { overdueGoals.forEach { snoozeGoal(it, 0) } },
+                    )
+                }
+            }
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("All", "Open", "Done", "High").forEachIndexed { i, label -> ExpressiveChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) }) }
+                listOf("All", "Open", "Today", "Overdue", "This week", "High", "Done").forEachIndexed { i, label -> ExpressiveChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) }) }
             }
             val shown = goals.filter {
-                when (filter) { 1 -> !it.done; 2 -> it.done; 3 -> it.priority == Priority.HIGH && !it.done; else -> true }
+                when (filter) {
+                    1 -> !it.done
+                    2 -> !it.done && it.targetDate == today
+                    3 -> !it.done && it.targetDate?.isBefore(today) == true
+                    4 -> !it.done && it.targetDate?.let { d -> !d.isBefore(today) && !d.isAfter(today.plusDays(6)) } == true
+                    5 -> it.priority == Priority.HIGH && !it.done
+                    6 -> it.done
+                    else -> true
+                }
             }
             if (shown.isEmpty()) HintText("Nothing here.", modifier = Modifier.padding(top = 8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
@@ -417,9 +474,11 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     SwipeToDelete(onDelete = deleteGoal) {
                         TodoCard(
                             goal = goal, hue = hue, delayMs = (index * 40).coerceAtMost(300),
-                            detail = listOfNotNull(subjectName, goal.targetDate?.let { dueLabel(it, today, goal.done) }).joinToString(" · "),
+                            detail = listOfNotNull(subjectName, goal.targetDate?.let { dueLabel(it, today, goal.done) }, goal.repeat.takeIf { it != EventRepeat.NONE }?.let { "Repeats ${it.name.lowercase()}" }, if (goal.remindMinutes != null && !goal.done) "Reminder on" else null).joinToString(" · "),
                             tag = when { late -> "Overdue"; goal.priority == Priority.HIGH && !goal.done -> "High"; else -> null },
-                            onToggle = { scope.launch { container.database.studyGoalDao().update(goal.copy(done = !goal.done)) } },
+                            onToggle = { toggleGoal(goal) },
+                            onSnooze = { days -> snoozeGoal(goal, days) },
+                            overdue = late,
                             onDelete = deleteGoal,
                         )
                     }
@@ -512,7 +571,8 @@ private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onOpen: (() -> Unit)?,
 }
 
 @Composable
-private fun TodoCard(goal: StudyGoalEntity, hue: Hue, delayMs: Int, detail: String, tag: String?, onToggle: () -> Unit, onDelete: () -> Unit) {
+private fun TodoCard(goal: StudyGoalEntity, hue: Hue, delayMs: Int, detail: String, tag: String?, onToggle: () -> Unit, onSnooze: (Long) -> Unit, overdue: Boolean, onDelete: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val q = LocalQuality.current
     val fill by animateColorAsState(if (goal.done) hue.accent else androidx.compose.ui.graphics.Color.Transparent, q.spring(), label = "todoFill")
@@ -536,6 +596,17 @@ private fun TodoCard(goal: StudyGoalEntity, hue: Hue, delayMs: Int, detail: Stri
                     color = if (tag == "Overdue") colors.onError else hue.container,
                     modifier = Modifier.pillBackground(if (tag == "Overdue") colors.error else hue.accent).padding(horizontal = 10.dp, vertical = 4.dp),
                 )
+            }
+            if (!goal.done) Box {
+                Box(modifier = Modifier.size(48.dp).clip(pillShape()).clickable { menu = true }, contentAlignment = Alignment.Center) {
+                    Icon(AppIcons.Schedule, contentDescription = "Snooze", tint = hue.onContainer.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+                }
+                skywa1ker404.absencium.ui.components.AppMenu(expanded = menu, onDismiss = { menu = false }) {
+                    if (overdue) skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Schedule, "Today", { menu = false; onSnooze(0) })
+                    skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Schedule, "Tomorrow", { menu = false; onSnooze(1) })
+                    skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Schedule, "In 3 days", { menu = false; onSnooze(3) })
+                    skywa1ker404.absencium.ui.components.AppMenuItem(AppIcons.Schedule, "Next week", { menu = false; onSnooze(7) })
+                }
             }
             Box(modifier = Modifier.size(48.dp).clip(pillShape()).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
                 Icon(AppIcons.Close, contentDescription = "Delete", tint = hue.onContainer.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))

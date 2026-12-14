@@ -78,6 +78,7 @@ fun RemindersScreen(navigator: DestinationsNavigator) {
                 skywa1ker404.absencium.domain.ReminderKind.LECTURE to "Lectures",
                 skywa1ker404.absencium.domain.ReminderKind.EVENT to "Events",
                 skywa1ker404.absencium.domain.ReminderKind.LOW_ATTENDANCE to "Attendance",
+                skywa1ker404.absencium.domain.ReminderKind.TODO to "To-dos",
             ).forEach { (kind, label) ->
                 ExpressiveChip(
                     selected = kind.name in settings.quietEssential.split(','),

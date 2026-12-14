@@ -46,7 +46,7 @@ class AbsenciumApp : Application() {
         // The reminder alarm follows the settings and the timetable, exams and holidays; a change sets it again after a pause.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default).launch {
             @OptIn(kotlinx.coroutines.FlowPreview::class)
-            val changes = kotlinx.coroutines.flow.combine(container.settingsRepository.settings, container.calendarRepository.data, container.database.eventDao().observeAll()) { a, b, c -> Triple(a, b, c) }
+            val changes = kotlinx.coroutines.flow.combine(container.settingsRepository.settings, container.calendarRepository.data, container.database.eventDao().observeAll(), container.database.studyGoalDao().observeAll()) { a, b, c, d -> listOf(a, b, c, d) }
                 .debounce(2000)
             changes.collect { runCatching { skywa1ker404.absencium.notify.ReminderScheduler.reschedule(this@AbsenciumApp) } }
         }

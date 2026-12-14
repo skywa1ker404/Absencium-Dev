@@ -34,6 +34,7 @@
 
         <!-- Reminders: one alarm for the next event; it posts the notification and sets the next one. Nothing polls. -->
         <receiver android:name=".notify.ReminderReceiver" android:exported="false" />
+        <receiver android:name=".notify.TodoActionReceiver" android:exported="false" />
         <receiver android:name=".notify.RescheduleReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -475,6 +475,10 @@ data class StudyGoalEntity(
     @ColumnInfo(defaultValue = "0") val done: Boolean = false,
     @ColumnInfo(defaultValue = "'NORMAL'") val priority: Priority = Priority.NORMAL,
     @ColumnInfo(name = "created_at") val createdAt: Long = AppClock.millis(),
+    /** A repeating to-do makes the next one when it is finished. */
+    @ColumnInfo(defaultValue = "'NONE'") val repeat: EventRepeat = EventRepeat.NONE,
+    /** Minutes before 8:00 on the due day to remind (0 is 8:00 itself, 1440 the day before); null for no reminder. */
+    @ColumnInfo(name = "remind_minutes") val remindMinutes: Int? = null,
 )
 
 /** What repeats an event has. */

@@ -44,7 +44,8 @@ object ReminderScheduler {
         val settings = container.settingsRepository.settings.first()
         // Events carry their own reminders, so they count even when every general reminder is off.
         val events = container.database.eventDao().observeAll().first()
-        val next = nextReminder(container.calendarRepository.data.first(), settings, AppClock.now(), events)
+        val goals = container.database.studyGoalDao().observeAll().first()
+        val next = nextReminder(container.calendarRepository.data.first(), settings, AppClock.now(), events, goals)
         if (next == null) {
             alarms.cancel(pending)
             return
@@ -89,6 +90,14 @@ object ReminderScheduler {
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .apply {
+                // A to-do's notification carries Done and Tomorrow, so it can be dealt with without opening the app.
+                val goalId = key.removePrefix("todo-").substringBefore('-').toLongOrNull()
+                if (kind == ReminderKind.TODO && goalId != null) {
+                    addAction(0, "Done", TodoActionReceiver.intent(context, goalId, TodoActionReceiver.DONE, key))
+                    addAction(0, "Tomorrow", TodoActionReceiver.intent(context, goalId, TodoActionReceiver.SNOOZE, key))
+                }
+            }
             .build()
         // The key makes the id, so the same reminder never shows twice.
         manager.notify(key.hashCode(), notification)
@@ -127,6 +136,54 @@ class RescheduleReceiver : BroadcastReceiver() {
             } finally {
                 result.finish()
             }
+        }
+    }
+}
+
+/** The Done and Tomorrow buttons on a to-do's notification. Done finishes it (a repeating one makes the next); Tomorrow moves its date a day. */
+class TodoActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val goalId = intent.getLongExtra("goal", -1L)
+        val action = intent.getStringExtra("do").orEmpty()
+        val key = intent.getStringExtra("key").orEmpty()
+        if (goalId < 0) return
+        val result = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                val container = context.applicationContext.appContainer
+                val dao = container.database.studyGoalDao()
+                val goal = dao.getById(goalId)
+                if (goal != null) {
+                    val today = AppClock.today()
+                    when (action) {
+                        DONE -> {
+                            dao.update(goal.copy(done = true))
+                            skywa1ker404.absencium.domain.nextDue(goal.targetDate ?: today, goal.repeat, today)?.let { next ->
+                                dao.insert(goal.copy(id = 0, done = false, targetDate = next))
+                            }
+                        }
+                        SNOOZE -> dao.update(goal.copy(targetDate = maxOf(goal.targetDate ?: today, today).plusDays(1)))
+                    }
+                }
+                context.getSystemService(NotificationManager::class.java).cancel(key.hashCode())
+                ReminderScheduler.reschedule(context)
+            } catch (e: Exception) {
+                DebugLogger.e("Reminders", "Could not apply a to-do action", e)
+            } finally {
+                result.finish()
+            }
+        }
+    }
+
+    companion object {
+        const val DONE = "done"
+        const val SNOOZE = "snooze"
+
+        fun intent(context: Context, goalId: Long, action: String, key: String): PendingIntent {
+            val i = Intent(context, TodoActionReceiver::class.java).setAction("skywa1ker404.absencium.TODO_$action")
+                .putExtra("goal", goalId).putExtra("do", action).putExtra("key", key)
+            // The request code differs per to-do and action so two notifications never share a button.
+            return PendingIntent.getBroadcast(context, (goalId.toInt() * 2) + (if (action == DONE) 0 else 1) + 100, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
     }
 }

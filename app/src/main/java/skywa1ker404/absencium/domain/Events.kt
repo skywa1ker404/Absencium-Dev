@@ -22,3 +22,20 @@ fun EventEntity.occurrences(from: LocalDate, to: LocalDate): List<LocalDate> {
 }
 
 val EventCategories = listOf("Assignment", "Test", "Event", "Meeting", "Birthday", "Trip", "Other")
+
+/**
+ * The due date of the to-do that follows a finished repeating one: one step after [due], and if that is still not after [today]
+ * (the student was late) the first step that is. A to-do that does not repeat has no next date.
+ */
+fun nextDue(due: LocalDate, repeat: EventRepeat, today: LocalDate): LocalDate? {
+    if (repeat == EventRepeat.NONE) return null
+    var next = due
+    do {
+        next = when (repeat) {
+            EventRepeat.DAILY -> next.plusDays(1)
+            EventRepeat.WEEKLY -> next.plusWeeks(1)
+            else -> next.plusMonths(1)
+        }
+    } while (!next.isAfter(today))
+    return next
+}

@@ -37,7 +37,7 @@ import skywa1ker404.absencium.logging.DebugLogger
         StudyGoalEntity::class,
         EventEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -72,7 +72,7 @@ abstract class AbsenciumDatabase : RoomDatabase() {
         // Absencium's schema history: version 1 is the first released schema. Every change after it needs a version bump
         // and a Migration added to the list below, never a destructive reset. The schema JSON of each version is exported
         // to app/schemas and checked by CI, so an edit without a version bump fails the build.
-        private val MIGRATIONS: Array<Migration> = arrayOf(Migration2, Migration3, Migration4, Migration5, Migration6)
+        private val MIGRATIONS: Array<Migration> = arrayOf(Migration2, Migration3, Migration4, Migration5, Migration6, Migration7)
 
         @Volatile
         private var instance: AbsenciumDatabase? = null
@@ -259,5 +259,17 @@ internal object Migration6 : Migration(5, 6) {
 
     fun statements(): List<String> = listOf(
         "ALTER TABLE `Guides_Table` ADD COLUMN `display_name` TEXT",
+    )
+}
+
+/** Version 7: to-dos can repeat and carry a reminder. Existing to-dos stay as they are (no repeat, no reminder). */
+internal object Migration7 : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (sql in statements()) db.execSQL(sql)
+    }
+
+    fun statements(): List<String> = listOf(
+        "ALTER TABLE `Study_Goals_Table` ADD COLUMN `repeat` TEXT NOT NULL DEFAULT 'NONE'",
+        "ALTER TABLE `Study_Goals_Table` ADD COLUMN `remind_minutes` INTEGER",
     )
 }
