@@ -342,3 +342,5 @@ working on it
 - Added (141226, Batch 54, CI green df2dd92): to-dos can repeat daily, weekly or monthly; finishing a repeating to-do creates the next one. Database version 7.
 - Added (141226, Batch 54): a to-do can remind you (8:00 that day, 6 pm or 8:00 the day before); the notification has Done and Tomorrow buttons. Quiet Mode can let to-dos through.
 - Added (141226, Batch 54): to-do filters Today, Overdue and This week; an overdue banner with Move all to today; a clock button on each to-do to snooze it to today, tomorrow, in 3 days or next week.
+- Added (171226, Batch 55, CI green ba895ef): Liquid Glass switches and sliders with a glass bead that grows under your finger, in the app and in Absencium AI.
+- Added (171226, Batch 55): in Liquid Glass, buttons swell when pressed and a soft light follows your finger; glass panes have an edge that catches the light and a soft sheen; the wallpaper colours drift slowly in Quality mode.
