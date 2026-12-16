@@ -11,6 +11,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -136,12 +137,29 @@ fun Modifier.glassSurface(backdrop: LayerBackdrop, shape: Shape, tint: Color, ti
 @Composable
 fun Modifier.flatPane(shape: Shape, tint: Color, tintAlpha: Float = 0.42f): Modifier {
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    // No glow: a flat tint and a thin, even edge of light. Glass is told apart by the wallpaper showing through it, not by haze.
-    val rim = Color.White.copy(alpha = if (isDark) 0.12f else 0.45f)
+    // No glow: a flat tint, a soft sheen across its top left corner, and a thin edge that catches the light at the top left and the
+    // bottom right and lets go in between, as the edge of a real pane does.
+    val rim = remember(isDark) {
+        Brush.linearGradient(
+            0f to Color.White.copy(alpha = if (isDark) 0.34f else 0.85f),
+            0.4f to Color.White.copy(alpha = if (isDark) 0.05f else 0.2f),
+            0.7f to Color.White.copy(alpha = if (isDark) 0.05f else 0.2f),
+            1f to Color.White.copy(alpha = if (isDark) 0.2f else 0.55f),
+        )
+    }
+    val sheen = remember(isDark) {
+        Brush.linearGradient(
+            0f to Color.White.copy(alpha = if (isDark) 0.08f else 0.26f),
+            0.5f to Color.Transparent,
+        )
+    }
     return this
         .clip(shape)
-        .drawBehind { drawRect(tint.copy(alpha = tintAlpha)) }
-        .border(0.6.dp, rim, shape)
+        .drawBehind {
+            drawRect(tint.copy(alpha = tintAlpha))
+            drawRect(sheen)
+        }
+        .border(0.8.dp, rim, shape)
 }
 
 /**
@@ -183,12 +201,31 @@ fun GlassWallpaper(modifier: Modifier = Modifier) {
     val b = scheme.tertiaryContainer
     val c = scheme.secondaryContainer
     val base = scheme.background
+    // The colours drift very slowly, so the glass over them always has something moving to bend. Only in Quality mode (no decorative
+    // loops elsewhere), and the loop stops by itself when the app is not on screen.
+    val q = LocalQuality.current
+    val drifting = q.decorativeMotion && q.level == skywa1ker404.absencium.data.settings.VisualQuality.QUALITY
+    val phase: Float by if (drifting) {
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "glassDrift").animateFloat(
+            initialValue = 0f,
+            targetValue = (2 * Math.PI).toFloat(),
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                androidx.compose.animation.core.tween(70_000, easing = androidx.compose.animation.core.LinearEasing),
+            ),
+            label = "glassDriftPhase",
+        )
+    } else {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    }
     Box(
         modifier = modifier
             .background(base)
             .drawBehind {
                 val w = size.width
                 val h = size.height
+                val t = phase
+                fun dx(k: Float) = (kotlin.math.sin(t + k) * 0.07f) * w
+                fun dy(k: Float) = (kotlin.math.cos(t * 1.0f + k) * 0.05f) * h
                 fun blob(color: Color, cx: Float, cy: Float, r: Float, peak: Float = 0.95f) = drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(color.copy(alpha = peak), color.copy(alpha = 0f)),
@@ -198,12 +235,12 @@ fun GlassWallpaper(modifier: Modifier = Modifier) {
                     radius = r,
                     center = Offset(cx, cy),
                 )
-                blob(a, w * 0.15f, h * 0.12f, w * 0.9f)
-                blob(b, w * 0.95f, h * 0.45f, w * 0.85f)
-                blob(c, w * 0.2f, h * 0.85f, w * 0.9f)
+                blob(a, w * 0.15f + dx(0f), h * 0.12f + dy(0f), w * 0.9f)
+                blob(b, w * 0.95f + dx(2f), h * 0.45f + dy(2f), w * 0.85f)
+                blob(c, w * 0.2f + dx(4f), h * 0.85f + dy(4f), w * 0.9f)
                 // A broad, soft patch of the theme's main colour so glass has something lively to blur (no bright spot).
-                blob(scheme.primary, w * 0.5f, h * 0.3f, w * 1.0f, peak = 0.22f)
-                blob(lerp(a, b, 0.5f), w * 0.55f, h * 0.65f, w * 0.7f, peak = 0.55f)
+                blob(scheme.primary, w * 0.5f + dx(1f), h * 0.3f + dy(1f), w * 1.0f, peak = 0.22f)
+                blob(lerp(a, b, 0.5f), w * 0.55f + dx(3f), h * 0.65f + dy(3f), w * 0.7f, peak = 0.55f)
             },
     )
 }

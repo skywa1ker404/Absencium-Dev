@@ -80,8 +80,10 @@ private fun buttonShape(shape: androidx.compose.ui.graphics.Shape): androidx.com
     if (HubStyle.pixelated() && shape == androidx.compose.material3.ButtonDefaults.shape) HubStyle.pixelCircle?.invoke() ?: shape else shape
 
 @Composable
-private fun buttonModifier(modifier: Modifier): Modifier =
-    if (HubStyle.pixelated()) HubStyle.bevel?.invoke(modifier, androidx.compose.material3.MaterialTheme.colorScheme.outline) ?: modifier else modifier
+private fun buttonModifier(modifier: Modifier, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val pressed = HubStyle.glassPress?.invoke(modifier, shape) ?: modifier
+    return if (HubStyle.pixelated()) HubStyle.bevel?.invoke(pressed, androidx.compose.material3.MaterialTheme.colorScheme.outline) ?: pressed else pressed
+}
 
 @Composable
 fun Button(
@@ -95,7 +97,7 @@ fun Button(
     contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.material3.ButtonDefaults.ContentPadding,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = androidx.compose.material3.Button(onClick, buttonModifier(modifier), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.Button(onClick, buttonModifier(modifier, buttonShape(shape)), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)
 
 @Composable
 fun FilledTonalButton(
@@ -109,7 +111,7 @@ fun FilledTonalButton(
     contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.material3.ButtonDefaults.ContentPadding,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = androidx.compose.material3.FilledTonalButton(onClick, buttonModifier(modifier), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.FilledTonalButton(onClick, buttonModifier(modifier, buttonShape(shape)), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)
 
 @Composable
 fun OutlinedButton(
@@ -123,4 +125,4 @@ fun OutlinedButton(
     contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.material3.ButtonDefaults.ContentPadding,
     interactionSource: androidx.compose.foundation.interaction.MutableInteractionSource? = null,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = androidx.compose.material3.OutlinedButton(onClick, buttonModifier(modifier), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)
+) = androidx.compose.material3.OutlinedButton(onClick, buttonModifier(modifier, buttonShape(shape)), enabled, buttonShape(shape), colors, elevation, border, contentPadding, interactionSource, content)

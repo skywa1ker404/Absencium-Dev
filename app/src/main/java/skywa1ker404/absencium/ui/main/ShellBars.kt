@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import skywa1ker404.absencium.ui.components.floatingGlass
 import skywa1ker404.absencium.ui.components.glassPuck
+import skywa1ker404.absencium.ui.components.liquidPress
 import skywa1ker404.absencium.ui.icons.AppIcons
 import com.kyant.backdrop.backdrops.LayerBackdrop
 
@@ -551,10 +552,7 @@ fun ShellFab(
         // Glass mode: a plain glass pill with no colour of its own.
         Row(
             modifier = modifier
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
+                .liquidPress(pillShape())
                 .floatingGlass(backdrop, pillShape())
                 .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -648,7 +646,7 @@ fun ShellFabMenu(
                         }
                         .then(
                             if (backdrop != null) {
-                                Modifier.floatingGlass(backdrop, pillShape())
+                                Modifier.liquidPress(pillShape()).floatingGlass(backdrop, pillShape())
                             } else {
                                 Modifier.pillBackground(colors.primaryContainer)
                             },

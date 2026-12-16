@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import me.rerere.rikkahub.ui.components.dots.LocalDotIcons
 import skywa1ker404.absencium.data.settings.AppStyle
 import skywa1ker404.absencium.ui.theme.LocalAppStyle
+import skywa1ker404.absencium.ui.theme.LocalGlassEnabled
 import skywa1ker404.absencium.ui.theme.LocalQuality
 import skywa1ker404.absencium.ui.theme.PixelCornerShape
 import skywa1ker404.absencium.ui.theme.pixelBevel
@@ -84,7 +85,9 @@ fun AppSwitch(
 ) {
     val dot = isDotStyle()
     if (!isPixelStyle() && !dot) {
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
+        // Liquid Glass: a glass bead on a capsule that grows under the finger; the other styles keep Material's switch.
+        if (LocalGlassEnabled.current) GlassSwitch(checked, onCheckedChange, modifier, enabled)
+        else Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
         return
     }
     val c = MaterialTheme.colorScheme
@@ -155,7 +158,8 @@ fun AppSlider(
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val dot = isDotStyle()
-    if (!isPixelStyle() && !dot) {
+    val glass = LocalGlassEnabled.current && !isPixelStyle() && !dot
+    if (!isPixelStyle() && !dot && !glass) {
         Slider(
             value = value,
             onValueChange = onValueChange,
@@ -182,13 +186,20 @@ fun AppSlider(
         return start + f * span
     }
     val ink = if (enabled) c.primary else c.onSurface.copy(alpha = 0.38f)
+    var held by remember { androidx.compose.runtime.mutableStateOf(false) }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(40.dp)
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(enabled, steps, start, span) {
-                if (enabled) detectTapGestures { offset ->
+                if (enabled) detectTapGestures(
+                    onPress = {
+                        held = true
+                        tryAwaitRelease()
+                        held = false
+                    },
+                ) { offset ->
                     currentChange(valueAt(offset.x))
                     currentFinished?.invoke()
                 }
@@ -211,6 +222,10 @@ fun AppSlider(
             },
         contentAlignment = Alignment.CenterStart,
     ) {
+        if (glass) {
+            GlassSliderVisual(fraction = fraction, steps = steps, pressed = held, enabled = enabled, widthPx = widthPx)
+            return@Box
+        }
         StepBar(
             fraction = fraction,
             modifier = Modifier.fillMaxWidth().height(12.dp),

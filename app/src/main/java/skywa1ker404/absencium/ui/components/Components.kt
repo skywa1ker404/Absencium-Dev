@@ -532,9 +532,12 @@ fun PillButton(
     val buttonShape: androidx.compose.ui.graphics.Shape = if (pixelStyle) skywa1ker404.absencium.ui.theme.PixelCircleShape() else CircleShape
     val pillModifier = modifier
         .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+            // Glass swells on press (liquidPress) instead of shrinking.
+            val s = if (glass) 1f else scale
+            scaleX = s
+            scaleY = s
         }
+        .liquidPress(pillShape(), glass && active)
         .then(glassModifier)
         .then(if (pixelStyle) Modifier.pixelBevel(colors.outline, circle = true) else Modifier)
     val padding = if (compact) PaddingValues(horizontal = if (maxLines > 1) 12.dp else 16.dp, vertical = 10.dp) else PaddingValues(horizontal = 28.dp, vertical = 14.dp)

@@ -637,7 +637,7 @@ Needs the notification groundwork of Step 5 and the attendance logic of Step 7.
 | - | --- | --- |
 | 9.1 | Calendar views (list/grid, schedule, day, 3-day, week, month), today's entry first, optional auto-delete of past entries, tap for details, long-press menu, week-start preference | pending |
 | 9.2 | Top-left tick icon in a non-pointy Material 3 Expressive polygon opens the To-Do list; Today icon; search icon; three-dot menu with a sidebar for view modes and categories | pending |
-| 9.3 | ICS import and export with preview, duplicate detection, conflict handling, time-zone-safe scheduling | pending |
+| 9.3 | ICS import and export with preview, duplicate detection, conflict handling, time-zone-safe scheduling | **Partly done (see 9.7, CI green `46137908865`):** export and import exist with a preview and duplicate skipping. **Left:** named time zones (read as written today), conflict handling when an imported event overlaps a lecture or exam, other repeat rules |
 | 9.4 | Main search popup with a horizontally scrolling category row (All, Notes, Calendar, later AI Chat); language-aware search; filters; responsive on large databases | pending |
 | 9.5 | Replace the remaining custom dropdowns with `InlineDropdown`; consistent empty states, loading states and error messages | pending |
 | 9.6 | AI can add day-by-day calendar entries from uploaded media | pending |

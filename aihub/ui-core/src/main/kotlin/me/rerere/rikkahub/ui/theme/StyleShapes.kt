@@ -42,6 +42,10 @@ object HubStyle {
     @Volatile
     var bevel: (@Composable (Modifier, androidx.compose.ui.graphics.Color) -> Modifier)? = null
 
+    /** The host's Liquid Glass press for a button: modifier and the button's shape. Null (or glass off) leaves the button as it is. */
+    @Volatile
+    var glassPress: (@Composable (Modifier, Shape) -> Modifier)? = null
+
     /** The host's bottom pill (the one on its home screen): tab icons, selected index, select callback, modifier. */
     @Volatile
     var tabPill: (@Composable (List<androidx.compose.ui.graphics.vector.ImageVector>, Int, (Int) -> Unit, Modifier) -> Unit)? = null

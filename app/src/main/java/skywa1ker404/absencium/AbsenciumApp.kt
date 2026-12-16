@@ -3,6 +3,7 @@ package skywa1ker404.absencium
 import skywa1ker404.absencium.ui.theme.pixelBevel
 import skywa1ker404.absencium.data.ai.ChatAppTools
 import androidx.compose.ui.Modifier
+import skywa1ker404.absencium.ui.components.liquidPress
 import androidx.compose.foundation.layout.fillMaxSize
 import android.app.Activity
 import kotlinx.coroutines.flow.first
@@ -107,6 +108,10 @@ class AbsenciumApp : Application() {
         me.rerere.rikkahub.ui.theme.HubStyle.bar = { progress, modifier, wavy ->
             if (wavy) skywa1ker404.absencium.ui.components.AppLinearWavy(progress, modifier)
             else skywa1ker404.absencium.ui.components.AppLinearProgress(progress, modifier)
+        }
+        // Under Liquid Glass the chat's buttons swell and catch light on press like the app's own.
+        me.rerere.rikkahub.ui.theme.HubStyle.glassPress = { modifier, shape ->
+            modifier.liquidPress(shape, skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current)
         }
         me.rerere.rikkahub.ui.theme.HubStyle.bevel = { modifier, outline -> modifier.pixelBevel(outline, circle = true) }
         me.rerere.rikkahub.ui.theme.HubStyle.tabPill = { icons, selected, onSelect, modifier ->
