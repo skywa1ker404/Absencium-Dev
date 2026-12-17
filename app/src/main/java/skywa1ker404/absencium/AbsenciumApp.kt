@@ -104,11 +104,15 @@ class AbsenciumApp : Application() {
         me.rerere.rikkahub.ui.theme.HubStyle.slider = { value, onChange, modifier, enabled, range, steps, finished ->
             skywa1ker404.absencium.ui.components.AppSlider(value, onChange, modifier, enabled, range, steps, finished)
         }
+        me.rerere.rikkahub.ui.theme.HubStyle.rangeSlider = { value, onChange, modifier, enabled, range, steps, finished ->
+            skywa1ker404.absencium.ui.components.AppRangeSlider(value, onChange, modifier, enabled, range, steps, finished)
+        }
         me.rerere.rikkahub.ui.theme.HubStyle.loading = { modifier -> skywa1ker404.absencium.ui.components.AppLoading(modifier) }
         me.rerere.rikkahub.ui.theme.HubStyle.bar = { progress, modifier, wavy ->
             if (wavy) skywa1ker404.absencium.ui.components.AppLinearWavy(progress, modifier)
             else skywa1ker404.absencium.ui.components.AppLinearProgress(progress, modifier)
         }
+        me.rerere.rikkahub.ui.theme.HubStyle.indicationHost = { content -> skywa1ker404.absencium.ui.components.LiquidIndicationHost(content) }
         // Under Liquid Glass the chat's buttons swell and catch light on press like the app's own.
         me.rerere.rikkahub.ui.theme.HubStyle.glassPress = { modifier, shape ->
             modifier.liquidPress(shape, skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current)

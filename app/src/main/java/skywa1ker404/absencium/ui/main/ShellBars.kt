@@ -552,7 +552,7 @@ fun ShellFab(
         // Glass mode: a plain glass pill with no colour of its own.
         Row(
             modifier = modifier
-                .liquidPress(pillShape())
+                .liquidPress(pillShape(), light = false)
                 .floatingGlass(backdrop, pillShape())
                 .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -646,7 +646,7 @@ fun ShellFabMenu(
                         }
                         .then(
                             if (backdrop != null) {
-                                Modifier.liquidPress(pillShape()).floatingGlass(backdrop, pillShape())
+                                Modifier.liquidPress(pillShape(), light = false).floatingGlass(backdrop, pillShape())
                             } else {
                                 Modifier.pillBackground(colors.primaryContainer)
                             },

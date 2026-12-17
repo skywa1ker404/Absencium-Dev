@@ -103,7 +103,7 @@ fun RikkahubTheme(
             colorScheme = colorSchemeConverted,
             typography = typography,
             shapes = Shapes,
-            content = content
+            content = { HubStyle.indicationHost?.invoke(content) ?: content() }
         )
     }
 }

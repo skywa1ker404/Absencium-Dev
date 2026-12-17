@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -378,3 +379,108 @@ internal fun StepSpinner(modifier: Modifier, color: Color, dotted: Boolean) {
         }
     }
 }
+
+/**
+ * A two-thumb slider for a range, in the app's styles: glass beads on a capsule in Liquid Glass, block thumbs in Pixelated, round
+ * ones in Dot matrix, Material's own otherwise. A touch moves the thumb nearest to it.
+ */
+@Composable
+fun AppRangeSlider(
+    value: ClosedFloatingPointRange<Float>,
+    onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    val dot = isDotStyle()
+    val pixel = isPixelStyle()
+    val glass = LocalGlassEnabled.current && !pixel && !dot
+    if (!pixel && !dot && !glass) {
+        androidx.compose.material3.RangeSlider(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            enabled = enabled,
+            valueRange = valueRange,
+            steps = steps,
+            onValueChangeFinished = onValueChangeFinished,
+        )
+        return
+    }
+    val c = MaterialTheme.colorScheme
+    val low = valueRange.start
+    val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
+    val startF = ((value.start - low) / span).coerceIn(0f, 1f)
+    val endF = ((value.endInclusive - low) / span).coerceIn(0f, 1f)
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    var held by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val current by rememberUpdatedState(value)
+    val change by rememberUpdatedState(onValueChange)
+    val finished by rememberUpdatedState(onValueChangeFinished)
+    fun valueAt(x: Float): Float {
+        var f = (x / widthPx).coerceIn(0f, 1f)
+        if (steps > 0) f = (f * (steps + 1)).roundToInt() / (steps + 1f)
+        return low + f * span
+    }
+    val ink = if (enabled) c.primary else c.onSurface.copy(alpha = 0.38f)
+    val shape = PixelCornerShape(2f)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(enabled, steps, low, span) {
+                if (enabled) androidx.compose.foundation.gestures.awaitEachGesture {
+                    val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    val lo = ((current.start - low) / span) * widthPx
+                    val hi = ((current.endInclusive - low) / span) * widthPx
+                    val x0 = down.position.x
+                    val movingStart = abs(x0 - lo) < abs(x0 - hi) || (abs(x0 - lo) == abs(x0 - hi) && x0 < lo)
+                    held = true
+                    fun setFrom(x: Float) {
+                        val v = valueAt(x)
+                        if (movingStart) change(minOf(v, current.endInclusive)..current.endInclusive)
+                        else change(current.start..maxOf(v, current.start))
+                    }
+                    setFrom(x0)
+                    do {
+                        val event = awaitPointerEvent()
+                        val move = event.changes.firstOrNull()
+                        if (move != null && move.pressed) {
+                            move.consume()
+                            setFrom(move.position.x)
+                        }
+                    } while (event.changes.any { it.pressed })
+                    held = false
+                    finished?.invoke()
+                }
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.start.coerceIn(valueRange), valueRange, steps)
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        if (glass) {
+            GlassRangeVisual(startF, endF, steps, held, enabled, widthPx)
+            return@Box
+        }
+        // Block and dot styles: the bar filled to the high thumb, then the part below the low thumb painted back as track.
+        StepBar(endF, Modifier.fillMaxWidth().height(12.dp), ink, c.surfaceContainerHighest, dot)
+        if (startF > 0f) StepBar(startF, Modifier.fillMaxWidth().height(12.dp), c.surfaceContainerHighest, Color.Transparent, dot)
+        val thumbW = if (dot) 24.dp else 14.dp
+        for (f in listOf(startF, endF)) {
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(((widthPx - thumbW.toPx()) * f).roundToInt(), 0) }
+                    .size(width = thumbW, height = if (dot) 24.dp else 28.dp)
+                    .clip(if (dot) CircleShape else shape)
+                    .background(ink)
+                    .then(if (dot) Modifier else Modifier.pixelBevel(c.outline)),
+            )
+        }
+    }
+}
+

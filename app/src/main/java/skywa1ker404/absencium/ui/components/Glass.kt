@@ -140,20 +140,8 @@ fun Modifier.flatPane(shape: Shape, tint: Color, tintAlpha: Float = 0.42f): Modi
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     // No glow: a flat tint, a soft sheen across its top left corner, and a thin edge that catches the light at the top left and the
     // bottom right and lets go in between, as the edge of a real pane does.
-    val rim = remember(isDark) {
-        Brush.linearGradient(
-            0f to Color.White.copy(alpha = if (isDark) 0.34f else 0.85f),
-            0.4f to Color.White.copy(alpha = if (isDark) 0.05f else 0.2f),
-            0.7f to Color.White.copy(alpha = if (isDark) 0.05f else 0.2f),
-            1f to Color.White.copy(alpha = if (isDark) 0.2f else 0.55f),
-        )
-    }
-    val sheen = remember(isDark) {
-        Brush.linearGradient(
-            0f to Color.White.copy(alpha = if (isDark) 0.08f else 0.26f),
-            0.5f to Color.Transparent,
-        )
-    }
+    val rim = remember(isDark) { glassRimBrush(isDark) }
+    val sheen = remember(isDark) { glassSheenBrush(isDark) }
     return this
         .clip(shape)
         .drawBehind {
@@ -401,3 +389,17 @@ fun Modifier.pageHeaderGlass(background: Color, top: Float = 1f, mid: Float = 1f
             },
         )
 }
+
+/** The edge of a glass pane: it catches the light at the top left and bottom right and lets go in between. */
+internal fun glassRimBrush(dark: Boolean): Brush = Brush.linearGradient(
+    0f to Color.White.copy(alpha = if (dark) 0.34f else 0.85f),
+    0.4f to Color.White.copy(alpha = if (dark) 0.05f else 0.2f),
+    0.7f to Color.White.copy(alpha = if (dark) 0.05f else 0.2f),
+    1f to Color.White.copy(alpha = if (dark) 0.2f else 0.55f),
+)
+
+/** The soft sheen across the top left of a glass pane (no glow). */
+internal fun glassSheenBrush(dark: Boolean): Brush = Brush.linearGradient(
+    0f to Color.White.copy(alpha = if (dark) 0.08f else 0.26f),
+    0.5f to Color.Transparent,
+)

@@ -30,6 +30,10 @@ object HubStyle {
     @Volatile
     var slider: (@Composable (Float, (Float) -> Unit, Modifier, Boolean, ClosedFloatingPointRange<Float>, Int, (() -> Unit)?) -> Unit)? = null
 
+    /** The host's range slider: value, on change, modifier, enabled, range, steps, on finished. */
+    @Volatile
+    var rangeSlider: (@Composable (ClosedFloatingPointRange<Float>, (ClosedFloatingPointRange<Float>) -> Unit, Modifier, Boolean, ClosedFloatingPointRange<Float>, Int, (() -> Unit)?) -> Unit)? = null
+
     /** The host's waiting indicator (the shape-morphing loader, or its Pixelated / Dot matrix spinner). */
     @Volatile
     var loading: (@Composable (Modifier) -> Unit)? = null
@@ -45,6 +49,10 @@ object HubStyle {
     /** The host's Liquid Glass press for a button: modifier and the button's shape. Null (or glass off) leaves the button as it is. */
     @Volatile
     var glassPress: (@Composable (Modifier, Shape) -> Modifier)? = null
+
+    /** The host's wrapper that sets how taps are shown (Liquid Glass's light instead of the ripple). Put it inside every MaterialTheme. */
+    @Volatile
+    var indicationHost: (@Composable (@Composable () -> Unit) -> Unit)? = null
 
     /** The host's bottom pill (the one on its home screen): tab icons, selected index, select callback, modifier. */
     @Volatile

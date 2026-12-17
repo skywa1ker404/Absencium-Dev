@@ -291,6 +291,7 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
     val density = LocalDensity.current
 
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+    skywa1ker404.absencium.ui.components.LiquidIndicationHost {
         val colors = MaterialTheme.colorScheme
         Box(
             modifier = Modifier
@@ -574,7 +575,9 @@ private fun ReadingBody(note: NoteEntity, viewModel: VaultViewModel, navigator: 
                 }
             }
         }
+    
     }
+}
 
     if (showLanguages) {
         LanguagePickerDialog(current = language, onPick = { showLanguages = false; translate(it) }, onDismiss = { showLanguages = false })

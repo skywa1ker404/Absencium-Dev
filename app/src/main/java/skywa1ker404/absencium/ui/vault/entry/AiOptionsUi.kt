@@ -62,6 +62,7 @@ internal fun <T> ChoiceBar(
         base.copy(surfaceContainer = glassFill(base.surfaceContainer), surfaceContainerHigh = glassFill(base.surfaceContainerHigh), surfaceContainerHighest = glassFill(base.surfaceContainerHighest))
     } else base
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+    skywa1ker404.absencium.ui.components.LiquidIndicationHost {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -82,7 +83,9 @@ internal fun <T> ChoiceBar(
             }
         }
     }
+    
     }
+}
 }
 
 /** A rounded group with an icon, a title and a line of help, holding related options. */

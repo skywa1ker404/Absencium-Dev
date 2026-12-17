@@ -288,7 +288,7 @@ fun AbsenciumTheme(
             LocalContentColor provides colorScheme.onBackground,
         ) {
             Box(modifier = Modifier.fillMaxSize().background(colorScheme.background)) {
-                content()
+                skywa1ker404.absencium.ui.components.LiquidIndicationHost { content() }
             }
         }
     }

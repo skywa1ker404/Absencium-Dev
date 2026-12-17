@@ -84,7 +84,7 @@ fun AssistantChatTheme(
         colorScheme = scheme,
         typography = MaterialTheme.typography,
         shapes = MaterialTheme.shapes,
-        content = content
+        content = { HubStyle.indicationHost?.invoke(content) ?: content() }
     )
 }
 

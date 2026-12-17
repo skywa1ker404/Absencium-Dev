@@ -3,6 +3,18 @@ package skywa1ker404.absencium.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import kotlinx.coroutines.launch
+import skywa1ker404.absencium.ui.theme.LocalGlassEnabled
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -16,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -62,8 +75,9 @@ import kotlin.math.roundToInt
  * [enabled] false (glass off) leaves the element untouched.
  */
 @Composable
-fun Modifier.liquidPress(shape: Shape, enabled: Boolean = true): Modifier {
+fun Modifier.liquidPress(shape: Shape, enabled: Boolean = true, light: Boolean = true): Modifier {
     if (!enabled) return this
+    val tone = liquidTone()
     val q = LocalQuality.current
     var pressed by remember { mutableStateOf(false) }
     var touch by remember { mutableStateOf(Offset.Unspecified) }
@@ -74,8 +88,10 @@ fun Modifier.liquidPress(shape: Shape, enabled: Boolean = true): Modifier {
     )
     return this
         .graphicsLayer {
-            scaleX = 1f + 0.06f * press
-            scaleY = 1f + 0.025f * press
+            // About 6 dp wider and 2.5 dp taller, however big the element is, so a card breathes and a button swells.
+            val grow = 6.dp.toPx()
+            scaleX = 1f + minOf(0.06f, grow / size.width.coerceAtLeast(1f)) * press
+            scaleY = 1f + minOf(0.025f, grow * 0.4f / size.height.coerceAtLeast(1f)) * press
         }
         .pointerInput(Unit) {
             awaitEachGesture {
@@ -84,7 +100,12 @@ fun Modifier.liquidPress(shape: Shape, enabled: Boolean = true): Modifier {
                 touch = down.position
                 do {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
-                    event.changes.firstOrNull()?.let { touch = it.position }
+                    val change = event.changes.firstOrNull()
+                    if (change != null) {
+                        touch = change.position
+                        // A drag (a scroll) is not a press: let go of the swell once the finger leaves the touch slop.
+                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) pressed = false
+                    }
                 } while (event.changes.any { it.pressed })
                 pressed = false
             }
@@ -92,13 +113,13 @@ fun Modifier.liquidPress(shape: Shape, enabled: Boolean = true): Modifier {
         .drawWithContent {
             drawContent()
             val at = touch
-            if (press > 0.01f && at.isSpecified) {
+            if (light && press > 0.01f && at.isSpecified) {
                 drawOutline(
                     outline = shape.createOutline(size, layoutDirection, this),
                     brush = Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.22f * press), Color.Transparent),
+                        colors = listOf(tone.copy(alpha = tone.alpha * press), Color.Transparent),
                         center = at,
-                        radius = size.maxDimension * 0.75f,
+                        radius = minOf(size.maxDimension * 0.75f, 260.dp.toPx()),
                     ),
                 )
             }
@@ -237,4 +258,119 @@ internal fun GlassSliderVisual(fraction: Float, steps: Int, pressed: Boolean, en
     )
 }
 
+/** The glass look of a two-thumb range slider: the capsule is filled between the beads. */
+@Composable
+internal fun GlassRangeVisual(startF: Float, endF: Float, steps: Int, pressed: Boolean, enabled: Boolean, widthPx: Float) {
+    val c = MaterialTheme.colorScheme
+    val q = LocalQuality.current
+    val dark = c.surface.luminance() < 0.5f
+    val press by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "glassRangePress",
+    )
+    val ink = if (enabled) c.primary else c.onSurface.copy(alpha = 0.38f)
+    val a = startF.coerceIn(0f, 1f)
+    val b = endF.coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(14.dp)
+            .clip(CircleShape)
+            .background(c.onSurface.copy(alpha = 0.14f))
+            .border(0.6.dp, Color.White.copy(alpha = if (dark) 0.14f else 0.5f), CircleShape),
+    ) {
+        Box(
+            Modifier
+                .offset { IntOffset((widthPx * a).roundToInt(), 0) }
+                .width(with(androidx.compose.ui.platform.LocalDensity.current) { (widthPx * (b - a)).toDp() })
+                .fillMaxHeight()
+                .background(ink.copy(alpha = 0.85f)),
+        )
+        if (steps > 0) {
+            Canvas(Modifier.matchParentSizeCompat()) {
+                val n = steps + 2
+                for (i in 0 until n) drawCircle(c.onSurface.copy(alpha = 0.3f), 1.5.dp.toPx(), Offset(size.width * (i / (n - 1f)), size.height / 2f))
+            }
+        }
+    }
+    val thumbW = 36.dp
+    for (f in listOf(a, b)) {
+        Box(
+            Modifier
+                .offset { IntOffset(((widthPx - thumbW.toPx()) * f).roundToInt(), 0) }
+                .size(width = thumbW, height = 24.dp)
+                .graphicsLayer {
+                    scaleX = 1f + 0.18f * press
+                    scaleY = 1f + 0.12f * press
+                }
+                .glassBead(CircleShape, press),
+        )
+    }
+}
+
 private fun Modifier.matchParentSizeCompat(): Modifier = this.fillMaxWidth().fillMaxHeight()
+
+/** The colour of the light that follows a finger on glass: white on dark themes, a soft wash of the theme colour on light ones. */
+@Composable
+internal fun liquidTone(): Color {
+    val c = MaterialTheme.colorScheme
+    return if (c.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.2f) else c.primary.copy(alpha = 0.14f)
+}
+
+/**
+ * Liquid Glass's answer to a tap, for everything that is tappable (it replaces the ripple while the theme is on): a soft light that
+ * blooms under the finger and drains away when it lifts. [tone] is the light's colour and strength.
+ */
+class LiquidIndication(private val tone: Color) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = LiquidIndicationNode(interactionSource, tone)
+    override fun equals(other: Any?): Boolean = other is LiquidIndication && other.tone == tone
+    override fun hashCode(): Int = tone.hashCode()
+}
+
+private class LiquidIndicationNode(private val source: InteractionSource, private val tone: Color) : Modifier.Node(), DrawModifierNode {
+    private val level = Animatable(0f)
+    private var at = Offset.Unspecified
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            val scope = this
+            source.interactions.collect { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> {
+                        at = interaction.pressPosition
+                        scope.launch { level.animateTo(1f, androidx.compose.animation.core.spring(0.7f, Spring.StiffnessMedium)) }
+                    }
+                    is PressInteraction.Release, is PressInteraction.Cancel ->
+                        scope.launch { level.animateTo(0f, androidx.compose.animation.core.spring(1f, Spring.StiffnessLow)) }
+                }
+            }
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        val v = level.value
+        if (v > 0.01f && at.isSpecified) {
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(tone.copy(alpha = tone.alpha * v), Color.Transparent),
+                    center = at,
+                    radius = minOf(size.maxDimension * 0.8f, 260.dp.toPx()),
+                ),
+            )
+        }
+    }
+}
+
+/** Puts [LiquidIndication] in place of the ripple for [content] while Liquid Glass is on. Wrap what sits inside any `MaterialTheme`, which sets the ripple again. */
+@Composable
+fun LiquidIndicationHost(content: @Composable () -> Unit) {
+    if (LocalGlassEnabled.current) {
+        val tone = liquidTone()
+        val indication: Indication = remember(tone) { LiquidIndication(tone) }
+        CompositionLocalProvider(LocalIndication provides indication, content = content)
+    } else {
+        content()
+    }
+}

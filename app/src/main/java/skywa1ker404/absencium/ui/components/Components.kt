@@ -138,11 +138,15 @@ fun AppCard(
     val dotStyle = LocalAppStyle.current == AppStyle.DOT_MATRIX
     // Pixelated: every card is the stair-step rectangle, whatever outline the screen asked for.
     val cardShape = pixelOr(shape, 2f)
+    val glassCard = LocalGlassEnabled.current && !pixelStyle && !dotStyle
     Surface(
         modifier = modifier
+            // Liquid Glass: a tappable card swells a little (and the light follows the finger) instead of shrinking.
+            .liquidPress(cardShape, glassCard && (onClick != null || onLongClick != null), light = false)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val s = if (glassCard) 1f else scale
+                scaleX = s
+                scaleY = s
             }
             .animateContentSize(animationSpec = q.spring(dampingRatio = Spring.DampingRatioLowBouncy))
             .then(if (pixelStyle) Modifier.pixelBevel(colors.outline) else Modifier)
@@ -537,7 +541,7 @@ fun PillButton(
             scaleX = s
             scaleY = s
         }
-        .liquidPress(pillShape(), glass && active)
+        .liquidPress(pillShape(), glass && active, light = false)
         .then(glassModifier)
         .then(if (pixelStyle) Modifier.pixelBevel(colors.outline, circle = true) else Modifier)
     val padding = if (compact) PaddingValues(horizontal = if (maxLines > 1) 12.dp else 16.dp, vertical = 10.dp) else PaddingValues(horizontal = 28.dp, vertical = 14.dp)

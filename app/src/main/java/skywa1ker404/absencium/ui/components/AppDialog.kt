@@ -13,6 +13,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,11 +111,15 @@ fun AlertDialog(
             shape = shape,
             color = container,
             tonalElevation = 0.dp,
-            border = BorderStroke(0.6.dp, Color.White.copy(alpha = if (frosted) 0.18f else 0.08f)),
+            border = if (frosted) BorderStroke(0.8.dp, glassRimBrush(colors.surface.luminance() < 0.5f)) else BorderStroke(0.6.dp, Color.White.copy(alpha = 0.08f)),
             // The clip comes after the size animation so the corners stay round while the card is still growing or shrinking.
             modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).animateContentSize(spring(dampingRatio = 0.92f, stiffness = Spring.StiffnessMediumLow)).clip(shape),
         ) {
-            Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                modifier = (if (frosted) Modifier.drawBehind { drawRect(glassSheenBrush(colors.surface.luminance() < 0.5f)) } else Modifier)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
                 if (icon != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { icon() }
                 if (title != null) {
                     ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
@@ -125,11 +132,13 @@ fun AlertDialog(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // Liquid Glass: the buttons swell on press like the rest of the glass.
+                    val swell = LocalGlassEnabled.current
                     if (dismissButton != null) {
-                        dismissButton()
+                        Box(Modifier.liquidPress(androidx.compose.foundation.shape.CircleShape, swell, light = false)) { dismissButton() }
                         Spacer(Modifier.width(8.dp))
                     }
-                    confirmButton()
+                    Box(Modifier.liquidPress(androidx.compose.foundation.shape.CircleShape, swell, light = false)) { confirmButton() }
                 }
             }
         }

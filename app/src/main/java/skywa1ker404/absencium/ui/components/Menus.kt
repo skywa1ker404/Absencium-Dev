@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -40,6 +42,7 @@ fun AppMenu(
 ) {
     val colors = solidColors()
     val glass = LocalGlassEnabled.current
+    val dark = colors.surface.luminance() < 0.5f
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
@@ -49,8 +52,16 @@ fun AppMenu(
         containerColor = if (glass && !solid) colors.surfaceContainerHigh.copy(alpha = 0.94f) else colors.surfaceContainerHigh,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(0.6.dp, Color.White.copy(alpha = if (glass) 0.18f else 0.08f)),
-        content = { SolidSurfaces { Column(content = content) } },
+        // Liquid Glass: the edge catches the light at the top left and bottom right, with a soft sheen across the corner.
+        border = if (glass) BorderStroke(0.8.dp, glassRimBrush(dark)) else BorderStroke(0.6.dp, Color.White.copy(alpha = 0.08f)),
+        content = {
+            SolidSurfaces {
+                Column(
+                    modifier = if (glass) Modifier.drawBehind { drawRect(glassSheenBrush(dark)) } else Modifier,
+                    content = content,
+                )
+            }
+        },
     )
 }
 
@@ -65,8 +76,11 @@ fun AppMenuItem(icon: ImageVector, label: String, onClick: () -> Unit, destructi
         onClick = onClick,
         enabled = enabled,
         leadingIcon = {
+            val chipShape = RoundedCornerShape(12.dp)
             Box(
-                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(chip),
+                modifier = Modifier.size(36.dp).then(
+                    if (LocalGlassEnabled.current) Modifier.flatPane(chipShape, chip, 0.9f) else Modifier.clip(chipShape).background(chip),
+                ),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, contentDescription = null, tint = on, modifier = Modifier.size(20.dp)) }
         },
