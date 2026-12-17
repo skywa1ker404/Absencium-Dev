@@ -205,7 +205,7 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
                                     colors.primary.copy(alpha = 0.05f), radius = size.height * 0.4f,
                                     center = Offset(size.width * (0.55f + 0.1f * kotlin.math.cos(t + 2f)), size.height * (0.45f + 0.15f * kotlin.math.sin(t + 2f))),
                                 )
-                            },
+                            }
                         },
                     ),
             )
