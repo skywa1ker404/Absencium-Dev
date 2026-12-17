@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -154,7 +156,10 @@ fun AppTextField(
         shape = shape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.outlineVariant,
+            // Liquid Glass: a light edge on a see-through fill, like the panes around it.
+            unfocusedBorderColor = if (skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current) {
+                if (colors.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.26f) else colors.onSurface.copy(alpha = 0.18f)
+            } else colors.outlineVariant,
             focusedContainerColor = fieldFill,
             unfocusedContainerColor = fieldFill,
             disabledContainerColor = fieldFill,
@@ -188,7 +193,10 @@ fun AppTextField(
         shape = shape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.outlineVariant,
+            // Liquid Glass: a light edge on a see-through fill, like the panes around it.
+            unfocusedBorderColor = if (skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current) {
+                if (colors.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.26f) else colors.onSurface.copy(alpha = 0.18f)
+            } else colors.outlineVariant,
             focusedContainerColor = fieldFill,
             unfocusedContainerColor = fieldFill,
         ),
@@ -225,8 +233,7 @@ fun <K> InlineDropdown(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(FieldShape)
-            .background(colors.surfaceContainerHighest)
+            .glassFill(FieldShape, colors.surfaceContainerHighest)
             .then(if (ownsSize) Modifier.animateContentSize(q.spring(dampingRatio = Spring.DampingRatioLowBouncy)) else Modifier),
     ) {
         Row(

@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.components
 
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -432,8 +434,8 @@ fun AppRangeSlider(
             .height(40.dp)
             .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(enabled, steps, low, span) {
-                if (enabled) androidx.compose.foundation.gestures.awaitEachGesture {
-                    val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false)
+                if (enabled) awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     val lo = ((current.start - low) / span) * widthPx
                     val hi = ((current.endInclusive - low) / span) * widthPx

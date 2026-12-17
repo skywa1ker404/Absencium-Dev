@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.ui.components.glassFill
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,8 +82,7 @@ internal fun AudioStage(viewModel: AddEntryViewModel, subjectName: String, onBac
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.tertiaryContainer)
+                .glassFill(RoundedCornerShape(28.dp), colors.tertiaryContainer)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -265,7 +265,7 @@ internal fun AiTaskStage(
         state.aiError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
         if (state.aiSetupMissing2) {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(22.dp), colors.secondaryContainer).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)

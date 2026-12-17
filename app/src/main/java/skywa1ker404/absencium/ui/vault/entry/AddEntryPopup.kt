@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.components.AppLinearWavy
@@ -471,8 +472,7 @@ internal fun SquareIconButton(icon: ImageVector, description: String, onClick: (
     Box(
         modifier = modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.surfaceContainerHighest)
+            .glassFill(RoundedCornerShape(14.dp), colors.surfaceContainerHighest)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -512,8 +512,7 @@ private fun PicturesStage(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp))
-                .background(colors.primaryContainer)
+                .glassFill(RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp), colors.primaryContainer)
                 .clickable {
                     if (primaryIsCamera) camera.launch(viewModel.prepareCameraFile()) else picker.launch("image/*")
                 }
@@ -623,14 +622,14 @@ private fun ExtractionPanel(state: AddEntryState, viewModel: AddEntryViewModel, 
     when {
         state.extractStep == ExtractStep.RUNNING -> Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerHighest).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(20.dp), colors.surfaceContainerHighest).padding(16.dp),
         ) {
             LoadingDots("Extracting text", modifier = Modifier.weight(1f))
             PillButton(text = "Cancel", compact = true, tonal = true, onClick = viewModel::cancelExtraction)
         }
 
         state.extractStep == ExtractStep.REVIEW -> Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainerHighest).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(22.dp), colors.surfaceContainerHighest).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text("Text found in your photos", style = MaterialTheme.typography.titleSmall)
@@ -652,7 +651,7 @@ private fun ExtractionPanel(state: AddEntryState, viewModel: AddEntryViewModel, 
         }
 
         state.extractSetupMissing -> Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(22.dp), colors.secondaryContainer).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
@@ -672,7 +671,7 @@ private fun ExtractionPanel(state: AddEntryState, viewModel: AddEntryViewModel, 
             if (state.acceptedText != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.primaryContainer).padding(start = 16.dp, end = 6.dp),
+                    modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(18.dp), colors.primaryContainer).padding(start = 16.dp, end = 6.dp),
                 ) {
                     Text(
                         "Extracted text will be saved with these photos.",
@@ -821,8 +820,7 @@ private fun YouTubeStage(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(colors.surfaceContainerHighest),
+                        .glassFill(RoundedCornerShape(24.dp), colors.surfaceContainerHighest),
                 ) {
                     Box(
                         modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(colors.surfaceContainer),
@@ -893,8 +891,7 @@ private fun YouTubeStage(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(colors.secondaryContainer)
+                    .glassFill(RoundedCornerShape(22.dp), colors.secondaryContainer)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {

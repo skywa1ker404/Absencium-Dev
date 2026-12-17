@@ -1,5 +1,8 @@
 package skywa1ker404.absencium.ui.profile
 
+import androidx.compose.foundation.border
+import skywa1ker404.absencium.ui.theme.pixelBevel
+import skywa1ker404.absencium.ui.components.flatPane
 import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.countsAbsent
@@ -154,37 +157,57 @@ fun ProfileScreen(navigator: DestinationsNavigator) {
                 label = "drift",
             )
         } else null
+        val bannerStyle = skywa1ker404.absencium.ui.theme.LocalAppStyle.current
+        val bannerGlass = skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current
+        val bannerShape = skywa1ker404.absencium.ui.theme.pixelOr(RoundedCornerShape(32.dp), 3f)
         Box(modifier = Modifier.fillMaxWidth().padding(bottom = 52.dp)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(skywa1ker404.absencium.ui.theme.pixelOr(RoundedCornerShape(32.dp), 3f))
+                    .clip(bannerShape)
                     .clickable { navigator.navigate(EditProfileScreenDestination) }
-                    .drawBehind {
-                        // A slow drift of the gradient and three soft circles; one cheap draw, nothing is recomposed. Off in Performance mode.
-                        val t = (drift?.value ?: 0f) * 2f * Math.PI.toFloat()
-                        val sway = kotlin.math.sin(t)
-                        drawRect(
-                            Brush.linearGradient(
-                                listOf(colors.primaryContainer, colors.tertiaryContainer),
-                                start = Offset(size.width * (0.05f + 0.15f * sway), 0f),
-                                end = Offset(size.width * (0.95f - 0.15f * sway), size.height),
-                            ),
-                        )
-                        drawCircle(
-                            colors.onPrimaryContainer.copy(alpha = 0.07f), radius = size.height * 0.9f,
-                            center = Offset(size.width * (0.85f + 0.05f * kotlin.math.cos(t)), size.height * (0.1f + 0.12f * sway)),
-                        )
-                        drawCircle(
-                            colors.onTertiaryContainer.copy(alpha = 0.06f), radius = size.height * 0.6f,
-                            center = Offset(size.width * (0.2f + 0.06f * sway), size.height * (1.05f - 0.1f * kotlin.math.cos(t))),
-                        )
-                        drawCircle(
-                            colors.primary.copy(alpha = 0.05f), radius = size.height * 0.4f,
-                            center = Offset(size.width * (0.55f + 0.1f * kotlin.math.cos(t + 2f)), size.height * (0.45f + 0.15f * kotlin.math.sin(t + 2f))),
-                        )
-                    },
+                    // The banner wears the chosen style: stepped blocks in Pixelated, a rolling dot grid in Dot matrix, colour behind a
+                    // pane of glass in Liquid Glass, and the soft drifting gradient otherwise.
+                    .then(
+                        when {
+                            bannerStyle == skywa1ker404.absencium.data.settings.AppStyle.PIXELATED ->
+                                Modifier.drawBehind { drawPixelBanner(colors, drift?.value ?: 0f) }.pixelBevel(colors.outline)
+                            bannerStyle == skywa1ker404.absencium.data.settings.AppStyle.DOT_MATRIX ->
+                                Modifier
+                                    .background(colors.surfaceContainerLow)
+                                    .drawBehind { drawDotBanner(colors, drift?.value ?: 0f) }
+                                    .border(1.dp, colors.outlineVariant, bannerShape)
+                            bannerGlass ->
+                                Modifier
+                                    .drawBehind { drawGlassBanner(colors, drift?.value ?: 0f) }
+                                    .flatPane(bannerShape, colors.surface, 0.2f)
+                            else -> Modifier.drawBehind {
+                                // A slow drift of the gradient and three soft circles; one cheap draw, nothing is recomposed. Off in Performance mode.
+                                val t = (drift?.value ?: 0f) * 2f * Math.PI.toFloat()
+                                val sway = kotlin.math.sin(t)
+                                drawRect(
+                                    Brush.linearGradient(
+                                        listOf(colors.primaryContainer, colors.tertiaryContainer),
+                                        start = Offset(size.width * (0.05f + 0.15f * sway), 0f),
+                                        end = Offset(size.width * (0.95f - 0.15f * sway), size.height),
+                                    ),
+                                )
+                                drawCircle(
+                                    colors.onPrimaryContainer.copy(alpha = 0.07f), radius = size.height * 0.9f,
+                                    center = Offset(size.width * (0.85f + 0.05f * kotlin.math.cos(t)), size.height * (0.1f + 0.12f * sway)),
+                                )
+                                drawCircle(
+                                    colors.onTertiaryContainer.copy(alpha = 0.06f), radius = size.height * 0.6f,
+                                    center = Offset(size.width * (0.2f + 0.06f * sway), size.height * (1.05f - 0.1f * kotlin.math.cos(t))),
+                                )
+                                drawCircle(
+                                    colors.primary.copy(alpha = 0.05f), radius = size.height * 0.4f,
+                                    center = Offset(size.width * (0.55f + 0.1f * kotlin.math.cos(t + 2f)), size.height * (0.45f + 0.15f * kotlin.math.sin(t + 2f))),
+                                )
+                            },
+                        },
+                    ),
             )
             AvatarPicture(
                 fileName = loaded.profileAvatar,
@@ -370,3 +393,48 @@ internal fun ProgressRow(title: String, subtitle: String?, value: Float?, valueT
     }
 }
 
+/** Pixelated banner: blocks of the two container colours in diagonal bands that crawl one step at a time, with a checker of darker blocks. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPixelBanner(c: androidx.compose.material3.ColorScheme, t: Float) {
+    val cell = 12.dp.toPx()
+    val cols = kotlin.math.ceil(size.width / cell).toInt()
+    val rows = kotlin.math.ceil(size.height / cell).toInt()
+    val shift = kotlin.math.floor(t * 8f) / 8f
+    for (j in 0 until rows) {
+        for (i in 0 until cols) {
+            val diag = (i * 0.6f + j) / (cols * 0.6f + rows)
+            val level = kotlin.math.floor((((diag * 2f + shift) % 1f)) * 5f).toInt().coerceIn(0, 4)
+            var color = androidx.compose.ui.graphics.lerp(c.primaryContainer, c.tertiaryContainer, level / 4f)
+            if ((i + j) % 2 == 0 && level % 2 == 1) color = androidx.compose.ui.graphics.lerp(color, c.onPrimaryContainer, 0.08f)
+            drawRect(color, Offset(i * cell, j * cell), androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f))
+        }
+    }
+}
+
+/** Dot matrix banner: a grid of dots on the plain surface, brightening in a diagonal wave that rolls across. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDotBanner(c: androidx.compose.material3.ColorScheme, t: Float) {
+    val pitch = 11.dp.toPx()
+    val cols = (size.width / pitch).toInt() + 1
+    val rows = (size.height / pitch).toInt() + 1
+    val phase = t * 2f * Math.PI.toFloat()
+    for (j in 0 until rows) {
+        for (i in 0 until cols) {
+            val wave = 0.5f + 0.5f * kotlin.math.sin((i + j) * 0.45f - phase)
+            val color = androidx.compose.ui.graphics.lerp(c.onSurfaceVariant, c.primary, wave).copy(alpha = 0.12f + 0.5f * wave * wave)
+            drawCircle(color, 2.2.dp.toPx(), Offset((i + 0.5f) * pitch, (j + 0.5f) * pitch))
+        }
+    }
+}
+
+/** Liquid Glass banner: soft blobs of the theme's colours that drift, which the glass pane on top bends and tints (no glow). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlassBanner(c: androidx.compose.material3.ColorScheme, t: Float) {
+    val a = t * 2f * Math.PI.toFloat()
+    drawRect(c.background)
+    fun blob(color: Color, x: Float, y: Float, r: Float) = drawCircle(
+        Brush.radialGradient(listOf(color.copy(alpha = 0.85f), Color.Transparent), center = Offset(x, y), radius = r),
+        radius = r,
+        center = Offset(x, y),
+    )
+    blob(c.primary, size.width * (0.18f + 0.06f * kotlin.math.sin(a)), size.height * 0.4f, size.height * 1.1f)
+    blob(c.tertiary, size.width * (0.82f + 0.05f * kotlin.math.cos(a)), size.height * 0.55f, size.height * 1.0f)
+    blob(c.secondary, size.width * (0.5f + 0.1f * kotlin.math.sin(a + 2f)), size.height * (0.95f + 0.1f * kotlin.math.cos(a)), size.height * 0.8f)
+}

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.testlab
 
+import skywa1ker404.absencium.ui.components.glassFill
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -145,8 +146,7 @@ fun TestLabScreen(navigator: DestinationsNavigator) {
                     .padding(top = 8.dp)
                     .fillMaxWidth()
                     .heightIn(max = 260.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .glassFill(RoundedCornerShape(16.dp), MaterialTheme.colorScheme.surfaceContainerHighest)
                     .verticalScroll(scroll)
                     .padding(12.dp),
             ) {

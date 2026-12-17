@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.ui.components.glassFill
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -78,8 +79,7 @@ fun ShareFormatDialog(onPick: (ShareFormat, PdfTheme?) -> Unit, onDismiss: () ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(colors.surfaceContainerHigh)
+                        .glassFill(RoundedCornerShape(24.dp), colors.surfaceContainerHigh)
                         .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

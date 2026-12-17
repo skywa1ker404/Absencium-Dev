@@ -1,5 +1,7 @@
 package skywa1ker404.absencium.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.FilterChipDefaults
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.ui.theme.pillShape
@@ -67,6 +69,10 @@ fun ExpressiveChip(
         animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "chipPress",
     )
+    val c = MaterialTheme.colorScheme
+    val style = skywa1ker404.absencium.ui.theme.LocalAppStyle.current
+    val glass = skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current &&
+        style != skywa1ker404.absencium.data.settings.AppStyle.PIXELATED && style != skywa1ker404.absencium.data.settings.AppStyle.DOT_MATRIX
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -76,9 +82,13 @@ fun ExpressiveChip(
                 scaleX = scale
                 scaleY = scale
             }
-            .animateContentSize(q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)),
+            .animateContentSize(q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+            // Liquid Glass: the chip is a small pane of glass, tinted when chosen.
+            .then(if (glass) Modifier.glassFill(chipShape, if (selected) c.primaryContainer else c.surfaceContainerHighest, if (selected) 0.8f else 0.3f) else Modifier),
         enabled = enabled,
         shape = chipShape,
+        colors = if (glass) FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, selectedContainerColor = Color.Transparent) else FilterChipDefaults.filterChipColors(),
+        border = if (glass) null else FilterChipDefaults.filterChipBorder(enabled, selected),
         leadingIcon = if (selected) {
             { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
         } else {

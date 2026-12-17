@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.settings
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.ui.theme.toComposeShape
 import skywa1ker404.absencium.ui.components.SettingSwitchRow
 import skywa1ker404.absencium.data.settings.DisplaySize
@@ -189,8 +190,7 @@ fun AppearancePreview(settings: AppSettings) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(colors.background)
+            .glassFill(MaterialTheme.shapes.large, colors.background, 0.45f)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -199,7 +199,7 @@ fun AppearancePreview(settings: AppSettings) {
             skywa1ker404.absencium.ui.profile.AvatarPicture(fileName = settings.profileAvatar, initials = settings.displayName.ifBlank { "A" }, size = 36)
         }
         Box(
-            modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(colors.primaryContainer).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().glassFill(MaterialTheme.shapes.medium, colors.primaryContainer, 0.7f).padding(14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(listOf("Lecture", "Lab", "Exam")[kind] + " tomorrow", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
@@ -228,14 +228,14 @@ fun AppearancePreview(settings: AppSettings) {
             skywa1ker404.absencium.ui.components.PillButton(text = "Tonal", onClick = { level = 0.2f + (level + 0.3f) % 0.8f }, tonal = true, compact = true)
         }
         Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally).clip(pill).background(colors.surfaceContainerHigh).padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally).glassFill(pill, colors.surfaceContainerHigh, 0.55f).padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             listOf(AppIcons.Home, AppIcons.CalendarMonth, AppIcons.Folder).forEachIndexed { i, icon ->
                 val on = tab == i
                 Box(
-                    modifier = Modifier.clip(pill).background(if (on) colors.secondaryContainer else Color.Transparent)
+                    modifier = (if (on) Modifier.glassFill(pill, colors.secondaryContainer, 0.8f) else Modifier.clip(pill))
                         .clickable { tab = i }.padding(horizontal = 18.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {

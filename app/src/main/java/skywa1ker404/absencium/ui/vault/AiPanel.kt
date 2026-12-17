@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.animation.AnimatedContent
@@ -111,8 +112,7 @@ fun AiPanel(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(colors.surfaceContainerHigh)
+                                    .glassFill(RoundedCornerShape(14.dp), colors.surfaceContainerHigh)
                                     .clickable { onUse(); showHistory = false; onOpenHistory(item) }
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                             ) {
@@ -162,8 +162,7 @@ fun AiPanel(
                                 Row(
                                     modifier = Modifier
                                         .alpha(if (short || state.running) 0.45f else 1f)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(colors.surfaceContainerHigh)
+                                        .glassFill(RoundedCornerShape(14.dp), colors.surfaceContainerHigh)
                                         .clickable(enabled = !state.running) { onUse(); onAction(action) }
                                         .padding(horizontal = 10.dp, vertical = 8.dp)
                                         .semantics { contentDescription = if (short) "${action.label}, needs ${action.minChars} characters" else action.label },
@@ -191,7 +190,7 @@ fun AiPanel(
             state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
             if (state.setupMissing) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.secondaryContainer).padding(12.dp),
+                    modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(16.dp), colors.secondaryContainer).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
@@ -210,7 +209,7 @@ fun AiPanel(
             }
             state.result?.let { result ->
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surfaceContainerHighest).padding(12.dp),
+                    modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(16.dp), colors.surfaceContainerHighest).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Box(modifier = Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {

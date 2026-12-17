@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.about
 
+import skywa1ker404.absencium.ui.components.glassFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -24,8 +25,7 @@ fun CookieBadge(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 56.
     Box(
         modifier = modifier
             .size(size)
-            .clip(MaterialShapes.Cookie12Sided.toShape())
-            .background(colors.primaryContainer),
+            .glassFill(MaterialShapes.Cookie12Sided.toShape(), colors.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

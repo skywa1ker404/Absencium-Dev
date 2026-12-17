@@ -136,7 +136,7 @@ internal fun Modifier.glassBead(shape: Shape, press: Float): Modifier {
     val backdrop = LocalCardBackdrop.current
     val q = LocalQuality.current
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val veil = Color.White.copy(alpha = (if (dark) 0.8f else 0.94f) * (1f - 0.5f * press))
+    val veil = Color.White.copy(alpha = (if (dark) 0.58f else 0.82f) * (1f - 0.6f * press))
     val rim = Color.White.copy(alpha = if (dark) 0.3f else 0.8f)
     if (backdrop == null || !q.glassLens || shape !is CornerBasedShape || !isRuntimeShaderSupported()) {
         return this.clip(shape).background(Color.White.copy(alpha = if (dark) 0.8f else 0.94f)).border(0.6.dp, rim, shape)

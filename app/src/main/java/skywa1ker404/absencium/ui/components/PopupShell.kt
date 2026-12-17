@@ -153,7 +153,7 @@ fun PopupShell(
                                 if (frosted) {
                                     Modifier.floatingGlass(backdrop, shape, colors.surfaceContainerHigh, lens = false, denseVeil = true)
                                 } else {
-                                    Modifier.clip(shape).background(colors.surfaceContainerHigh)
+                                    Modifier.glassFill(shape, colors.surfaceContainerHigh)
                                 },
                             ),
                     )

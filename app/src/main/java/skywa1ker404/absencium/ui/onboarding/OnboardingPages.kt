@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.onboarding
 
+import skywa1ker404.absencium.ui.components.glassFill
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
@@ -96,15 +97,15 @@ fun WelcomePage() {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Box(modifier = Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
             Box(
-                modifier = Modifier.size(210.dp).rotate(-12f * spin * turn).clip(if (stepped) round else cookie).background(colors.primaryContainer),
+                modifier = Modifier.size(210.dp).rotate(-12f * spin * turn).glassFill(if (stepped) round else cookie, colors.primaryContainer),
             )
             Box(
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 8.dp).size(78.dp).rotate(20f * spin * turn)
-                    .clip(if (stepped) round else clover).background(colors.tertiaryContainer),
+                    .glassFill(if (stepped) round else clover, colors.tertiaryContainer),
             )
             Box(
                 modifier = Modifier.align(Alignment.BottomStart).offset(x = 12.dp, y = (-6).dp).size(64.dp).rotate(-8f * spin * turn)
-                    .clip(if (stepped) round else sunny).background(colors.secondaryContainer),
+                    .glassFill(if (stepped) round else sunny, colors.secondaryContainer),
             )
             Box(
                 modifier = Modifier.size(104.dp).clip(if (stepped) round else burst).background(colors.primary),

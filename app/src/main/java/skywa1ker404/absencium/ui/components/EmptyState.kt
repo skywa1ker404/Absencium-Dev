@@ -120,8 +120,7 @@ fun ExpressiveEmptyState(
                 .graphicsLayer {
                     rotationZ = if (q.decorativeMotion && !stepped) spin.value + step.value else 0f
                 }
-                .clip(badgeShape)
-                .background(colors.secondaryContainer),
+                .glassFill(badgeShape, colors.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -153,8 +152,7 @@ fun ExpressiveEmptyState(
 @Composable
 fun Modifier.emptyCard(): Modifier = this
     .padding(horizontal = 16.dp, vertical = 8.dp)
-    .clip(MaterialTheme.shapes.extraLarge)
-    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    .glassFill(MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surfaceContainerLow)
 
 
 /** The outline of a [Morph] part of the way between its two shapes (0 is the first, 1 the second), scaled to fill the box. */

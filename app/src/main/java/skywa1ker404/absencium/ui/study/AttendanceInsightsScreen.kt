@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.study
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.domain.AppClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -179,7 +180,7 @@ private fun MonthStrip(months: List<MonthAttendance>, goal: Int) {
                         maxLines = 1,
                     )
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(48.dp).clip(shape).background(colors.surfaceContainerHighest),
+                        modifier = Modifier.fillMaxWidth().height(48.dp).glassFill(shape, colors.surfaceContainerHighest),
                         contentAlignment = Alignment.BottomCenter,
                     ) {
                         if (percent != null) {

@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.ui.theme.pillShape
 import skywa1ker404.absencium.ui.theme.pillBackground
 import androidx.compose.animation.AnimatedContent
@@ -225,8 +226,7 @@ fun TextPanel(
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .glassFill(RoundedCornerShape(12.dp), MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .clickable { onUse(); onInsert(symbol) },
                                 contentAlignment = Alignment.Center,
                             ) { Text(symbol, style = MaterialTheme.typography.titleMedium) }
@@ -237,8 +237,7 @@ fun TextPanel(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .glassFill(RoundedCornerShape(14.dp), MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .clickable { onUse(); onDivider(source) }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center,

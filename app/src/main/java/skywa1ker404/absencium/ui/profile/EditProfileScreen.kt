@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.profile
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.domain.AppClock
 import skywa1ker404.absencium.ui.components.AppSlider
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -378,7 +379,7 @@ fun AvatarPicture(fileName: String, initials: String, size: Int, modifier: Modif
     Box(
         // The picture fills its shape (the container colour only shows behind a transparent picture or the initials); the
         // frame is just a thin line along the shape's border.
-        modifier = modifier.size(size.dp).clip(resolved).background(colors.primaryContainer).then(
+        modifier = modifier.size(size.dp).glassFill(resolved, colors.primaryContainer).then(
             if (style.frame) Modifier.border(2.dp, colors.primary.copy(alpha = 0.55f), resolved) else Modifier,
         ),
         contentAlignment = Alignment.Center,

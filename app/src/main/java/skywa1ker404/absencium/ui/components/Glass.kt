@@ -403,3 +403,16 @@ internal fun glassSheenBrush(dark: Boolean): Brush = Brush.linearGradient(
     0f to Color.White.copy(alpha = if (dark) 0.08f else 0.26f),
     0.5f to Color.Transparent,
 )
+
+/**
+ * A tinted area of the app (a tile, a panel, a pill): a pane of glass in Liquid Glass (its own colour at [alpha], the soft sheen and
+ * the edge that catches light), and the plain filled shape otherwise. Pixelated and Dot matrix keep their flat fills.
+ */
+@Composable
+fun Modifier.glassFill(shape: Shape, color: Color, alpha: Float = 0.6f): Modifier {
+    val style = skywa1ker404.absencium.ui.theme.LocalAppStyle.current
+    val glass = skywa1ker404.absencium.ui.theme.LocalGlassEnabled.current &&
+        style != skywa1ker404.absencium.data.settings.AppStyle.PIXELATED && style != skywa1ker404.absencium.data.settings.AppStyle.DOT_MATRIX
+    return if (glass) this.flatPane(shape, color, alpha) else this.clip(shape).background(color)
+}
+

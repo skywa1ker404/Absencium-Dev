@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.ui.components.AppLinearProgress
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -102,7 +103,7 @@ fun ReadingMiniPlayer(mini: MiniReading?, onOpen: (Long) -> Unit, onDismiss: () 
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.primaryContainer),
+                    modifier = Modifier.size(44.dp).glassFill(RoundedCornerShape(14.dp), colors.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) { Icon(AppIcons.Book, contentDescription = null, tint = colors.onPrimaryContainer) }
                 Column(modifier = Modifier.weight(1f)) {

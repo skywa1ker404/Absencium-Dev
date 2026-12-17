@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.vault.entry
 
+import skywa1ker404.absencium.ui.components.glassFill
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
@@ -104,7 +105,7 @@ internal fun OptionGroup(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(colors.secondaryContainer),
+                modifier = Modifier.size(40.dp).glassFill(RoundedCornerShape(14.dp), colors.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(22.dp)) }
             Column {

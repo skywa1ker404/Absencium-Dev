@@ -1,5 +1,6 @@
 package skywa1ker404.absencium.ui.capture
 
+import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.domain.AppClock
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -480,7 +481,7 @@ private fun SourceStage(
         }
         if (state.setupMissing) {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.secondaryContainer).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(22.dp), colors.secondaryContainer).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text("AI is disabled", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
@@ -611,7 +612,7 @@ private fun ReviewStage(
         } else {
             state.exams.forEachIndexed { index, item ->
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerHighest),
+                    modifier = Modifier.fillMaxWidth().glassFill(RoundedCornerShape(20.dp), colors.surfaceContainerHighest),
                 ) {
                     ReviewRow(
                         selected = item.selected,
