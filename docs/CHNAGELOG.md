@@ -344,3 +344,6 @@ working on it
 - Added (141226, Batch 54): to-do filters Today, Overdue and This week; an overdue banner with Move all to today; a clock button on each to-do to snooze it to today, tomorrow, in 3 days or next week.
 - Added (171226, Batch 55, CI green ba895ef): Liquid Glass switches and sliders with a glass bead that grows under your finger, in the app and in Absencium AI.
 - Added (171226, Batch 55): in Liquid Glass, buttons swell when pressed and a soft light follows your finger; glass panes have an edge that catches the light and a soft sheen; the wallpaper colours drift slowly in Quality mode.
+- Added (171226, Batch 56, CI green a31f8af): in Liquid Glass every tap shows a soft light under your finger (also in Absencium AI); glass cards swell when pressed; menus, dialogs, chips, text fields and tinted panels are glass.
+- Added (171226, Batch 56): the range slider in Absencium AI uses the app's own styles; the Profile banner changes with the style (stepped blocks in Pixelated, rolling dots in Dot matrix, a pane of glass over colour in Liquid Glass).
+- Changed (171226, Batch 56): the live preview on Appearance is a glass pane in Liquid Glass.
