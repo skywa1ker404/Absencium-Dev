@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -278,12 +279,12 @@ private fun Modifier.drawGridLines(hours: Int, span: Int, color: Color): Modifie
 )
 
 private fun Modifier.drawBehindLines(hours: Int, span: Int, color: Color): Modifier =
-    this.then(androidx.compose.ui.draw.drawBehind {
+    this.drawBehind {
         val stepY = size.height / hours
         for (i in 0..hours) drawLine(color, Offset(0f, stepY * i), Offset(size.width, stepY * i), strokeWidth = 1f)
         val stepX = size.width / span
         for (i in 0 until span) drawLine(color, Offset(stepX * i, 0f), Offset(stepX * i, size.height), strokeWidth = 1f)
-    })
+    }
 
 @Composable
 private fun DayHeader(

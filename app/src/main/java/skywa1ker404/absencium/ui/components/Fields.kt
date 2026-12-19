@@ -204,7 +204,7 @@ fun AppTextField(
 }
 
 /** The one corner shape of every text field and dropdown. */
-val FieldShape: Shape = RoundedCornerShape(20.dp)
+val FieldShape: Shape get() = RoundedCornerShape(20.dp)
 
 /** One choice of an [InlineDropdown]. */
 data class DropdownOption<K>(val key: K, val label: String, val supporting: String? = null)
