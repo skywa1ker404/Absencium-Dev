@@ -10,7 +10,7 @@ Single source of truth for what is done, in progress, pending and planned (it al
 
 **Status words.** DONE means it compiled on CI (and is named with the commit). WAITING FOR CI means it is written and pushed but CI has not confirmed it. Nothing is marked DONE that has not compiled.
 
-Last updated: 171226 (Batch 56; last green build `a31f8af`, 171226). CI errors are read from the commit comment the workflow posts.
+Last updated: 191226 (Batch 57; last green build `856ee06`, 191226). CI errors are read from the commit comment the workflow posts.
 
 ---
 
@@ -339,6 +339,7 @@ Last updated: 171226 (Batch 56; last green build `a31f8af`, 171226). CI errors a
 - **Batch 53: editor, floating buttons, rename, privacy and feedback** (141226, Ci: 241bd7c; the first two runs hit a plugin-download error and a missing import in `AboutScreen.kt`, both fixed). "Ask AI to..." pill and joined tool groups in the editor; floating Back up (Storage) and Add samples (Test Lab); study material rename with Room migration 5 to 6 (`display_name` column; the stored file keeps its name); practical syllabus flag; About: Report a bug, Request a feature, hidden debug info; Offline mode; Quiet Mode.
 - **Batch 54: To-dos that repeat and remind** (141226, Ci: df2dd92). Room migration 6 to 7 (`repeat`, `remind_minutes` on Study_Goals_Table); reminders and the Done / Tomorrow notification buttons (`TodoActionReceiver`); smart filters, overdue banner, snooze menu; repeating to-dos make the next one when finished.
 - **Batch 55: Liquid Glass beyond the panel** (171226, Ci: ba895ef). New `ui/components/LiquidGlass.kt` (`liquidPress`, `glassBead`, `GlassSwitch`, `GlassSliderVisual`); the chat gets the same through a new host hook `HubStyle.glassPress`; directional edge and sheen in `flatPane`; drifting wallpaper in `GlassWallpaper`.
+- **Batch 57: Google-style Calendar views + field shape fix** (191226, Ci: 856ee06). New `CalendarViews.kt` (`TimeGridCard`, `ScheduleCard`, `CalendarView` switcher in `CalendarTab`); `FieldShape` is now a getter, so fields and dropdowns follow the current style (they kept the Pixelated corners in Liquid Glass after switching).
 - **Batch 56: Liquid Glass everywhere it was missing** (171226, Ci: a31f8af). `LiquidIndication` (the light on every tap, `LiquidIndicationHost` after each `MaterialTheme`), `glassFill` for tinted areas, `AppRangeSlider` (+ `HubStyle.rangeSlider`, `HubStyle.indicationHost`), glass chip / field / menu / dialog, three banner looks in `ProfileScreen`.
 
 ## Partially Complete
@@ -639,7 +640,7 @@ Needs the notification groundwork of Step 5 and the attendance logic of Step 7.
 
 | # | Task | Status |
 | - | --- | --- |
-| 9.1 | Calendar views (list/grid, schedule, day, 3-day, week, month), today's entry first, optional auto-delete of past entries, tap for details, long-press menu, week-start preference | pending |
+| 9.1 | Calendar views (list/grid, schedule, day, 3-day, week, month), today's entry first, optional auto-delete of past entries, tap for details, long-press menu, week-start preference | PARTLY DONE (Batch 57, CI green `856ee06`, to check on a device): switcher chips Schedule / Day / 3 days / Week / Month; time grids with an hour gutter, all-day row (holidays, exams), overlapping lectures side by side and a red now-line; Schedule list of the next 14 days ("Show 14 more days"); arrows and swipe move by the view's span, Today resets. **Left:** list/grid toggle for entries, auto-delete of past entries, long-press menu on a grid block |
 | 9.2 | Top-left tick icon in a non-pointy Material 3 Expressive polygon opens the To-Do list; Today icon; search icon; three-dot menu with a sidebar for view modes and categories | pending |
 | 9.3 | ICS import and export with preview, duplicate detection, conflict handling, time-zone-safe scheduling | **Partly done (see 9.7, CI green `46137908865`):** export and import exist with a preview and duplicate skipping. **Left:** named time zones (read as written today), conflict handling when an imported event overlaps a lecture or exam, other repeat rules |
 | 9.4 | Main search popup with a horizontally scrolling category row (All, Notes, Calendar, later AI Chat); language-aware search; filters; responsive on large databases | pending |

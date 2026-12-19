@@ -347,3 +347,5 @@ working on it
 - Added (171226, Batch 56, CI green a31f8af): in Liquid Glass every tap shows a soft light under your finger (also in Absencium AI); glass cards swell when pressed; menus, dialogs, chips, text fields and tinted panels are glass.
 - Added (171226, Batch 56): the range slider in Absencium AI uses the app's own styles; the Profile banner changes with the style (stepped blocks in Pixelated, rolling dots in Dot matrix, a pane of glass over colour in Liquid Glass).
 - Changed (171226, Batch 56): the live preview on Appearance is a glass pane in Liquid Glass.
+- Added (191226, Batch 57, CI green 856ee06): Calendar views like Google Calendar: Schedule, Day, 3 days, Week (time grid with a now-line) and Month, with a switcher.
+- Fixed (191226, Batch 57): text fields and dropdowns kept pixel corners after switching to Liquid Glass.
