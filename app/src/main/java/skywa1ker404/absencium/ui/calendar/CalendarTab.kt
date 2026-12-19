@@ -38,6 +38,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -142,6 +143,21 @@ fun CalendarTab(
     val month = YearMonth.from(today).plusMonths(monthOffset.toLong())
     val perSubject = remember(data) { data.subjectAttendance() }
     val overall = remember(perSubject) { perSubject.overall() }
+    // How the calendar is shown: Schedule, Day, 3 days, Week (time grids and a list, as in Google Calendar) or Month (the attendance grid).
+    var viewName by rememberSaveable { mutableStateOf(CalendarView.MONTH.name) }
+    val view = remember(viewName) { CalendarView.entries.firstOrNull { it.name == viewName } ?: CalendarView.MONTH }
+    var anchorIso by rememberSaveable { mutableStateOf(today.toString()) }
+    val span = view.span.toLong()
+    // The first day a time grid shows: the start of the week for Week, otherwise the saved first day while the chosen day is inside it.
+    val stripStart = when {
+        view == CalendarView.WEEK -> skywa1ker404.absencium.domain.WeekStart.startOf(selected)
+        span > 0L -> LocalDate.parse(anchorIso).let { a -> if (!selected.isBefore(a) && selected.isBefore(a.plusDays(span))) a else selected }
+        else -> selected
+    }
+    val shiftDays = { days: Long ->
+        anchorIso = stripStart.plusDays(days).toString()
+        selectedIso = selected.plusDays(days).toString()
+    }
 
     TabColumn(contentPadding) {
         TodayCard(
@@ -152,7 +168,43 @@ fun CalendarTab(
             onAddNotes = onAddNotes,
         )
 
-        MonthCard(
+        // The view switcher: one tap changes how the calendar is drawn.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+        ) {
+            CalendarView.entries.forEach { option ->
+                ExpressiveChip(
+                    selected = view == option,
+                    onClick = {
+                        viewName = option.name
+                        anchorIso = selectedIso
+                    },
+                    label = { Text(option.label) },
+                )
+            }
+        }
+
+        when (view) {
+            CalendarView.SCHEDULE -> ScheduleCard(
+                from = selected,
+                today = today,
+                data = data,
+                onSelect = { selectedIso = it.toString() },
+                onToday = { selectedIso = today.toString() },
+            )
+            CalendarView.DAY, CalendarView.THREE_DAYS, CalendarView.WEEK -> TimeGridCard(
+                span = view.span,
+                start = stripStart,
+                now = now,
+                selected = selected,
+                data = data,
+                onPrevious = { shiftDays(-span) },
+                onNext = { shiftDays(span) },
+                onToday = { anchorIso = today.toString(); selectedIso = today.toString() },
+                onSelect = { selectedIso = it.toString() },
+            )
+            CalendarView.MONTH -> MonthCard(
             month = month,
             today = today,
             selected = selected,
@@ -174,7 +226,8 @@ fun CalendarTab(
                 selectedIso = date.toString()
                 viewModel.markDay(data.lecturesOn(date).map { it.subject.id }.distinct(), date, status)
             },
-        )
+            )
+        }
 
         DayPanel(
             date = selected,
