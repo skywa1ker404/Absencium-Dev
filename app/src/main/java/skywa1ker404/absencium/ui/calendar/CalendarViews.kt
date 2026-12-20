@@ -3,9 +3,12 @@ package skywa1ker404.absencium.ui.calendar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,16 +24,15 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,32 +41,43 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import skywa1ker404.absencium.data.calendar.CalendarData
 import skywa1ker404.absencium.data.db.AttendanceStatus
-import skywa1ker404.absencium.domain.Lecture
+import skywa1ker404.absencium.data.settings.AppStyle
+import skywa1ker404.absencium.domain.AgendaEntry
+import skywa1ker404.absencium.domain.AgendaKind
+import skywa1ker404.absencium.domain.WeekStart
 import skywa1ker404.absencium.domain.countsAbsent
 import skywa1ker404.absencium.domain.countsPresent
 import skywa1ker404.absencium.domain.hm
-import skywa1ker404.absencium.domain.holidayOn
-import skywa1ker404.absencium.domain.lecturesOn
 import skywa1ker404.absencium.domain.pretty
 import skywa1ker404.absencium.ui.components.AppCard
+import skywa1ker404.absencium.ui.components.Hue
 import skywa1ker404.absencium.ui.components.PillButton
 import skywa1ker404.absencium.ui.components.glassFill
 import skywa1ker404.absencium.ui.components.hueFor
 import skywa1ker404.absencium.ui.icons.AppIcons
+import skywa1ker404.absencium.ui.theme.CircleShape
+import skywa1ker404.absencium.ui.theme.LocalAppStyle
 import skywa1ker404.absencium.ui.theme.RoundedCornerShape
+import skywa1ker404.absencium.ui.theme.pillBackground
+import skywa1ker404.absencium.ui.theme.pixelBevel
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -79,152 +92,222 @@ enum class CalendarView(val label: String, val span: Int) {
 
 private val Gutter = 44.dp
 
-/** One attendance status per (subject, day), looked up for the little dot on a lecture. */
-private fun lectureStatus(map: Map<Pair<Long, LocalDate>, AttendanceStatus>, lecture: Lecture, date: LocalDate): AttendanceStatus? =
-    map[lecture.subject.id to date]
+/** The colour of an entry: a lecture, event or to-do takes its subject's colour, an exam is red, a holiday has its own. */
+@Composable
+internal fun entryHue(entry: AgendaEntry): Hue {
+    val c = MaterialTheme.colorScheme
+    return when (entry.kind) {
+        AgendaKind.LECTURE -> hueFor(entry.subjectId ?: 0L)
+        AgendaKind.EVENT -> hueFor(entry.subjectId ?: 1L)
+        AgendaKind.TODO -> hueFor(entry.subjectId ?: 3L)
+        AgendaKind.HOLIDAY -> hueFor(4L)
+        AgendaKind.EXAM -> Hue(c.errorContainer, c.onErrorContainer, c.error)
+    }
+}
 
 /**
- * Day, 3 days and Week as a time grid, the way Google Calendar draws them: the days across, the hours down the side, each lecture a
- * coloured block where it falls in the day, exams and holidays in a row of their own above the hours, and a line for the time now.
- * The dot on a lecture shows what was marked (Present, Absent); tapping a day chooses it for the panel below.
+ * The fill of one entry, drawn in the current style: a pane of glass in Liquid Glass, a stepped block with a bevel in Pixelated, a
+ * dotted block with a thin line in Dot matrix, and a plain tonal block otherwise.
  */
 @Composable
-internal fun TimeGridCard(
-    span: Int,
+internal fun Modifier.entrySurface(shape: Shape, color: Color, ink: Color): Modifier {
+    val colors = MaterialTheme.colorScheme
+    return when (LocalAppStyle.current) {
+        AppStyle.PIXELATED -> this.clip(shape).background(color).pixelBevel(colors.outline, 1f)
+        AppStyle.DOT_MATRIX -> this
+            .clip(shape)
+            .background(color)
+            .border(1.dp, ink.copy(alpha = 0.4f), shape)
+            .dotTexture(ink.copy(alpha = 0.16f))
+        else -> this.glassFill(shape, color, 0.9f)
+    }
+}
+
+private fun Modifier.dotTexture(color: Color): Modifier = this.drawBehind {
+    val step = 7.dp.toPx()
+    val r = 0.9.dp.toPx()
+    var y = step / 2f
+    while (y < size.height) {
+        var x = step / 2f
+        while (x < size.width) {
+            drawCircle(color, r, Offset(x, y))
+            x += step
+        }
+        y += step
+    }
+}
+
+/** A start and end in seconds of the day; an entry with no end lasts an hour, and nothing runs past midnight. */
+private fun AgendaEntry.startSec(): Int = (start ?: LocalTime.MIDNIGHT).toSecondOfDay()
+
+private fun AgendaEntry.endSec(): Int {
+    val s = startSec()
+    val e = end?.toSecondOfDay()?.takeIf { it > s } ?: (s + 3600)
+    return e.coerceAtMost(24 * 3600).coerceAtLeast(minOf(s + 900, 24 * 3600))
+}
+
+@Composable
+private fun NavIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .pillBackground(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
+}
+
+/** The title for what a view shows now. */
+internal fun calendarTitle(view: CalendarView, start: LocalDate, today: LocalDate): String {
+    val locale = Locale.getDefault()
+    return when (view) {
+        CalendarView.SCHEDULE -> if (start == today) "From today" else "From ${start.pretty()}"
+        CalendarView.DAY -> start.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale))
+        CalendarView.MONTH -> start.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        else -> {
+            val end = start.plusDays(view.span - 1L)
+            if (start.month == end.month) {
+                "${start.dayOfMonth} to ${end.dayOfMonth} ${end.month.getDisplayName(TextStyle.FULL, locale)} ${end.year}"
+            } else {
+                "${start.dayOfMonth} ${start.month.getDisplayName(TextStyle.SHORT, locale)} to " +
+                    "${end.dayOfMonth} ${end.month.getDisplayName(TextStyle.SHORT, locale)} ${end.year}"
+            }
+        }
+    }
+}
+
+/**
+ * The calendar card: arrows, the title and Today on top, then the chosen view. Swiping sideways moves by the same step as the arrows.
+ * [start] is the first day a grid shows, the first day of the month for Month and the first day listed for Schedule.
+ */
+@Composable
+internal fun CalendarSurface(
+    view: CalendarView,
     start: LocalDate,
-    now: LocalDateTime,
     selected: LocalDate,
-    data: CalendarData,
+    now: LocalDateTime,
+    agendaOf: (LocalDate) -> List<AgendaEntry>,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
     onSelect: (LocalDate) -> Unit,
+    onOpen: (AgendaEntry) -> Unit,
+    onCreate: (LocalDate, LocalTime?) -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
     val today = now.toLocalDate()
-    val end = start.plusDays(span - 1L)
-    val statuses = remember(data.attendance) { data.attendance.associate { (it.subjectId to it.date) to it.status } }
     var swipe by remember { mutableFloatStateOf(0f) }
-    val title = when {
-        span == 1 -> start.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault()))
-        start.month == end.month ->
-            "${start.dayOfMonth} to ${end.dayOfMonth} ${end.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${end.year}"
-        else ->
-            "${start.dayOfMonth} ${start.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} to " +
-                "${end.dayOfMonth} ${end.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${end.year}"
+    // The gesture below lives as long as the card, so it must read the newest arrows, not the ones from when it began.
+    val goPrevious by rememberUpdatedState(onPrevious)
+    val goNext by rememberUpdatedState(onNext)
+    val inView = when (view) {
+        CalendarView.MONTH -> YearMonth.from(start) == YearMonth.from(today)
+        CalendarView.SCHEDULE -> start == today
+        else -> today >= start && today < start.plusDays(view.span.toLong())
     }
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            TextButton(onClick = onPrevious, modifier = Modifier.semantics { contentDescription = "Previous" }) {
-                Icon(AppIcons.ChevronLeft, contentDescription = null)
-            }
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            TextButton(onClick = onNext, modifier = Modifier.semantics { contentDescription = "Next" }) {
-                Icon(AppIcons.ChevronRight, contentDescription = null)
-            }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NavIcon(AppIcons.ChevronLeft, "Previous", onPrevious)
+            Text(
+                text = calendarTitle(view, start, today),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                modifier = Modifier.weight(1f),
+            )
+            NavIcon(AppIcons.ChevronRight, "Next", onNext)
         }
-        AnimatedVisibility(visible = today < start || today > end || selected != today) {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        AnimatedVisibility(visible = !inView) {
+            Box(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
                 PillButton(text = "Today", tonal = true, compact = true, onClick = onToday)
             }
         }
         Box(
-            modifier = Modifier.pointerInput(Unit) {
-                // Swipe sideways to move by the same step as the arrows.
+            modifier = Modifier.padding(top = 6.dp).pointerInput(Unit) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
-                        if (swipe < -70f) onNext() else if (swipe > 70f) onPrevious()
+                        if (swipe < -70f) goNext() else if (swipe > 70f) goPrevious()
                         swipe = 0f
                     },
                     onDragCancel = { swipe = 0f },
                 ) { _, amount -> swipe += amount }
             },
         ) {
-            Crossfade(targetState = start, label = "timeGrid") { shown ->
-                GridBody(span, shown, now, selected, data, statuses, onSelect)
+            Crossfade(targetState = view to start, label = "calendarView") { (shownView, shownStart) ->
+                when (shownView) {
+                    CalendarView.MONTH -> MonthGrid(YearMonth.from(shownStart), today, selected, agendaOf, onSelect, onOpen, onCreate)
+                    CalendarView.SCHEDULE -> ScheduleList(shownStart, today, agendaOf, onSelect, onOpen)
+                    else -> TimeGrid(shownView.span, shownStart, now, selected, agendaOf, onSelect, onOpen, onCreate)
+                }
             }
+        }
+        if (view != CalendarView.SCHEDULE) {
+            Text(
+                text = "Press and hold a free spot to add something there.",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// Day, 3 days and Week
+// ---------------------------------------------------------------------------------------------------------------------------
+
 @Composable
-private fun GridBody(
+private fun TimeGrid(
     span: Int,
     start: LocalDate,
     now: LocalDateTime,
     selected: LocalDate,
-    data: CalendarData,
-    statuses: Map<Pair<Long, LocalDate>, AttendanceStatus>,
+    agendaOf: (LocalDate) -> List<AgendaEntry>,
     onSelect: (LocalDate) -> Unit,
+    onOpen: (AgendaEntry) -> Unit,
+    onCreate: (LocalDate, LocalTime?) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val today = now.toLocalDate()
     val dates = remember(start, span) { (0 until span).map { start.plusDays(it.toLong()) } }
-    val lectures = remember(data, start, span) { dates.associateWith { d -> data.lecturesOn(d).sortedBy { it.slot.startTime } } }
-    val dayStatus = remember(data.attendance) {
-        data.attendance.groupBy { it.date }.mapNotNull { (date, rows) ->
-            val s = when {
-                rows.any { it.status.countsAbsent() } -> AttendanceStatus.ABSENT
-                rows.any { it.status.countsPresent() } -> AttendanceStatus.PRESENT
-                else -> null
-            }
-            s?.let { date to it }
-        }.toMap()
-    }
-    val all = lectures.values.flatten()
-    val firstHour = minOf(8, all.minOfOrNull { it.slot.startTime.hour } ?: 8)
-    val lastHour = maxOf(18, all.maxOfOrNull { if (it.slot.endTime.minute > 0) it.slot.endTime.hour + 1 else it.slot.endTime.hour } ?: 18)
-        .coerceAtMost(24)
+    val perDay = dates.associateWith { agendaOf(it) }
+    val timed = perDay.mapValues { (_, list) -> list.filter { it.start != null }.sortedBy { it.startSec() } }
+    val allTimed = timed.values.flatten()
+    val firstHour = minOf(8, allTimed.minOfOrNull { it.startSec() / 3600 } ?: 8)
+    val lastHour = maxOf(18, allTimed.maxOfOrNull { (it.endSec() + 3599) / 3600 } ?: 18).coerceAtMost(24)
     val hours = lastHour - firstHour
     val hourH: Dp = if (span >= 7) 44.dp else 56.dp
     val line = colors.outlineVariant.copy(alpha = 0.6f)
-    val exams = remember(data.exams) { data.exams.groupBy { it.date } }
+    val compact = span >= 7
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        // Day names and dates.
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
             Spacer(Modifier.width(Gutter))
             dates.forEach { date ->
-                DayHeader(
-                    date = date,
-                    isToday = date == today,
-                    isSelected = date == selected,
-                    status = dayStatus[date],
-                    onClick = { onSelect(date) },
-                    modifier = Modifier.weight(1f),
-                )
+                DayHeader(date, date == today, date == selected, perDay[date].orEmpty().size, { onSelect(date) }, Modifier.weight(1f))
             }
         }
-        // Exams and holidays: the "all day" row.
-        val hasAllDay = dates.any { data.holidayOn(it) != null || exams[it].orEmpty().isNotEmpty() }
-        if (hasAllDay) {
+        // Everything with no time: holidays, exams, to-dos and all-day events.
+        val allDay = perDay.mapValues { (_, list) -> list.filter { it.start == null } }
+        if (allDay.values.any { it.isNotEmpty() }) {
             Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Spacer(Modifier.width(Gutter))
                 dates.forEach { date ->
+                    val list = allDay[date].orEmpty()
                     Column(modifier = Modifier.weight(1f).padding(horizontal = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        data.holidayOn(date)?.let { holiday ->
-                            AllDayChip(holiday.title, colors.tertiaryContainer, colors.onTertiaryContainer, span >= 7)
-                        }
-                        val dayExams = exams[date].orEmpty()
-                        dayExams.take(2).forEach { exam ->
-                            val hue = hueFor(exam.subjectId)
-                            AllDayChip(exam.title, hue.container, hue.onContainer, span >= 7)
-                        }
-                        if (dayExams.size > 2) {
-                            Text("+${dayExams.size - 2}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        list.take(3).forEach { AllDayChip(it, compact, onOpen) }
+                        if (list.size > 3) {
+                            Text("+${list.size - 3}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                         }
                     }
                 }
             }
         }
-        // The hours.
         Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(hourH * hours)) {
             Box(modifier = Modifier.width(Gutter).fillMaxHeight()) {
-                for (h in 0..hours) {
-                    if (h == hours) break
+                for (h in 0 until hours) {
                     Text(
                         text = LocalTime.of((firstHour + h) % 24, 0).hm(),
                         style = MaterialTheme.typography.labelSmall,
@@ -235,28 +318,28 @@ private fun GridBody(
                     )
                 }
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .drawGridLines(hours, span, line),
-            ) {
+            Box(modifier = Modifier.weight(1f).fillMaxHeight().drawBehind {
+                val stepY = size.height / hours
+                for (i in 0..hours) drawLine(line, Offset(0f, stepY * i), Offset(size.width, stepY * i), strokeWidth = 1f)
+                val stepX = size.width / span
+                for (i in 0 until span) drawLine(line, Offset(stepX * i, 0f), Offset(stepX * i, size.height), strokeWidth = 1f)
+            }) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     dates.forEach { date ->
                         DayColumn(
                             date = date,
-                            lectures = lectures[date].orEmpty(),
-                            statuses = statuses,
+                            entries = timed[date].orEmpty(),
                             firstHour = firstHour,
                             hourH = hourH,
-                            compact = span >= 7,
+                            compact = compact,
                             isSelected = date == selected,
-                            onClick = { onSelect(date) },
+                            onSelect = onSelect,
+                            onOpen = onOpen,
+                            onCreate = onCreate,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                 }
-                // The time now, as a line across today's column with a dot at its start.
                 val index = dates.indexOf(today)
                 val into = now.toLocalTime().toSecondOfDay() / 3600f - firstHour
                 if (index >= 0 && into in 0f..hours.toFloat()) {
@@ -273,28 +356,8 @@ private fun GridBody(
     }
 }
 
-/** Hour lines across, and a line between the days. */
-private fun Modifier.drawGridLines(hours: Int, span: Int, color: Color): Modifier = this.then(
-    Modifier.drawBehindLines(hours, span, color),
-)
-
-private fun Modifier.drawBehindLines(hours: Int, span: Int, color: Color): Modifier =
-    this.drawBehind {
-        val stepY = size.height / hours
-        for (i in 0..hours) drawLine(color, Offset(0f, stepY * i), Offset(size.width, stepY * i), strokeWidth = 1f)
-        val stepX = size.width / span
-        for (i in 0 until span) drawLine(color, Offset(stepX * i, 0f), Offset(stepX * i, size.height), strokeWidth = 1f)
-    }
-
 @Composable
-private fun DayHeader(
-    date: LocalDate,
-    isToday: Boolean,
-    isSelected: Boolean,
-    status: AttendanceStatus?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun DayHeader(date: LocalDate, isToday: Boolean, isSelected: Boolean, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val fill = when {
         isToday -> colors.primary
@@ -320,27 +383,26 @@ private fun DayHeader(
         Box(modifier = Modifier.padding(top = 2.dp).size(34.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
             Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, color = ink)
         }
-        // What was marked that day, as one dot.
-        val dot = when (status) {
-            AttendanceStatus.PRESENT -> colors.primary
-            AttendanceStatus.ABSENT -> colors.error
-            else -> Color.Transparent
-        }
-        Box(modifier = Modifier.padding(top = 3.dp).size(6.dp).clip(CircleShape).background(dot))
+        // How much is on that day, as one dot.
+        Box(modifier = Modifier.padding(top = 3.dp).size(6.dp).clip(CircleShape).background(if (count > 0) colors.outline else Color.Transparent))
     }
 }
 
 @Composable
-private fun AllDayChip(text: String, container: Color, content: Color, compact: Boolean) {
+private fun AllDayChip(entry: AgendaEntry, compact: Boolean, onOpen: (AgendaEntry) -> Unit) {
+    val hue = entryHue(entry)
+    val mark = if (entry.kind == AgendaKind.TODO) (if (entry.done) "\u2713 " else "\u25CB ") else ""
     Text(
-        text = text,
+        text = mark + entry.title,
         style = MaterialTheme.typography.labelSmall,
-        color = content,
+        color = hue.onContainer,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        textDecoration = if (entry.done) TextDecoration.LineThrough else null,
         modifier = Modifier
             .fillMaxWidth()
-            .glassFill(RoundedCornerShape(6.dp), container, 0.85f)
+            .entrySurface(RoundedCornerShape(6.dp), hue.container, hue.onContainer)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current) { onOpen(entry) }
             .padding(horizontal = if (compact) 2.dp else 6.dp, vertical = 2.dp),
     )
 }
@@ -348,28 +410,31 @@ private fun AllDayChip(text: String, container: Color, content: Color, compact: 
 @Composable
 private fun DayColumn(
     date: LocalDate,
-    lectures: List<Lecture>,
-    statuses: Map<Pair<Long, LocalDate>, AttendanceStatus>,
+    entries: List<AgendaEntry>,
     firstHour: Int,
     hourH: Dp,
     compact: Boolean,
     isSelected: Boolean,
-    onClick: () -> Unit,
+    onSelect: (LocalDate) -> Unit,
+    onOpen: (AgendaEntry) -> Unit,
+    onCreate: (LocalDate, LocalTime?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Lectures that overlap in time share the column side by side.
-    val lanes = remember(lectures) {
-        val laneEnd = mutableListOf<LocalTime>()
-        val lane = IntArray(lectures.size)
-        lectures.forEachIndexed { i, l ->
-            val free = laneEnd.indexOfFirst { !it.isAfter(l.slot.startTime) }
+    val create by rememberUpdatedState(onCreate)
+    val select by rememberUpdatedState(onSelect)
+    // Entries that overlap in time share the column side by side.
+    val lanes = remember(entries) {
+        val laneEnd = mutableListOf<Int>()
+        val lane = IntArray(entries.size)
+        entries.forEachIndexed { i, e ->
+            val free = laneEnd.indexOfFirst { it <= e.startSec() }
             if (free >= 0) {
                 lane[i] = free
-                laneEnd[free] = l.slot.endTime
+                laneEnd[free] = e.endSec()
             } else {
                 lane[i] = laneEnd.size
-                laneEnd.add(l.slot.endTime)
+                laneEnd.add(e.endSec())
             }
         }
         lane.toList() to maxOf(1, laneEnd.size)
@@ -377,19 +442,26 @@ private fun DayColumn(
     BoxWithConstraints(
         modifier = modifier
             .then(if (isSelected) Modifier.background(colors.primaryContainer.copy(alpha = 0.22f)) else Modifier)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+            .pointerInput(date, firstHour, hourH) {
+                detectTapGestures(
+                    onTap = { select(date) },
+                    onLongPress = { at ->
+                        // The nearest half hour to the finger.
+                        val halfHours = ((at.y / hourH.toPx() + firstHour) * 2f).toInt().coerceIn(0, 47)
+                        create(date, LocalTime.of(halfHours / 2, (halfHours % 2) * 30))
+                    },
+                )
+            },
     ) {
         val laneWidth = maxWidth / lanes.second
-        lectures.forEachIndexed { i, lecture ->
-            val startSec = lecture.slot.startTime.toSecondOfDay()
-            val endSec = lecture.slot.endTime.toSecondOfDay()
-            val top = hourH * (startSec / 3600f - firstHour)
-            val height = maxOf(hourH * ((endSec - startSec) / 3600f), 22.dp)
-            LectureBlock(
-                lecture = lecture,
-                status = lectureStatus(statuses, lecture, date),
+        entries.forEachIndexed { i, entry ->
+            val top = hourH * (entry.startSec() / 3600f - firstHour)
+            val height = maxOf(hourH * ((entry.endSec() - entry.startSec()) / 3600f), 22.dp)
+            TimedBlock(
+                entry = entry,
                 compact = compact,
                 tall = height >= 44.dp,
+                onOpen = onOpen,
                 modifier = Modifier
                     .offset(x = laneWidth * lanes.first[i], y = top)
                     .width(laneWidth)
@@ -401,32 +473,33 @@ private fun DayColumn(
 }
 
 @Composable
-private fun LectureBlock(lecture: Lecture, status: AttendanceStatus?, compact: Boolean, tall: Boolean, modifier: Modifier = Modifier) {
+private fun TimedBlock(entry: AgendaEntry, compact: Boolean, tall: Boolean, onOpen: (AgendaEntry) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val hue = hueFor(lecture.subject.id)
+    val hue = entryHue(entry)
     val dot = when {
-        status == null -> null
-        status.countsPresent() -> colors.primary
-        status.countsAbsent() -> colors.error
+        entry.attendance == null -> null
+        entry.attendance.countsPresent() -> colors.primary
+        entry.attendance.countsAbsent() -> colors.error
         else -> colors.outline
     }
     Box(
         modifier = modifier
-            .glassFill(RoundedCornerShape(8.dp), hue.container, 0.9f)
+            .entrySurface(RoundedCornerShape(8.dp), hue.container, hue.onContainer)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current) { onOpen(entry) }
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
         Column {
             Text(
-                text = if (compact) lecture.subject.name.trim().split(' ').first().take(6) else lecture.subject.name,
+                text = if (compact) entry.title.trim().split(' ').first().take(6) else entry.title,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = hue.onContainer,
                 maxLines = if (tall && !compact) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (tall && !compact) {
+            if (tall && !compact && entry.start != null) {
                 Text(
-                    text = lecture.slot.startTime.hm() + " to " + lecture.slot.endTime.hm(),
+                    text = entry.start.hm() + (entry.end?.let { " to " + it.hm() } ?: ""),
                     style = MaterialTheme.typography.labelSmall,
                     color = hue.onContainer.copy(alpha = 0.75f),
                     maxLines = 1,
@@ -440,64 +513,147 @@ private fun LectureBlock(lecture: Lecture, status: AttendanceStatus?, compact: B
     }
 }
 
-/**
- * Schedule: the days that have something on, from the chosen day onward, each with its date on the left and its holidays, exams and
- * lectures as coloured rows on the right (Google Calendar's agenda). Days with nothing on are left out.
- */
+// ---------------------------------------------------------------------------------------------------------------------------
+// Month
+// ---------------------------------------------------------------------------------------------------------------------------
+
 @Composable
-internal fun ScheduleCard(
+private fun MonthGrid(
+    month: YearMonth,
+    today: LocalDate,
+    selected: LocalDate,
+    agendaOf: (LocalDate) -> List<AgendaEntry>,
+    onSelect: (LocalDate) -> Unit,
+    onOpen: (AgendaEntry) -> Unit,
+    onCreate: (LocalDate, LocalTime?) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val first = WeekStart.startOf(month.atDay(1))
+    val lead = java.time.temporal.ChronoUnit.DAYS.between(first, month.atDay(1)).toInt()
+    val rows = (lead + month.lengthOfMonth() + 6) / 7
+    val line = colors.outlineVariant.copy(alpha = 0.5f)
+    val create by rememberUpdatedState(onCreate)
+    val select by rememberUpdatedState(onSelect)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            for (i in 0 until 7) {
+                val day = DayOfWeek.of((WeekStart.first().value - 1 + i) % 7 + 1)
+                Text(
+                    text = day.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        for (r in 0 until rows) {
+            Row(modifier = Modifier.fillMaxWidth().height(74.dp)) {
+                for (c in 0 until 7) {
+                    val date = first.plusDays((r * 7 + c).toLong())
+                    val inMonth = YearMonth.from(date) == month
+                    val entries = agendaOf(date)
+                    val isToday = date == today
+                    val isSelected = date == selected
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .drawBehind {
+                                drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1f)
+                            }
+                            .then(if (isSelected) Modifier.background(colors.primaryContainer.copy(alpha = 0.3f)) else Modifier)
+                            .pointerInput(date) {
+                                detectTapGestures(onTap = { select(date) }, onLongPress = { create(date, null) })
+                            }
+                            .padding(1.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier.size(22.dp).clip(CircleShape).background(if (isToday) colors.primary else Color.Transparent),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = date.dayOfMonth.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = when {
+                                    isToday -> colors.onPrimary
+                                    inMonth -> colors.onSurface
+                                    else -> colors.onSurfaceVariant.copy(alpha = 0.5f)
+                                },
+                            )
+                        }
+                        Column(modifier = Modifier.padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            entries.take(2).forEach { e ->
+                                val hue = entryHue(e)
+                                Text(
+                                    text = e.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = hue.onContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textDecoration = if (e.done) TextDecoration.LineThrough else null,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .entrySurface(RoundedCornerShape(4.dp), hue.container, hue.onContainer)
+                                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current) { onOpen(e) }
+                                        .padding(horizontal = 2.dp),
+                                )
+                            }
+                            if (entries.size > 2) {
+                                Text("+${entries.size - 2}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Schedule
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/** Schedule: the days that have something on, from [from] onward, each with its date on the left and its entries as rows. */
+@Composable
+private fun ScheduleList(
     from: LocalDate,
     today: LocalDate,
-    data: CalendarData,
+    agendaOf: (LocalDate) -> List<AgendaEntry>,
     onSelect: (LocalDate) -> Unit,
-    onToday: () -> Unit,
+    onOpen: (AgendaEntry) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     var days by rememberSaveable { mutableIntStateOf(14) }
-    val examsByDate = remember(data.exams) { data.exams.groupBy { it.date } }
-    val subjectNames = remember(data.subjects) { data.subjects.associate { it.id to it.name } }
-    val rows = remember(data, from, days) {
-        (0 until days).map { from.plusDays(it.toLong()) }.mapNotNull { date ->
-            val lectures = data.lecturesOn(date).sortedBy { it.slot.startTime }
-            val holiday = data.holidayOn(date)
-            val exams = examsByDate[date].orEmpty()
-            if (lectures.isEmpty() && holiday == null && exams.isEmpty()) null else Triple(date, holiday, exams) to lectures
-        }
+    val rows = (0 until days).map { from.plusDays(it.toLong()) }.mapNotNull { date ->
+        agendaOf(date).takeIf { it.isNotEmpty() }?.let { date to it }
     }
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (from == today) "From today" else "From ${from.pretty()}",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            AnimatedVisibility(visible = from != today) { PillButton(text = "Today", tonal = true, compact = true, onClick = onToday) }
-        }
+    Column(modifier = Modifier.fillMaxWidth()) {
         if (rows.isEmpty()) {
             Text(
-                text = "Nothing is scheduled in the next $days days.",
+                text = "Nothing is planned in the next $days days.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(vertical = 8.dp),
             )
         }
-        rows.forEach { (info, lectures) ->
-            val (date, holiday, exams) = info
+        rows.forEach { (date, entries) ->
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).clickable(
-                    interactionSource = remember { MutableInteractionSource() }, indication = null,
-                ) { onSelect(date) },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(modifier = Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.width(44.dp).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(date) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Text(
                         text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (date == today) colors.primary else colors.onSurfaceVariant,
                     )
                     Box(
-                        modifier = Modifier.padding(top = 2.dp).size(38.dp).clip(CircleShape)
-                            .background(if (date == today) colors.primary else Color.Transparent),
+                        modifier = Modifier.padding(top = 2.dp).size(38.dp).clip(CircleShape).background(if (date == today) colors.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -513,27 +669,11 @@ internal fun ScheduleCard(
                     )
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (holiday != null) {
-                        EventRow(holiday.title, "Holiday", colors.tertiaryContainer, colors.onTertiaryContainer)
-                    }
-                    exams.forEach { exam ->
-                        val hue = hueFor(exam.subjectId)
-                        EventRow(exam.title, "Exam \u00b7 ${subjectNames[exam.subjectId] ?: "Subject"}", hue.container, hue.onContainer)
-                    }
-                    lectures.forEach { lecture ->
-                        val hue = hueFor(lecture.subject.id)
-                        val room = lecture.slot.roomNumber?.takeIf { it.isNotBlank() }
-                        EventRow(
-                            title = lecture.subject.name,
-                            detail = lecture.slot.startTime.hm() + " to " + lecture.slot.endTime.hm() + (if (room != null) " \u00b7 Room $room" else ""),
-                            container = hue.container,
-                            content = hue.onContainer,
-                        )
-                    }
+                    entries.forEach { ScheduleRow(it, onOpen) }
                 }
             }
         }
-        if (rows.isNotEmpty() || days < 90) {
+        if (days < 180) {
             Box(modifier = Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) {
                 PillButton(text = "Show 14 more days", tonal = true, compact = true, onClick = { days += 14 })
             }
@@ -542,14 +682,39 @@ internal fun ScheduleCard(
 }
 
 @Composable
-private fun EventRow(title: String, detail: String, container: Color, content: Color) {
+private fun ScheduleRow(entry: AgendaEntry, onOpen: (AgendaEntry) -> Unit) {
+    val hue = entryHue(entry)
+    val whenText = when {
+        entry.start == null -> "All day"
+        entry.end != null -> entry.start.hm() + " to " + entry.end.hm()
+        else -> entry.start.hm()
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .glassFill(RoundedCornerShape(14.dp), container, 0.85f)
+            .entrySurface(RoundedCornerShape(14.dp), hue.container, hue.onContainer)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current) { onOpen(entry) }
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(detail, style = MaterialTheme.typography.bodySmall, color = content.copy(alpha = 0.8f))
+        Text(
+            text = entry.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = hue.onContainer,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textDecoration = if (entry.done) TextDecoration.LineThrough else null,
+        )
+        Text(
+            text = listOf(whenText, entry.detail).filter { it.isNotBlank() }.joinToString(" \u00b7 "),
+            style = MaterialTheme.typography.bodySmall,
+            color = hue.onContainer.copy(alpha = 0.8f),
+        )
     }
+}
+
+/** Marks used by [AttendanceStatus] checks above; kept here so the planner can show the same wording. */
+internal fun AttendanceStatus.shortWord(): String = when {
+    countsPresent() -> "Present"
+    countsAbsent() -> "Absent"
+    else -> name.lowercase().replaceFirstChar { it.uppercase() }
 }

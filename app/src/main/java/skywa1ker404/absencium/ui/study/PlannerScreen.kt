@@ -53,7 +53,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.LaunchedEffect
+import skywa1ker404.absencium.data.db.AttendanceStatus
+import skywa1ker404.absencium.domain.WeekStart
+import skywa1ker404.absencium.ui.calendar.CalendarSurface
+import skywa1ker404.absencium.ui.calendar.CalendarView
+import skywa1ker404.absencium.ui.calendar.shortWord
 import skywa1ker404.absencium.appContainer
 import skywa1ker404.absencium.data.db.EventEntity
 import skywa1ker404.absencium.data.db.EventRepeat
@@ -119,6 +126,21 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> notificationsBlocked = !granted }
 
     var selected by rememberSaveable { mutableStateOf(today) }
+    // The calendar: which view, the first day of a 3-day strip, which kinds are hidden (a comma list), the entry being looked at.
+    var viewName by rememberSaveable { mutableStateOf(CalendarView.THREE_DAYS.name) }
+    var anchor by rememberSaveable { mutableStateOf(today) }
+    var hiddenCsv by rememberSaveable { mutableStateOf("") }
+    var detail by remember { mutableStateOf<AgendaEntry?>(null) }
+    var detailMessage by remember { mutableStateOf<String?>(null) }
+    var aiText by rememberSaveable { mutableStateOf("") }
+    var calendarMessage by remember { mutableStateOf<String?>(null) }
+    var clock by remember { mutableStateOf(AppClock.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            clock = AppClock.now()
+        }
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var sheet by rememberSaveable { mutableIntStateOf(0) }
@@ -139,38 +161,71 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     var priority by rememberSaveable { mutableStateOf(Priority.NORMAL) }
     // The event being changed in the same form, or null when the form adds a new one.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var endTime by rememberSaveable { mutableStateOf("") }
 
-    val weekStart = today.minusDays((today.dayOfWeek.value - 1).toLong())
-    val days = remember(weekStart) { (0L until 21L).map { weekStart.plusDays(it) } }
-    val agendas = remember(days, data, events, goals) {
-        val d = data
-        if (d == null) emptyMap() else days.associateWith { agendaFor(it, d, events, goals) }
+    val view = CalendarView.entries.firstOrNull { it.name == viewName } ?: CalendarView.THREE_DAYS
+    val hiddenKinds = hiddenCsv.split(',').filter { it.isNotEmpty() }.toSet()
+    // The first day the view shows: the start of the week, the 1st of the month, the chosen day, or the strip's first day while the chosen day is in it.
+    val start = when (view) {
+        CalendarView.WEEK -> WeekStart.startOf(selected)
+        CalendarView.MONTH -> selected.withDayOfMonth(1)
+        CalendarView.THREE_DAYS -> if (!selected.isBefore(anchor) && selected.isBefore(anchor.plusDays(3))) anchor else selected
+        else -> selected
     }
-    val entries = agendas[selected] ?: data?.let { agendaFor(selected, it, events, goals) }.orEmpty()
+    // One lookup per day, kept until the data or the shown kinds change.
+    val agendaOf: (LocalDate) -> List<AgendaEntry> = remember(data, events, goals, hiddenCsv) {
+        val cache = HashMap<LocalDate, List<AgendaEntry>>()
+        val lookup: (LocalDate) -> List<AgendaEntry> = { day ->
+            cache.getOrPut(day) {
+                val d = data
+                if (d == null) emptyList() else agendaFor(day, d, events, goals).filter { it.kind.name !in hiddenKinds }
+            }
+        }
+        lookup
+    }
+    val entries = agendaOf(selected)
 
-    fun openAdd(event: Boolean) {
+    fun move(direction: Int) {
+        if (view == CalendarView.MONTH) {
+            selected = selected.plusMonths(direction.toLong())
+            return
+        }
+        val step = (if (view == CalendarView.SCHEDULE) 7 else view.span) * direction.toLong()
+        anchor = start.plusDays(step)
+        selected = selected.plusDays(step)
+    }
+
+    /** Opens the form for a new event or to-do. A press and hold on the calendar passes the day and the half hour it was on. */
+    fun openAdd(event: Boolean, forDate: LocalDate = selected, at: LocalTime? = null) {
         if (editingId != null) {
-            title = ""; notes = ""; time = ""; custom = ""; category = "Event"; repeat = EventRepeat.NONE; remind = null; subjectId = null
+            title = ""; notes = ""; time = ""; endTime = ""; custom = ""; category = "Event"; repeat = EventRepeat.NONE; remind = null; subjectId = null
         }
         editingId = null
         isEvent = event
-        date = selected
+        date = forDate
+        if (at != null) {
+            time = "%02d:%02d".format(at.hour, at.minute)
+            endTime = if (at.hour < 23) "%02d:%02d".format(at.hour + 1, at.minute) else ""
+        }
         sheet = 1
     }
 
-    val canSave = title.isNotBlank() && (!isEvent || time.isBlank() || parseTimeInput(time) != null)
+    val startParsed = parseTimeInput(time)
+    val endParsed = parseTimeInput(endTime)
+    val endOk = endTime.isBlank() || (startParsed != null && endParsed != null && endParsed.isAfter(startParsed))
+    val canSave = title.isNotBlank() && (!isEvent || ((time.isBlank() || startParsed != null) && endOk))
 
     /** Saves the form as a new event or to-do, or as the changes to the event being edited. The button and the keyboard's Done both use it. */
     fun saveForm() {
         if (isEvent) {
             val event = EventEntity(
-                title = title.trim(), date = date, startTime = parseTimeInput(time),
+                title = title.trim(), date = date, startTime = parseTimeInput(time), endTime = if (time.isBlank()) null else parseTimeInput(endTime),
                 category = custom.trim().ifBlank { category }.take(30), notes = notes.trim().ifBlank { null },
                 subjectId = subjectId, repeat = repeat, remindMinutes = remind,
             )
             val old = events.firstOrNull { it.id == editingId }
             if (old != null) {
-                scope.launch { container.database.eventDao().update(event.copy(id = old.id, endTime = old.endTime, createdAt = old.createdAt)) }
+                scope.launch { container.database.eventDao().update(event.copy(id = old.id, createdAt = old.createdAt)) }
             } else {
                 scope.launch { container.database.eventDao().insert(event) }
             }
@@ -185,7 +240,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             }
         }
         selected = date
-        title = ""; notes = ""; time = ""; custom = ""
+        title = ""; notes = ""; time = ""; endTime = ""; custom = ""
         editingId = null
         sheet = 0
     }
@@ -216,6 +271,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         title = e.title
         date = e.date
         time = e.startTime?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
+        endTime = e.endTime?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
         if (e.category in EventCategories) { category = e.category; custom = "" } else { category = "Event"; custom = e.category }
         notes = e.notes.orEmpty()
         repeat = e.repeat
@@ -230,6 +286,37 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             AnimatedPopup(sheet.takeIf { it != 0 }) { step ->
                 if (step == 2) {
                     DatePickerPopup(initial = date, onPicked = { date = it; sheet = 1 }, onDismiss = { sheet = 1 })
+                } else if (step == 3 && detail != null) {
+                    val entry = detail!!
+                    EntryDetail(
+                        entry = entry,
+                        onClose = { sheet = 0 },
+                        onEdit = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) }; Unit } },
+                        onToggle = entry.goalId?.let { id -> { goals.firstOrNull { it.id == id }?.let { g -> toggleGoal(g); sheet = 0 }; Unit } },
+                        onMark = entry.subjectId?.takeIf { entry.kind == AgendaKind.LECTURE }?.let { sid ->
+                            { status: AttendanceStatus ->
+                                scope.launch { container.calendarRepository.setAttendance(sid, entry.date, status) }
+                                skywa1ker404.absencium.ui.components.ToastBus.show("Marked ${status.shortWord().lowercase()}.")
+                                sheet = 0
+                            }
+                        },
+                        onPlan = if (entry.kind == AgendaKind.EXAM || entry.kind == AgendaKind.LECTURE || entry.kind == AgendaKind.EVENT) ({
+                            aiBusy = true
+                            detailMessage = null
+                            scope.launch {
+                                val result = container.aiTasks.run(
+                                    "Plan for ${entry.title}",
+                                    "Plan the preparation for \"${entry.title}\" on ${entry.date} (${entry.detail}). Use app_overview, list_exams, get_syllabus and list_study_goals first so nothing repeats. " +
+                                        "Add at most 5 to-dos with add_study_goal, each with a short title, the right subject and a date before ${entry.date} (not before ${today}).",
+                                    tools = setOf("app_overview", "list_exams", "get_syllabus", "list_study_goals", "add_study_goal"),
+                                )
+                                detailMessage = result.error ?: "Done. The new to-dos are in the list."
+                                aiBusy = false
+                            }
+                        }) else null,
+                        busy = aiBusy,
+                        message = detailMessage,
+                    )
                 } else {
                     PopupShell(onDismissRequest = { sheet = 0 }, scrollable = false) {
                     PopupBody(title = if (editingId != null) "Edit event" else "New", onClose = { sheet = 0 }) {
@@ -261,6 +348,12 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                     value = time, onValueChange = { time = it }, label = { Text("Time (optional, like 14:30)") }, singleLine = true,
                                     isError = time.isNotBlank() && parseTimeInput(time) == null, modifier = Modifier.fillMaxWidth(),
                                 )
+                                if (time.isNotBlank()) {
+                                    AppTextField(
+                                        value = endTime, onValueChange = { endTime = it }, label = { Text("Ends (optional, after the start)") }, singleLine = true,
+                                        isError = !endOk, modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     EventCategories.forEach { c -> ExpressiveChip(selected = category == c && custom.isBlank(), onClick = { category = c; custom = "" }, label = { Text(c) }) }
                                 }
@@ -318,7 +411,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                                             scope.launch { container.database.eventDao().delete(old.id) }
                                             container.undoBus.offer("Deleted \"${old.title}\"") { container.database.eventDao().insert(old) }
                                         }
-                                        title = ""; notes = ""; time = ""; custom = ""
+                                        title = ""; notes = ""; time = ""; endTime = ""; custom = ""
                                         editingId = null
                                         sheet = 0
                                     },
@@ -355,13 +448,6 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             ) { Icon(AppIcons.Add, contentDescription = null, tint = colors.onPrimary) }
         }
 
-        // The week strip.
-        Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            days.forEach { day ->
-                DayCapsule(day, selected = day == selected, isToday = day == today, items = agendas[day]?.size ?: 0) { selected = day }
-            }
-        }
-
         // Schedule or to-do.
         val openGoals = goals.count { !it.done }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -370,36 +456,98 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         }
 
         if (tab == 0) {
-            if (entries.isEmpty()) {
-                AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), container = hueFor(2).container) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        ShapeBadge(AppIcons.CalendarMonth, BadgeShape.FLOWER, hueFor(2), size = 56.dp)
-                        Column {
-                            Text("Nothing planned", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = hueFor(2).onContainer)
-                            Text("Tap + to add an event or a to-do for this day.", style = MaterialTheme.typography.bodySmall, color = hueFor(2).onContainer.copy(alpha = 0.8f))
+            // How to look at it: Schedule, Day, 3 days, Week or Month.
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CalendarView.entries.forEach { option ->
+                    ExpressiveChip(selected = view == option, onClick = { viewName = option.name; anchor = selected }, label = { Text(option.label) })
+                }
+            }
+            // What to show, as the calendar list does in Google Calendar: each kind can be switched off.
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(AgendaKind.LECTURE to "Lectures", AgendaKind.EXAM to "Exams", AgendaKind.EVENT to "Events", AgendaKind.TODO to "To-dos", AgendaKind.HOLIDAY to "Holidays").forEach { (kind, label) ->
+                    ExpressiveChip(
+                        selected = kind.name !in hiddenKinds,
+                        onClick = { hiddenCsv = (if (kind.name in hiddenKinds) hiddenKinds - kind.name else hiddenKinds + kind.name).joinToString(",") },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            // Say it in words and Absencium AI adds it (events with a time, or a to-do).
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppTextField(
+                    value = aiText, onValueChange = { aiText = it },
+                    label = { Text("Ask AI to add: \"dentist Friday 4 pm\"") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                PillButton(
+                    text = "Add", compact = true, loading = aiBusy, enabled = !aiBusy && aiText.isNotBlank(),
+                    onClick = {
+                        val asked = aiText.trim()
+                        aiBusy = true
+                        calendarMessage = null
+                        scope.launch {
+                            val result = container.aiTasks.run(
+                                "Add to calendar",
+                                "Today is $today (${today.dayOfWeek}). The student wrote: \"$asked\". Check list_events and list_study_goals first so nothing is added twice. " +
+                                    "Then add it with add_event (a date, a start time HH:mm and end_time HH:mm when a time or length is given, repeat when it repeats) " +
+                                    "or with add_study_goal when it is a to-do without a time. Answer in one short line saying what you added.",
+                                tools = setOf("add_event", "add_study_goal", "list_events", "list_study_goals", "list_exams", "app_overview"),
+                            )
+                            calendarMessage = result.error ?: "Done. It is on the calendar."
+                            if (result.error == null) aiText = ""
+                            aiBusy = false
                         }
-                    }
-                }
+                    },
+                )
             }
-            val now = AppClock.now().toLocalTime()
-            val showNow = selected == today && entries.any { it.start != null }
-            val nowIndex = if (showNow) (entries.indexOfFirst { it.start != null && it.start.isAfter(now) }.takeIf { it >= 0 } ?: entries.size) else -1
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
-                entries.forEachIndexed { index, entry ->
-                    if (index == nowIndex) NowMarker()
-                    TimelineRow(
-                        entry, delayMs = (index * 50).coerceAtMost(300),
-                        onOpen = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) } } },
-                    ) {
-                        goals.firstOrNull { it.id == entry.goalId }?.let { g -> toggleGoal(g) }
-                    }
-                }
-                if (nowIndex == entries.size && showNow) NowMarker()
-            }
+            calendarMessage?.let { HintText(it, modifier = Modifier.padding(top = 4.dp)) }
+
+            CalendarSurface(
+                view = view,
+                start = start,
+                selected = selected,
+                now = clock,
+                agendaOf = agendaOf,
+                onPrevious = { move(-1) },
+                onNext = { move(1) },
+                onToday = { selected = today; anchor = today },
+                onSelect = { selected = it },
+                onOpen = { entry -> detail = entry; detailMessage = null; sheet = 3 },
+                onCreate = { day, at -> openAdd(true, day, at) },
+            )
             if (notificationsBlocked) {
                 skywa1ker404.absencium.ui.components.PermissionDeniedCard("Notifications are blocked, so event reminders cannot show. Allow them in the phone's app settings.", modifier = Modifier.padding(top = 8.dp))
             }
-            if (entries.any { it.kind == AgendaKind.EVENT }) HintText("Tap an event to change or delete it.")
+            // Month shows only a few words per day, so the chosen day is listed in full underneath.
+            if (view == CalendarView.MONTH) {
+                Text(
+                    selected.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp),
+                )
+                if (entries.isEmpty()) {
+                    AppCard(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), container = hueFor(2).container) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            ShapeBadge(AppIcons.CalendarMonth, BadgeShape.FLOWER, hueFor(2), size = 56.dp)
+                            Column {
+                                Text("Nothing planned", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = hueFor(2).onContainer)
+                                Text("Tap + or press and hold a day to add something.", style = MaterialTheme.typography.bodySmall, color = hueFor(2).onContainer.copy(alpha = 0.8f))
+                            }
+                        }
+                    }
+                }
+                val nowTime = clock.toLocalTime()
+                val showNow = selected == today && entries.any { it.start != null }
+                val nowIndex = if (showNow) (entries.indexOfFirst { it.start != null && it.start.isAfter(nowTime) }.takeIf { it >= 0 } ?: entries.size) else -1
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    entries.forEachIndexed { index, entry ->
+                        if (index == nowIndex) NowMarker()
+                        TimelineRow(entry, delayMs = (index * 50).coerceAtMost(300), onOpen = { detail = entry; detailMessage = null; sheet = 3 }) {
+                            goals.firstOrNull { it.id == entry.goalId }?.let { g -> toggleGoal(g) }
+                        }
+                    }
+                    if (nowIndex == entries.size && showNow) NowMarker()
+                }
+            }
         } else {
             val done = goals.count { it.done }
             val progressHue = hueFor(0)
@@ -488,35 +636,42 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     }
 }
 
+/** One entry in full: when it is, what it is, and what can be done with it (edit, tick off, mark attendance, plan with AI). */
 @Composable
-private fun DayCapsule(date: LocalDate, selected: Boolean, isToday: Boolean, items: Int, onClick: () -> Unit) {
-    val q = LocalQuality.current
+private fun EntryDetail(
+    entry: AgendaEntry,
+    onClose: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onToggle: (() -> Unit)?,
+    onMark: ((AttendanceStatus) -> Unit)?,
+    onPlan: (() -> Unit)?,
+    busy: Boolean,
+    message: String?,
+) {
     val colors = MaterialTheme.colorScheme
-    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else if (selected) 1.04f else 1f,
-        animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "dayScale",
-    )
-    val container by animateColorAsState(if (selected) colors.primaryContainer else colors.surfaceContainerLow, q.spring(), label = "dayBg")
-    val circle by animateColorAsState(if (selected) colors.primary else if (isToday) colors.secondaryContainer else colors.surfaceContainerHighest, q.spring(), label = "dayCircle")
-    Column(
-        modifier = Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .width(54.dp).height(92.dp)
-            .clip(RoundedCornerShape(30.dp))
-            .background(container)
-            .then(if (selected) Modifier.border(2.dp, colors.primary, RoundedCornerShape(30.dp)) else Modifier)
-            .clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = MaterialTheme.typography.labelLarge, color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant)
-        Box(modifier = Modifier.size(36.dp).pillBackground(circle), contentAlignment = Alignment.Center) {
-            Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (selected) colors.onPrimary else colors.onSurface)
+    val whenLine = entry.date.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault())) + when {
+        entry.start == null -> " \u00b7 All day"
+        entry.end != null -> " \u00b7 ${entry.start.hm()} to ${entry.end.hm()}"
+        else -> " \u00b7 ${entry.start.hm()}"
+    }
+    PopupShell(onDismissRequest = onClose, scrollable = false) {
+        PopupBody(title = entry.title, onClose = onClose) {
+            Column(modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(whenLine, style = MaterialTheme.typography.bodyLarge)
+                if (entry.detail.isNotBlank()) Text(entry.detail, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                entry.attendance?.let { Text("Marked ${it.shortWord().lowercase()}", style = MaterialTheme.typography.bodyMedium, color = colors.primary) }
+                if (onMark != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PillButton(text = "Present", tonal = entry.attendance != AttendanceStatus.PRESENT, compact = true, onClick = { onMark(AttendanceStatus.PRESENT) })
+                        PillButton(text = "Absent", tonal = entry.attendance != AttendanceStatus.ABSENT, compact = true, onClick = { onMark(AttendanceStatus.ABSENT) })
+                    }
+                }
+                if (onToggle != null) PillButton(text = if (entry.done) "Mark not done" else "Mark done", onClick = onToggle)
+                if (onEdit != null) PillButton(text = "Edit", tonal = true, onClick = onEdit)
+                if (onPlan != null) PillButton(text = "Plan with AI", tonal = true, loading = busy, enabled = !busy, onClick = onPlan)
+                message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+            }
         }
-        Box(modifier = Modifier.size(6.dp).pillBackground(if (items > 0) (if (selected) colors.primary else colors.tertiary) else androidx.compose.ui.graphics.Color.Transparent))
     }
 }
 
@@ -530,7 +685,7 @@ private fun NowMarker() {
 }
 
 @Composable
-private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onOpen: (() -> Unit)?, onToggle: () -> Unit) {
+private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onOpen: () -> Unit, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val hue = kindHue(entry.kind)
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).bounceIn(delayMs), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -544,7 +699,7 @@ private fun TimelineRow(entry: AgendaEntry, delayMs: Int, onOpen: (() -> Unit)?,
         }
         AppCard(
             modifier = Modifier.weight(1f), container = hue.container,
-            onClick = when (entry.kind) { AgendaKind.TODO -> onToggle; AgendaKind.EVENT -> onOpen; else -> null },
+            onClick = when (entry.kind) { AgendaKind.TODO -> onToggle; else -> onOpen },
             shape = MaterialTheme.shapes.extraLarge,
         ) {
             Box(modifier = Modifier.fillMaxWidth().then(if (entry.kind == AgendaKind.HOLIDAY) Modifier.clip(MaterialTheme.shapes.medium).drawBehind { drawHatch(hue.accent.copy(alpha = 0.25f)) } else Modifier)) {

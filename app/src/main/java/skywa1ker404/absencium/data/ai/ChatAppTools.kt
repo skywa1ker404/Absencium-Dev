@@ -486,14 +486,16 @@ ${NotePrompts.EDITOR}
             dao.update(goal.copy(done = a.str("done")?.equals("false", ignoreCase = true) != true))
             ok("Updated the goal.")
         },
-        write("add_event", "Adds an event the student sets themselves (assignment due, test, meeting, birthday, trip, or any label) to Upcoming.", mapOf("title" to text("Title"), "date" to text("Day YYYY-MM-DD"), "time" to text("Start time HH:mm, optional"), "category" to text("Assignment, Test, Event, Meeting, Birthday, Trip, or the student's own word"), "repeat" to text("NONE, DAILY, WEEKLY or MONTHLY"), "remind_minutes" to num("Minutes before to remind, optional"), "subject" to text("Subject name, optional"), "notes" to text("Notes, optional")), required = listOf("title", "date"), needsApproval = false) { a ->
+        write("add_event", "Adds an event the student sets themselves (assignment due, test, meeting, birthday, trip, or any label) to Upcoming.", mapOf("title" to text("Title"), "date" to text("Day YYYY-MM-DD"), "time" to text("Start time HH:mm, optional"), "end_time" to text("End time HH:mm, optional, after the start"), "category" to text("Assignment, Test, Event, Meeting, Birthday, Trip, or the student's own word"), "repeat" to text("NONE, DAILY, WEEKLY or MONTHLY"), "remind_minutes" to num("Minutes before to remind, optional"), "subject" to text("Subject name, optional"), "notes" to text("Notes, optional")), required = listOf("title", "date"), needsApproval = false) { a ->
             val day = date(a.req("date")) ?: return@write fail("The date must be YYYY-MM-DD.")
             val at = a.str("time")?.let { skywa1ker404.absencium.domain.parseTimeInput(it) ?: return@write fail("The time must be HH:mm.") }
+            val until = a.str("end_time")?.let { skywa1ker404.absencium.domain.parseTimeInput(it) ?: return@write fail("The end time must be HH:mm.") }
+            if (until != null && (at == null || !until.isAfter(at))) return@write fail("The end time needs a start time and must be after it.")
             val s = a.str("subject")?.let { subject(it) ?: return@write missing(it) }
             val repeat = a.str("repeat")?.let { r -> skywa1ker404.absencium.data.db.EventRepeat.entries.firstOrNull { it.name.equals(r, ignoreCase = true) } ?: return@write fail("repeat must be NONE, DAILY, WEEKLY or MONTHLY.") } ?: skywa1ker404.absencium.data.db.EventRepeat.NONE
             val id = container.database.eventDao().insert(
                 skywa1ker404.absencium.data.db.EventEntity(
-                    title = a.req("title").take(120), date = day, startTime = at, category = (a.str("category") ?: "Event").take(30), notes = a.str("notes")?.take(500),
+                    title = a.req("title").take(120), date = day, startTime = at, endTime = until, category = (a.str("category") ?: "Event").take(30), notes = a.str("notes")?.take(500),
                     subjectId = s?.id, repeat = repeat, remindMinutes = a.long("remind_minutes")?.toInt()?.coerceIn(0, 10080),
                 ),
             )
