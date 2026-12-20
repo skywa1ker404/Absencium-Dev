@@ -349,3 +349,5 @@ working on it
 - Changed (171226, Batch 56): the live preview on Appearance is a glass pane in Liquid Glass.
 - Added (191226, Batch 57, CI green 856ee06): Calendar views like Google Calendar: Schedule, Day, 3 days, Week (time grid with a now-line) and Month, with a switcher.
 - Fixed (191226, Batch 57): text fields and dropdowns kept pixel corners after switching to Liquid Glass.
+- Changed (201226, Batch 58, CI green 0151d1a): the Google-style calendar moved from Attendance to My Calendar (Schedule, Day, 3 days, Week, Month; lectures, exams, holidays, events and to-dos together; add by pressing and holding; details with attendance marks and Plan with AI; Ask AI to add). Attendance calendar is as before.
+- Added (201226, Batch 58): the debug log says how the last run of the app ended, so a restart with no crash can be told apart (native crash, memory, not responding).
