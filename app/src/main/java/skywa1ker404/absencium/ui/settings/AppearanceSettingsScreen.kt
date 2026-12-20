@@ -537,7 +537,9 @@ fun ColorEngineChoices(
         }
     }
     if (showCustom && onCustomColors != null) {
-        CustomColorsPopup(stored = settings.customColors, isDark = isDark, onApply = { onCustomColors(it); showCustom = false }, onDismiss = { showCustom = false })
+        skywa1ker404.absencium.ui.components.FloatingPopupHost(onDismiss = { showCustom = false }) {
+            CustomColorsPopup(stored = settings.customColors, isDark = isDark, onApply = { onCustomColors(it); showCustom = false }, onDismiss = { showCustom = false })
+        }
     }
     if (showGlass) {
         val glassHelper = when {

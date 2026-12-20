@@ -376,8 +376,8 @@ fun Modifier.pageHeaderGlass(background: Color, top: Float = 1f, mid: Float = 1f
                 // A light veil of the page colour keeps the title readable when text scrolls up under it (the blur alone can leave it crisp).
                 drawRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to background.copy(alpha = 0.6f),
-                        1f to background.copy(alpha = 0.15f),
+                        0f to background.copy(alpha = 0.9f),
+                        1f to background.copy(alpha = 0.4f),
                     ),
                 )
                 drawRect(

@@ -112,6 +112,8 @@ fun AppCard(
         animationSpec = q.spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "cardPress",
     )
+    // A tile with its own colour keeps more of it under Liquid Glass, so its text stays readable over a bright part of the wallpaper.
+    val tintedTile = container != null
     val container by animateColorAsState(
         targetValue = when {
             // A chosen card is tinted toward the theme's accent container instead of being outlined.
@@ -155,7 +157,7 @@ fun AppCard(
             // Liquid Glass: the card is a pane of glass over the wallpaper, tinted with its own tonal colour.
             .then(
                 when {
-                    cardBackdrop != null -> Modifier.glassSurface(cardBackdrop, cardShape, container)
+                    cardBackdrop != null -> Modifier.glassSurface(cardBackdrop, cardShape, container, if (tintedTile) 0.82f else 0.42f)
                     // In a frosted popup the card is a see-through tinted pane, so the popup's glass shows through it.
                     LocalFrostedPopup.current -> Modifier.flatPane(cardShape, container, 0.4f)
                     else -> Modifier

@@ -39,6 +39,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -172,6 +177,26 @@ fun PopupShell(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Opens a [PopupShell] popup from inside content that scrolls (a section of a settings page). A [PopupShell] is laid out in its own
+ * parent, and inside a scrolling column that parent has no height limit, so its scroll measured an infinite height and the app crashed.
+ * Here it gets a window of its own, which is always the size of the screen. The window is not blurred behind (no backdrop there).
+ */
+@Composable
+fun FloatingPopupHost(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        // The popup draws its own dimming, so the window adds none.
+        val view = LocalView.current
+        SideEffect { (view.parent as? DialogWindowProvider)?.window?.setDimAmount(0f) }
+        CompositionLocalProvider(LocalBackdrop provides null, LocalCardBackdrop provides null) {
+            Box(modifier = Modifier.fillMaxSize()) { content() }
         }
     }
 }

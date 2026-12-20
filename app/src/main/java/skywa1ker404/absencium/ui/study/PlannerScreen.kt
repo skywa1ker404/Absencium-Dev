@@ -476,7 +476,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
                     value = aiText, onValueChange = { aiText = it },
-                    label = { Text("Ask AI to add: \"dentist Friday 4 pm\"") }, singleLine = true,
+                    label = { Text("Ask AI to add an event") }, singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
                 PillButton(

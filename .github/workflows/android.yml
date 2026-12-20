@@ -127,11 +127,30 @@ jobs:
       - name: Verify the APK (application ID, certificate, ABIs, checksum)
         run: bash .github/scripts/verify_apk.sh app/build/outputs/apk/release/app-release.apk skywa1ker404.absencium.dev | tee apk-report.txt
 
-      - name: Upload optimised APK
-        uses: actions/upload-artifact@v4
+      # Each file is its own artifact, uploaded as it is (archive: false), so it downloads without a zip. The artifact is named
+      # after the file. The R8 mapping turns an obfuscated crash trace from the debug log back into real class and method names.
+      - name: Name the files
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk absencium-dev.apk
+          cp app/build/outputs/mapping/release/mapping.txt absencium-dev-mapping.txt
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
         with:
-          name: absencium-dev-optimized-apk
-          path: |
-            app/build/outputs/apk/release/app-release.apk
-            apk-report.txt
+          path: absencium-dev.apk
+          archive: false
           if-no-files-found: error
+
+      - name: Upload the APK report
+        uses: actions/upload-artifact@v7
+        with:
+          path: apk-report.txt
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload the R8 mapping
+        uses: actions/upload-artifact@v7
+        with:
+          path: absencium-dev-mapping.txt
+          archive: false
+          if-no-files-found: warn
