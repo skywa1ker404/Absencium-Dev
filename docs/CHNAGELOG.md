@@ -351,3 +351,5 @@ working on it
 - Fixed (191226, Batch 57): text fields and dropdowns kept pixel corners after switching to Liquid Glass.
 - Changed (201226, Batch 58, CI green 0151d1a): the Google-style calendar moved from Attendance to My Calendar (Schedule, Day, 3 days, Week, Month; lectures, exams, holidays, events and to-dos together; add by pressing and holding; details with attendance marks and Plan with AI; Ask AI to add). Attendance calendar is as before.
 - Added (201226, Batch 58): the debug log says how the last run of the app ended, so a restart with no crash can be told apart (native crash, memory, not responding).
+- Fixed (201226, Batch 59, CI green 7550364): Custom colours crashed the app (a popup inside a scrolling page); Liquid Glass tiles and the page header are easier to read.
+- Changed (201226, Batch 59): CI uploads the APK, its report and the R8 mapping as plain files, not zips.
