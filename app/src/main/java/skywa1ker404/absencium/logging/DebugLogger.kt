@@ -96,6 +96,47 @@ object DebugLogger {
         writeSessionHeader(application)
         installCrashHandler()
         application.registerActivityLifecycleCallbacks(LifecycleLogger)
+        logPreviousExit(application)
+    }
+
+    /**
+     * Writes how the last run of the app ended. The crash handler above only sees crashes in Kotlin or Java code; a native crash, a
+     * kill for memory, a stuck screen (ANR) or a signal ends the app with no line in this log, so Android is asked instead (Android 11 and newer).
+     */
+    private fun logPreviousExit(application: Application) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        try {
+            val prefs = application.getSharedPreferences("debug_log", Context.MODE_PRIVATE)
+            val seen = prefs.getLong("last_exit_logged", 0L)
+            val manager = application.getSystemService(android.app.ActivityManager::class.java) ?: return
+            val exits = manager.getHistoricalProcessExitReasons(application.packageName, 0, 5).filter { it.timestamp > seen }
+            exits.sortedBy { it.timestamp }.forEach { info ->
+                val reason = when (info.reason) {
+                    android.app.ApplicationExitInfo.REASON_CRASH -> "CRASH (Java or Kotlin)"
+                    android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "NATIVE CRASH"
+                    android.app.ApplicationExitInfo.REASON_ANR -> "ANR (not responding)"
+                    android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "KILLED FOR MEMORY"
+                    android.app.ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED"
+                    android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "EXITED BY ITSELF"
+                    android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "STOPPED BY THE USER"
+                    android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "STOPPED BY THE USER (settings)"
+                    android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY DIED"
+                    android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "PERMISSION CHANGED"
+                    android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE RESOURCE USE"
+                    android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION FAILURE"
+                    android.app.ApplicationExitInfo.REASON_OTHER -> "OTHER"
+                    else -> "UNKNOWN (${info.reason})"
+                }
+                w(
+                    "Exit",
+                    "Previous run ended: $reason at ${timestampFormat.synchronizedFormat(Date(info.timestamp))}, " +
+                        "status ${info.status}, importance ${info.importance}, ${info.description.orEmpty()}",
+                )
+            }
+            exits.maxOfOrNull { it.timestamp }?.let { prefs.edit().putLong("last_exit_logged", it).apply() }
+        } catch (e: Exception) {
+            w("Exit", "Could not read how the last run ended", e)
+        }
     }
 
     fun d(tag: String, message: String, throwable: Throwable? = null) = log("DEBUG", tag, message, throwable)
