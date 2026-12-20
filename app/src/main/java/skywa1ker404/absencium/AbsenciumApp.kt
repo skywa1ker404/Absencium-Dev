@@ -34,12 +34,6 @@ class AbsenciumApp : Application() {
     lateinit var container: AppContainer
         private set
 
-    /** Low memory is one reason the app can be closed behind the student's back; the log says when the phone asked for memory back. */
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) DebugLogger.w("Memory", "The phone asked the app to free memory (level $level)")
-    }
-
     override fun onCreate() {
         super.onCreate()
         // The logger comes first so everything after it, including crashes, is captured.
