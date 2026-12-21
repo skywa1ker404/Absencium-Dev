@@ -67,11 +67,17 @@ class SettingsRepository(context: Context) {
 
     suspend fun setProfileAvatar(fileName: String) = write(Keys.PROFILE_AVATAR, fileName)
 
-    suspend fun setThemeMode(value: ThemeMode) = write(Keys.THEME_MODE, value.name)
+    suspend fun setThemeMode(value: ThemeMode) {
+        DebugLogger.i("Theme", "Mode set to ${value.name}")
+        write(Keys.THEME_MODE, value.name)
+    }
 
     suspend fun setMarksScale(value: skywa1ker404.absencium.data.settings.MarksScale) = write(Keys.MARKS_SCALE, value.name)
 
-    suspend fun setColorEngine(value: ColorEngine) = write(Keys.COLOR_ENGINE, value.name)
+    suspend fun setColorEngine(value: ColorEngine) {
+        DebugLogger.i("Theme", "Colour engine set to ${value.name}")
+        write(Keys.COLOR_ENGINE, value.name)
+    }
 
     /** Picking a preset also switches the engine to Presets, in one write, so the theme changes at once. */
     suspend fun setThemePreset(value: ThemePreset) {
@@ -87,6 +93,7 @@ class SettingsRepository(context: Context) {
 
     /** One look at a time; the old Liquid Glass switch is kept in step so older backups and code read the same thing. */
     suspend fun setAppStyle(value: AppStyle) {
+        DebugLogger.i("Theme", "Style set to ${value.name}")
         dataStore.edit {
             it[Keys.APP_STYLE] = value.name
             it[Keys.LIQUID_GLASS] = value == AppStyle.LIQUID_GLASS

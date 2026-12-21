@@ -19,6 +19,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -223,6 +224,14 @@ fun AbsenciumTheme(
     val engine = effectiveColorEngine(settings.colorEngine)
     // Read by the app's shape functions (AppShapes.kt) before anything below is composed.
     StyleFlags.pixelated = settings.appStyle == AppStyle.PIXELATED
+    // Breadcrumbs for the debug log: if the app dies after a style change, the last of these says how far it got (building the theme,
+    // having it committed, or only failing later while drawing).
+    remember(settings.appStyle, isDark, settings.themePreset, settings.colorEngine) {
+        skywa1ker404.absencium.logging.DebugLogger.i("Theme", "Building the theme: style=${settings.appStyle} dark=$isDark engine=${settings.colorEngine}")
+    }
+    LaunchedEffect(settings.appStyle, isDark, settings.themePreset, settings.colorEngine) {
+        skywa1ker404.absencium.logging.DebugLogger.i("Theme", "Theme committed: style=${settings.appStyle}")
+    }
 
     // Reduced motion follows the app setting or Android's "Remove animations" (animator scale 0).
     val systemAnimationsOff = remember(context) {
