@@ -354,3 +354,4 @@ working on it
 - Fixed (201226, Batch 59, CI green 7550364): Custom colours crashed the app (a popup inside a scrolling page); Liquid Glass tiles and the page header are easier to read.
 - Changed (201226, Batch 59): CI uploads the APK, its report and the R8 mapping as plain files, not zips.
 - Added (211226, Batch 60, CI green e708e37): My Calendar has a Year view, go to a date (tap the title) and search; to-dos can be edited and deleted from their details.
+- Changed (211226, Batch 61, CI green afae3b1): calmer Liquid Glass wallpaper, readable tile text under glass, simpler Study page with a 3-dot menu.
