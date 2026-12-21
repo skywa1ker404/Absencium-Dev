@@ -81,6 +81,11 @@ import skywa1ker404.absencium.ui.components.AppCard
 import skywa1ker404.absencium.ui.components.AppTextField
 import skywa1ker404.absencium.ui.components.DatePickerPopup
 import skywa1ker404.absencium.ui.components.ExpressiveChip
+import skywa1ker404.absencium.ui.components.AppMenuDivider
+import skywa1ker404.absencium.ui.components.AppMenuItem
+import skywa1ker404.absencium.ui.components.AppMenu
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import skywa1ker404.absencium.ui.components.Hue
 import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.PillButton
@@ -305,8 +310,32 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         sheet = 1
     }
 
+    var menuOpen by remember { mutableStateOf(false) }
     ScreenScaffold(
         title = "To-do & upcoming", onBack = { navigator.navigateUp() }, largeTitle = true,
+        // The view, search and the layers (lectures, exams, events, to-dos, holidays) live in the 3-dot menu, not as rows of chips.
+        actions = {
+            if (tab == 0) Box {
+                IconButton(onClick = { menuOpen = true }) { Icon(AppIcons.MoreVert, contentDescription = "More") }
+                AppMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, solid = true) {
+                    CalendarView.entries.forEach { option ->
+                        AppMenuItem(if (view == option) AppIcons.Check else AppIcons.CalendarMonth, option.label, { viewName = option.name; anchor = selected; menuOpen = false })
+                    }
+                    AppMenuDivider()
+                    AppMenuItem(AppIcons.Search, if (searching) "Close search" else "Search", { searching = !searching; if (!searching) searchText = ""; menuOpen = false })
+                    AppMenuItem(AppIcons.CalendarMonth, "Go to a date", { menuOpen = false; sheet = 4 })
+                    AppMenuDivider()
+                    listOf(AgendaKind.LECTURE to "Lectures", AgendaKind.EXAM to "Exams", AgendaKind.EVENT to "Events", AgendaKind.TODO to "To-dos", AgendaKind.HOLIDAY to "Holidays").forEach { (kind, label) ->
+                        val shown = kind.name !in hiddenKinds
+                        AppMenuItem(
+                            if (shown) AppIcons.Check else AppIcons.Close,
+                            if (shown) label else "$label (hidden)",
+                            { hiddenCsv = (if (shown) hiddenKinds + kind.name else hiddenKinds - kind.name).joinToString(",") },
+                        )
+                    }
+                }
+            }
+        },
         overlay = {
             AnimatedPopup(sheet.takeIf { it != 0 }) { step ->
                 if (step == 2) {
@@ -489,23 +518,6 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         }
 
         if (tab == 0) {
-            // How to look at it: Schedule, Day, 3 days, Week or Month.
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CalendarView.entries.forEach { option ->
-                    ExpressiveChip(selected = view == option, onClick = { viewName = option.name; anchor = selected }, label = { Text(option.label) })
-                }
-            }
-            // What to show, as the calendar list does in Google Calendar: each kind can be switched off.
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExpressiveChip(selected = searching, onClick = { searching = !searching; if (!searching) searchText = "" }, label = { Text("Search") })
-                listOf(AgendaKind.LECTURE to "Lectures", AgendaKind.EXAM to "Exams", AgendaKind.EVENT to "Events", AgendaKind.TODO to "To-dos", AgendaKind.HOLIDAY to "Holidays").forEach { (kind, label) ->
-                    ExpressiveChip(
-                        selected = kind.name !in hiddenKinds,
-                        onClick = { hiddenCsv = (if (kind.name in hiddenKinds) hiddenKinds - kind.name else hiddenKinds + kind.name).joinToString(",") },
-                        label = { Text(label) },
-                    )
-                }
-            }
             // Say it in words and Absencium AI adds it (events with a time, or a to-do).
             Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(

@@ -132,11 +132,37 @@ object DebugLogger {
                     "Previous run ended: $reason at ${timestampFormat.synchronizedFormat(Date(info.timestamp))}, " +
                         "status ${info.status}, importance ${info.importance}, ${info.description.orEmpty()}",
                 )
+                if (info.reason == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE || info.reason == android.app.ApplicationExitInfo.REASON_ANR) {
+                    nativeTraceSummary(info)?.let { w("Exit", "Trace: $it") }
+                }
             }
             exits.maxOfOrNull { it.timestamp }?.let { prefs.edit().putLong("last_exit_logged", it).apply() }
         } catch (e: Exception) {
             w("Exit", "Could not read how the last run ended", e)
         }
+    }
+
+    /**
+     * Android keeps the tombstone (native crash) or the thread dump (ANR) of the last run. It is a binary file, so only the readable
+     * words in it are kept (the signal, the library and the function names), enough to see where a native crash happened.
+     */
+    private fun nativeTraceSummary(info: android.app.ApplicationExitInfo): String? = try {
+        val bytes = info.traceInputStream?.use { it.readBytes() } ?: return null
+        val out = StringBuilder()
+        val word = StringBuilder()
+        fun flush() {
+            if (word.length >= 6) out.append(word).append(" | ")
+            word.setLength(0)
+        }
+        for (b in bytes) {
+            val c = b.toInt() and 0xFF
+            if (c in 0x20..0x7E) word.append(c.toChar()) else flush()
+            if (out.length > 3500) break
+        }
+        flush()
+        out.toString().take(3500).ifBlank { null }
+    } catch (e: Exception) {
+        null
     }
 
     fun d(tag: String, message: String, throwable: Throwable? = null) = log("DEBUG", tag, message, throwable)
