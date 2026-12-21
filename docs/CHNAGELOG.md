@@ -355,3 +355,4 @@ working on it
 - Changed (201226, Batch 59): CI uploads the APK, its report and the R8 mapping as plain files, not zips.
 - Added (211226, Batch 60, CI green e708e37): My Calendar has a Year view, go to a date (tap the title) and search; to-dos can be edited and deleted from their details.
 - Changed (211226, Batch 61, CI green afae3b1): calmer Liquid Glass wallpaper, readable tile text under glass, simpler Study page with a 3-dot menu.
+- Changed (211226, Batch 61, CI green afae3b1) and Batch 62 (CI green 2defefd): My Calendar view, search and layers moved into a 3-dot menu; the debug log adds the native trace of the last run.

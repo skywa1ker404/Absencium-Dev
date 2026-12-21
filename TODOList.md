@@ -10,7 +10,7 @@ Single source of truth for what is done, in progress, pending and planned (it al
 
 **Status words.** DONE means it compiled on CI (and is named with the commit). WAITING FOR CI means it is written and pushed but CI has not confirmed it. Nothing is marked DONE that has not compiled.
 
-Last updated: 211226 (Batch 61; last green build `afae3b1`, 211226). CI errors are read from the commit comment the workflow posts.
+Last updated: 211226 (Batch 62; last green build `2defefd`, 211226). CI errors are read from the commit comment the workflow posts.
 
 ---
 
@@ -339,6 +339,7 @@ Last updated: 211226 (Batch 61; last green build `afae3b1`, 211226). CI errors a
 - **Batch 53: editor, floating buttons, rename, privacy and feedback** (141226, Ci: 241bd7c; the first two runs hit a plugin-download error and a missing import in `AboutScreen.kt`, both fixed). "Ask AI to..." pill and joined tool groups in the editor; floating Back up (Storage) and Add samples (Test Lab); study material rename with Room migration 5 to 6 (`display_name` column; the stored file keeps its name); practical syllabus flag; About: Report a bug, Request a feature, hidden debug info; Offline mode; Quiet Mode.
 - **Batch 54: To-dos that repeat and remind** (141226, Ci: df2dd92). Room migration 6 to 7 (`repeat`, `remind_minutes` on Study_Goals_Table); reminders and the Done / Tomorrow notification buttons (`TodoActionReceiver`); smart filters, overdue banner, snooze menu; repeating to-dos make the next one when finished.
 - **Batch 55: Liquid Glass beyond the panel** (171226, Ci: ba895ef). New `ui/components/LiquidGlass.kt` (`liquidPress`, `glassBead`, `GlassSwitch`, `GlassSliderVisual`); the chat gets the same through a new host hook `HubStyle.glassPress`; directional edge and sheen in `flatPane`; drifting wallpaper in `GlassWallpaper`.
+- **Batch 62: My Calendar 3-dot menu, native-crash trace in the debug log** (211226, Ci: 2defefd). The view (Schedule to Year), Search, Go to a date and the layer switches (lectures, exams, events, to-dos, holidays) moved from rows of chips into the 3-dot menu; the debug log adds the readable words of the last run's native trace (`Exit: Trace:`). To check on a device.
 - **Batch 61: Liquid Glass wallpaper and tile legibility, simpler Study page** (211226, Ci: afae3b1). The glass wallpaper is calmer (colours pulled toward the page, lower peaks, no bright patch); under glass, tinted tiles use the surface text colour so no tile text is invisible (Vault folders, Settings tiles); `ScreenScaffold` has an `actions` slot; Study has Timers as chips, three tools, and a 3-dot menu (timers, Attendance insights, Export & share). To check on a device. **Next:** 3-dot menus on the other screens, Settings large-title gap.
 - **Batch 60: My Calendar, more of Google Calendar** (211226, Ci: e708e37). Year view (12 mini months, tap one to open it); tap the title to go to a date; search across events, to-dos, exams and holidays; to-dos can be edited and deleted from their details and the form. To check on a device.
 - **Batch 59: Custom colours crash fixed, glass legibility, plain-file CI artifacts** (201226, Ci: 7550364). `FloatingPopupHost` in `PopupShell.kt`; tinted tiles keep 82% of their colour under Liquid Glass and the page header veil is denser (text no longer shows through the title); CI uploads `absencium-dev.apk`, `apk-report.txt` and `absencium-dev-mapping.txt` as plain unzipped files (`actions/upload-artifact@v7`, `archive: false`); the AI line on My Calendar has a shorter label (the dot font drew the colon wrongly).
@@ -349,6 +350,7 @@ Last updated: 211226 (Batch 61; last green build `afae3b1`, 211226). CI errors a
 ## Partially Complete
 
 - **Fixed, to check on a device (Batch 59, reported 171226):** choosing Custom colours crashed the app (also the "app reopens when I change theme" report). The debug log showed `IllegalStateException: Vertically scrollable component was measured with an infinity maximum height`: the popup sat inside the Appearance page's scroll. It now opens through `FloatingPopupHost` (its own window).
+- **Open bug (reported 211226):** the app restarts when the style changes to or from Liquid Glass; no Java crash in the log. Started after the Batch 55/56 glass overhaul. Needs the `Exit:` and `Theme:` lines from a log copied after the restart (Batch 62 build); to test whether the lens is the cause, set Visual quality below Quality and switch style.
 
 - **Liquid Glass (19.1):** press / drag squash and highlight on floating buttons, toggles and sliders; calmer inner tiles in popups; dialogs, menus and pickers that ignore "Apply frosted glass on other elements". Postponed behind the AI and screen work.
 - **Material 3 Expressive (19.3):** the developer.android.com guide pages and the m3.material.io blog could not be read from this workspace; waits for pasted text. Components already in use are listed in `docs/ui overhaul/M3E_RESEARCH.md`.
