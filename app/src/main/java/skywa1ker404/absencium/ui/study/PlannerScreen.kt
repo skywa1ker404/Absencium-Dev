@@ -93,6 +93,7 @@ import skywa1ker404.absencium.ui.icons.AppIcons
 import skywa1ker404.absencium.ui.theme.LocalQuality
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -133,6 +134,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     var detail by remember { mutableStateOf<AgendaEntry?>(null) }
     var detailMessage by remember { mutableStateOf<String?>(null) }
     var aiText by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var searchText by rememberSaveable { mutableStateOf("") }
     var calendarMessage by remember { mutableStateOf<String?>(null) }
     var clock by remember { mutableStateOf(AppClock.now()) }
     LaunchedEffect(Unit) {
@@ -169,6 +172,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     val start = when (view) {
         CalendarView.WEEK -> WeekStart.startOf(selected)
         CalendarView.MONTH -> selected.withDayOfMonth(1)
+        CalendarView.YEAR -> selected.withDayOfYear(1)
         CalendarView.THREE_DAYS -> if (!selected.isBefore(anchor) && selected.isBefore(anchor.plusDays(3))) anchor else selected
         else -> selected
     }
@@ -188,6 +192,10 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
     fun move(direction: Int) {
         if (view == CalendarView.MONTH) {
             selected = selected.plusMonths(direction.toLong())
+            return
+        }
+        if (view == CalendarView.YEAR) {
+            selected = selected.plusYears(direction.toLong())
             return
         }
         val step = (if (view == CalendarView.SCHEDULE) 7 else view.span) * direction.toLong()
@@ -234,7 +242,12 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             }
         } else {
             val goal = StudyGoalEntity(subjectId = subjectId, title = title.trim(), targetDate = date, priority = priority, repeat = repeat, remindMinutes = remind)
-            scope.launch { container.database.studyGoalDao().insert(goal) }
+            val oldGoal = if (editingId != null) goals.firstOrNull { it.id == editingId } else null
+            if (oldGoal != null) {
+                scope.launch { container.database.studyGoalDao().update(goal.copy(id = oldGoal.id, done = oldGoal.done, createdAt = oldGoal.createdAt)) }
+            } else {
+                scope.launch { container.database.studyGoalDao().insert(goal) }
+            }
             if (remind != null && android.os.Build.VERSION.SDK_INT >= 33 && !skywa1ker404.absencium.notify.ReminderScheduler.canNotify(context)) {
                 askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -280,18 +293,33 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
         sheet = 1
     }
 
+    fun openEditGoal(g: StudyGoalEntity) {
+        editingId = g.id
+        isEvent = false
+        title = g.title
+        date = g.targetDate ?: today
+        priority = g.priority
+        repeat = g.repeat
+        remind = g.remindMinutes
+        subjectId = g.subjectId
+        sheet = 1
+    }
+
     ScreenScaffold(
         title = "To-do & upcoming", onBack = { navigator.navigateUp() }, largeTitle = true,
         overlay = {
             AnimatedPopup(sheet.takeIf { it != 0 }) { step ->
                 if (step == 2) {
                     DatePickerPopup(initial = date, onPicked = { date = it; sheet = 1 }, onDismiss = { sheet = 1 })
+                } else if (step == 4) {
+                    DatePickerPopup(initial = selected, onPicked = { selected = it; anchor = it; sheet = 0 }, onDismiss = { sheet = 0 })
                 } else if (step == 3 && detail != null) {
                     val entry = detail!!
                     EntryDetail(
                         entry = entry,
                         onClose = { sheet = 0 },
-                        onEdit = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) }; Unit } },
+                        onEdit = entry.eventId?.let { id -> { events.firstOrNull { it.id == id }?.let { e -> openEdit(e) }; Unit } }
+                            ?: entry.goalId?.let { id -> { goals.firstOrNull { it.id == id }?.let { g -> openEditGoal(g) }; Unit } },
                         onToggle = entry.goalId?.let { id -> { goals.firstOrNull { it.id == id }?.let { g -> toggleGoal(g); sheet = 0 }; Unit } },
                         onMark = entry.subjectId?.takeIf { entry.kind == AgendaKind.LECTURE }?.let { sid ->
                             { status: AttendanceStatus ->
@@ -319,7 +347,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                     )
                 } else {
                     PopupShell(onDismissRequest = { sheet = 0 }, scrollable = false) {
-                    PopupBody(title = if (editingId != null) "Edit event" else "New", onClose = { sheet = 0 }) {
+                    PopupBody(title = if (editingId != null) (if (isEvent) "Edit event" else "Edit to-do") else "New", onClose = { sheet = 0 }) {
                         Column(modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             if (editingId == null) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -404,9 +432,14 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                             )
                             if (editingId != null) {
                                 PillButton(
-                                    text = "Delete event", tonal = true,
+                                    text = if (isEvent) "Delete event" else "Delete to-do", tonal = true,
                                     onClick = {
-                                        val old = events.firstOrNull { it.id == editingId }
+                                        val oldGoal = if (!isEvent) goals.firstOrNull { it.id == editingId } else null
+                                        if (oldGoal != null) {
+                                            scope.launch { container.database.studyGoalDao().delete(oldGoal.id) }
+                                            container.undoBus.offer("Deleted \"${oldGoal.title}\"") { container.database.studyGoalDao().insert(oldGoal) }
+                                        }
+                                        val old = if (isEvent) events.firstOrNull { it.id == editingId } else null
                                         if (old != null) {
                                             scope.launch { container.database.eventDao().delete(old.id) }
                                             container.undoBus.offer("Deleted \"${old.title}\"") { container.database.eventDao().insert(old) }
@@ -464,6 +497,7 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             }
             // What to show, as the calendar list does in Google Calendar: each kind can be switched off.
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ExpressiveChip(selected = searching, onClick = { searching = !searching; if (!searching) searchText = "" }, label = { Text("Search") })
                 listOf(AgendaKind.LECTURE to "Lectures", AgendaKind.EXAM to "Exams", AgendaKind.EVENT to "Events", AgendaKind.TODO to "To-dos", AgendaKind.HOLIDAY to "Holidays").forEach { (kind, label) ->
                     ExpressiveChip(
                         selected = kind.name !in hiddenKinds,
@@ -502,7 +536,41 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
             }
             calendarMessage?.let { HintText(it, modifier = Modifier.padding(top = 4.dp)) }
 
-            CalendarSurface(
+            if (searching) {
+                // Search: events, to-dos, exams and holidays from a month back to six months ahead whose title or details match.
+                AppTextField(
+                    value = searchText, onValueChange = { searchText = it },
+                    label = { Text("Search the calendar") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+                val results = remember(searchText, agendaOf) {
+                    val q = searchText.trim()
+                    if (q.length < 2) {
+                        emptyList()
+                    } else {
+                        (-30..180).flatMap { off -> agendaOf(today.plusDays(off.toLong())) }
+                            .filter { it.kind != AgendaKind.LECTURE && (it.title.contains(q, ignoreCase = true) || it.detail.contains(q, ignoreCase = true)) }
+                            .distinctBy { Triple(it.kind, it.title, it.date) }
+                            .take(60)
+                    }
+                }
+                if (searchText.trim().length < 2) {
+                    HintText("Type at least two letters.", modifier = Modifier.padding(top = 6.dp))
+                } else if (results.isEmpty()) {
+                    HintText("Nothing matches \"${searchText.trim()}\".", modifier = Modifier.padding(top = 6.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    results.forEach { entry ->
+                        AppCard(modifier = Modifier.fillMaxWidth(), onClick = { detail = entry; detailMessage = null; sheet = 3 }) {
+                            Text(entry.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                listOf(entry.date.pretty(), entry.start?.hm().orEmpty(), entry.detail).filter { it.isNotBlank() }.joinToString(" \u00b7 "),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            } else CalendarSurface(
                 view = view,
                 start = start,
                 selected = selected,
@@ -514,6 +582,8 @@ fun PlannerScreen(navigator: DestinationsNavigator) {
                 onSelect = { selected = it },
                 onOpen = { entry -> detail = entry; detailMessage = null; sheet = 3 },
                 onCreate = { day, at -> openAdd(true, day, at) },
+                onTitleClick = { sheet = 4 },
+                onOpenMonth = { ym -> selected = if (ym == YearMonth.from(today)) today else ym.atDay(1); viewName = CalendarView.MONTH.name },
             )
             if (notificationsBlocked) {
                 skywa1ker404.absencium.ui.components.PermissionDeniedCard("Notifications are blocked, so event reminders cannot show. Allow them in the phone's app settings.", modifier = Modifier.padding(top = 8.dp))

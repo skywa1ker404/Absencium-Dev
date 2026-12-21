@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import skywa1ker404.absencium.data.db.AttendanceStatus
 import skywa1ker404.absencium.data.settings.AppStyle
 import skywa1ker404.absencium.domain.AgendaEntry
@@ -88,6 +89,7 @@ enum class CalendarView(val label: String, val span: Int) {
     THREE_DAYS("3 days", 3),
     WEEK("Week", 7),
     MONTH("Month", 0),
+    YEAR("Year", 0),
 }
 
 private val Gutter = 44.dp
@@ -165,6 +167,7 @@ internal fun calendarTitle(view: CalendarView, start: LocalDate, today: LocalDat
         CalendarView.SCHEDULE -> if (start == today) "From today" else "From ${start.pretty()}"
         CalendarView.DAY -> start.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", locale))
         CalendarView.MONTH -> start.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        CalendarView.YEAR -> start.year.toString()
         else -> {
             val end = start.plusDays(view.span - 1L)
             if (start.month == end.month) {
@@ -194,6 +197,8 @@ internal fun CalendarSurface(
     onSelect: (LocalDate) -> Unit,
     onOpen: (AgendaEntry) -> Unit,
     onCreate: (LocalDate, LocalTime?) -> Unit,
+    onTitleClick: () -> Unit = {},
+    onOpenMonth: (YearMonth) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val today = now.toLocalDate()
@@ -203,6 +208,7 @@ internal fun CalendarSurface(
     val goNext by rememberUpdatedState(onNext)
     val inView = when (view) {
         CalendarView.MONTH -> YearMonth.from(start) == YearMonth.from(today)
+        CalendarView.YEAR -> start.year == today.year
         CalendarView.SCHEDULE -> start == today
         else -> today >= start && today < start.plusDays(view.span.toLong())
     }
@@ -215,7 +221,10 @@ internal fun CalendarSurface(
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTitleClick)
+                    .semantics { contentDescription = "Go to a date" },
             )
             NavIcon(AppIcons.ChevronRight, "Next", onNext)
         }
@@ -239,11 +248,12 @@ internal fun CalendarSurface(
                 when (shownView) {
                     CalendarView.MONTH -> MonthGrid(YearMonth.from(shownStart), today, selected, agendaOf, onSelect, onOpen, onCreate)
                     CalendarView.SCHEDULE -> ScheduleList(shownStart, today, agendaOf, onSelect, onOpen)
+                    CalendarView.YEAR -> YearGrid(shownStart.year, today, agendaOf, onOpenMonth)
                     else -> TimeGrid(shownView.span, shownStart, now, selected, agendaOf, onSelect, onOpen, onCreate)
                 }
             }
         }
-        if (view != CalendarView.SCHEDULE) {
+        if (view != CalendarView.SCHEDULE && view != CalendarView.YEAR) {
             Text(
                 text = "Press and hold a free spot to add something there.",
                 style = MaterialTheme.typography.labelSmall,
@@ -602,6 +612,82 @@ private fun MonthGrid(
                             }
                             if (entries.size > 2) {
                                 Text("+${entries.size - 2}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Year
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/** Year: twelve small months, three across. Days with something on are bold with a dot; tapping a month opens it. */
+@Composable
+private fun YearGrid(year: Int, today: LocalDate, agendaOf: (LocalDate) -> List<AgendaEntry>, onOpenMonth: (YearMonth) -> Unit) {
+    val busy = remember(year, agendaOf) {
+        val days = HashSet<LocalDate>()
+        var day = LocalDate.of(year, 1, 1)
+        while (day.year == year) {
+            if (agendaOf(day).isNotEmpty()) days.add(day)
+            day = day.plusDays(1)
+        }
+        days
+    }
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (row in 0 until 4) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (col in 0 until 3) {
+                    MiniMonth(YearMonth.of(year, row * 3 + col + 1), today, busy, onOpenMonth, Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniMonth(month: YearMonth, today: LocalDate, busy: Set<LocalDate>, onOpen: (YearMonth) -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val first = WeekStart.startOf(month.atDay(1))
+    val isCurrent = month == YearMonth.from(today)
+    Column(
+        modifier = modifier
+            .entrySurface(RoundedCornerShape(12.dp), if (isCurrent) colors.primaryContainer else colors.surfaceContainerHigh, colors.onSurface)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = LocalIndication.current) { onOpen(month) }
+            .padding(6.dp)
+            .semantics { contentDescription = month.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) },
+    ) {
+        Text(
+            text = month.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isCurrent) colors.onPrimaryContainer else colors.onSurface,
+        )
+        for (r in 0 until 6) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                for (c in 0 until 7) {
+                    val date = first.plusDays((r * 7 + c).toLong())
+                    val inMonth = YearMonth.from(date) == month
+                    Box(modifier = Modifier.weight(1f).height(14.dp), contentAlignment = Alignment.Center) {
+                        if (inMonth) {
+                            val isToday = date == today
+                            Box(
+                                modifier = Modifier.size(13.dp).clip(CircleShape).background(if (isToday) colors.primary else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = date.dayOfMonth.toString(),
+                                    fontSize = 8.sp,
+                                    lineHeight = 8.sp,
+                                    fontWeight = if (date in busy) FontWeight.ExtraBold else FontWeight.Normal,
+                                    color = if (isToday) colors.onPrimary else if (date in busy) colors.tertiary else colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
                         }
                     }
