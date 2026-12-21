@@ -186,10 +186,10 @@ fun Modifier.flatGlassFill(shape: Shape, tint: Color, tintAlpha: Float = 0.8f): 
 @Composable
 fun GlassWallpaper(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val a = scheme.primaryContainer
-    val b = scheme.tertiaryContainer
-    val c = scheme.secondaryContainer
     val base = scheme.background
+    val a = lerp(scheme.primaryContainer, base, 0.45f)
+    val b = lerp(scheme.tertiaryContainer, base, 0.5f)
+    val c = lerp(scheme.secondaryContainer, base, 0.5f)
     // The colours drift very slowly, so the glass over them always has something moving to bend. Only in Quality mode (no decorative
     // loops elsewhere), and the loop stops by itself when the app is not on screen.
     val q = LocalQuality.current
@@ -224,12 +224,10 @@ fun GlassWallpaper(modifier: Modifier = Modifier) {
                     radius = r,
                     center = Offset(cx, cy),
                 )
-                blob(a, w * 0.15f + dx(0f), h * 0.12f + dy(0f), w * 0.9f)
-                blob(b, w * 0.95f + dx(2f), h * 0.45f + dy(2f), w * 0.85f)
-                blob(c, w * 0.2f + dx(4f), h * 0.85f + dy(4f), w * 0.9f)
-                // A broad, soft patch of the theme's main colour so glass has something lively to blur (no bright spot).
-                blob(scheme.primary, w * 0.5f + dx(1f), h * 0.3f + dy(1f), w * 1.0f, peak = 0.22f)
-                blob(lerp(a, b, 0.5f), w * 0.55f + dx(3f), h * 0.65f + dy(3f), w * 0.7f, peak = 0.55f)
+                // Soft, low-contrast washes: the colours are pulled toward the page colour so no patch is brighter than the page.
+                blob(a, w * 0.1f + dx(0f), h * 0.1f + dy(0f), w * 0.95f, peak = 0.5f)
+                blob(b, w * 0.95f + dx(2f), h * 0.55f + dy(2f), w * 0.9f, peak = 0.4f)
+                blob(c, w * 0.15f + dx(4f), h * 0.9f + dy(4f), w * 0.95f, peak = 0.45f)
             },
     )
 }

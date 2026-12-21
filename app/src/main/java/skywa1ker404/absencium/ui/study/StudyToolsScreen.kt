@@ -1,7 +1,19 @@
 package skywa1ker404.absencium.ui.study
 
 import skywa1ker404.absencium.domain.AppClock
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import skywa1ker404.absencium.ui.components.AppMenu
+import skywa1ker404.absencium.ui.components.AppMenuDivider
+import skywa1ker404.absencium.ui.components.AppMenuItem
+import skywa1ker404.absencium.ui.components.ExpressiveChip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -41,7 +53,6 @@ fun StudyToolsScreen(navigator: DestinationsNavigator) {
     val data by container.calendarRepository.data.collectAsStateWithLifecycle(initialValue = null)
     val cards by container.database.flashcardDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val goals by container.database.studyGoalDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
-    val colors = MaterialTheme.colorScheme
     val today = AppClock.today()
     val average = data?.subjectGrades()?.overallPercent()
     val due = cards.count { !it.dueDate.isAfter(today) }
@@ -50,10 +61,22 @@ fun StudyToolsScreen(navigator: DestinationsNavigator) {
     val examDays = nextExam?.let { ChronoUnit.DAYS.between(today, it.date).toInt() }
     val examName = nextExam?.let { e -> data?.subjects?.firstOrNull { it.id == e.subjectId }?.name }
 
-    ScreenScaffold(title = "Study", onBack = { navigator.navigateUp() }, largeTitle = true) {
-        Text("Your focus space", style = MaterialTheme.typography.labelLarge, color = colors.primary, modifier = Modifier.padding(horizontal = 4.dp))
-        Text("Choose a tool and make a little room to learn.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-
+    var menuOpen by remember { mutableStateOf(false) }
+    ScreenScaffold(
+        title = "Study", onBack = { navigator.navigateUp() }, largeTitle = true,
+        actions = {
+            Box {
+                IconButton(onClick = { menuOpen = true }) { Icon(AppIcons.MoreVert, contentDescription = "More") }
+                AppMenu(expanded = menuOpen, onDismiss = { menuOpen = false }) {
+                    AppMenuItem(AppIcons.Schedule, "Pomodoro timer", { menuOpen = false; navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.POMODORO)) })
+                    AppMenuItem(AppIcons.PlayCircle, "Stopwatch", { menuOpen = false; navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.STOPWATCH)) })
+                    AppMenuDivider()
+                    AppMenuItem(AppIcons.Check, "Attendance insights", { menuOpen = false; navigator.navigate(AttendanceInsightsScreenDestination) })
+                    AppMenuItem(AppIcons.OpenInNew, "Export & share", { menuOpen = false; navigator.navigate(ExportScreenDestination) })
+                }
+            }
+        },
+    ) {
         StudyHero(
             label = if (examDays != null) "Next exam" else "Today",
             figure = when {
@@ -68,30 +91,17 @@ fun StudyToolsScreen(navigator: DestinationsNavigator) {
                 "$open to-dos".takeIf { open > 0 },
             ).joinToString(" · ").ifBlank { "Nothing waiting for you" },
             icon = AppIcons.School, hue = hueFor(0), shape = BadgeShape.SUNNY,
-            modifier = Modifier.padding(top = 8.dp),
         )
 
-        Text("Quick start", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PastelTile("Pomodoro", "Open a 25-minute focus timer", hueFor(0), BadgeShape.COOKIE, AppIcons.Schedule, Modifier.weight(1f), 0) {
-                    navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.POMODORO))
-                }
-                PastelTile("Stopwatch", "Track open-ended study time", hueFor(1), BadgeShape.CLOVER, AppIcons.PlayCircle, Modifier.weight(1f), 60) {
-                    navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.STOPWATCH))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PastelTile("10-minute break", "Open a reverse countdown", hueFor(2), BadgeShape.FLOWER, AppIcons.Refresh, Modifier.weight(1f), 120) {
-                    navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.BREAK_10))
-                }
-                PastelTile("15-minute break", "Open a longer reset timer", hueFor(3), BadgeShape.BURST, AppIcons.Opacity, Modifier.weight(1f), 180) {
-                    navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.BREAK_15))
-                }
-            }
+        Text("Timers", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExpressiveChip(false, { navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.POMODORO)) }, { Text("Pomodoro") })
+            ExpressiveChip(false, { navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.STOPWATCH)) }, { Text("Stopwatch") })
+            ExpressiveChip(false, { navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.BREAK_10)) }, { Text("10-min break") })
+            ExpressiveChip(false, { navigator.navigate(FocusTimerScreenDestination(mode = FocusMode.BREAK_15)) }, { Text("15-min break") })
         }
 
-        Text("Your study tools", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
+        Text("Tools", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ToolCard("Calendar & to-do", "Your day, your list and your own events.", AppIcons.CalendarMonth, hueFor(0), BadgeShape.COOKIE9, delayMs = 0,
                 meta = if (open > 0) "$open open" else null) { navigator.navigate(PlannerScreenDestination) }
@@ -99,12 +109,6 @@ fun StudyToolsScreen(navigator: DestinationsNavigator) {
                 meta = if (due > 0) "$due due today" else null) { navigator.navigate(FlashcardsScreenDestination) }
             ToolCard("Grades & GPA", "Marks, pass marks and your average.", AppIcons.School, hueFor(2), BadgeShape.FLOWER, delayMs = 120,
                 meta = average?.let { "Average ${it.roundToInt()}%" }) { navigator.navigate(GradesScreenDestination) }
-            ToolCard("Attendance insights", "Goals and how many lectures you can skip.", AppIcons.Check, hueFor(3), BadgeShape.SUNNY, delayMs = 180) {
-                navigator.navigate(AttendanceInsightsScreenDestination)
-            }
-            ToolCard("Export & share", "Calendar, CSV files and a PDF report.", AppIcons.OpenInNew, hueFor(4), BadgeShape.BURST, delayMs = 240) {
-                navigator.navigate(ExportScreenDestination)
-            }
         }
     }
 }

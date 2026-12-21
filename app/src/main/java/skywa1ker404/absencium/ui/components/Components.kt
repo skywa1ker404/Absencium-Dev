@@ -203,6 +203,8 @@ fun ScreenScaffold(
     contentUnderBars: Boolean = false,
     /** A big centred title that scrolls away and hands over to the bar title, as on the chat's settings pages. */
     largeTitle: Boolean = false,
+    /** Buttons at the right end of the title bar (the 3-dot menu). */
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val ownScroll = rememberScrollState()
@@ -242,6 +244,7 @@ fun ScreenScaffold(
                             }
                         }
                     },
+                    actions = actions,
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     // A fade of the page colour that is solid behind the title and only dissolves at its lower edge, so scrolling content
                     // never shows through the title text and still does not meet a hard edge. The same fade as the Home, Calendar and Vault header.
