@@ -85,7 +85,6 @@ import skywa1ker404.absencium.ui.components.AppMenuDivider
 import skywa1ker404.absencium.ui.components.AppMenuItem
 import skywa1ker404.absencium.ui.components.AppMenu
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
 import skywa1ker404.absencium.ui.components.Hue
 import skywa1ker404.absencium.ui.components.HintText
 import skywa1ker404.absencium.ui.components.PillButton
